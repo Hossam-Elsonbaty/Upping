@@ -21,6 +21,9 @@ export function ProductActions({ product, locale, dictionary }: { product: Produ
   return <div>
     <fieldset className="mb-5"><legend className="mb-3 text-sm font-bold">{dictionary.product.size}</legend><div className="flex flex-wrap gap-2">{product.sizes.map((item) => <button type="button" key={item} onClick={() => setSize(item)}><Chip active={size === item}>{item}</Chip></button>)}</div></fieldset>
     <div className="mb-6"><p className="mb-3 text-sm font-bold">{dictionary.product.quantity}</p><QuantityStepper value={quantity} onChange={setQuantity} label={dictionary.product.quantity} /><p className="mt-2 text-xs text-muted">{dictionary.product.limit}</p></div>
-    <Button className="hidden w-full md:flex" onClick={add}>{dictionary.product.add}</Button>
+    <div>
+      <Button className="hidden w-full md:flex" onClick={add}>{dictionary.product.add}</Button>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-cream p-3 md:hidden"><Button className="w-full" onClick={add}>{dictionary.product.add}</Button></div>
+    </div>
   </div>;
 }

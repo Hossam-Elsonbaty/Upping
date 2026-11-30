@@ -10,6 +10,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
   const query = await searchParams;
   const category = typeof query.category === "string" ? query.category : undefined;
   const sort = typeof query.sort === "string" ? query.sort : undefined;
-  const [{ items }, dictionary] = await Promise.all([getProducts({ category, sort }), getDictionary(locale)]);
+  const page = typeof query.page === "string" ? Number(query.page) : 1;
+  const [{ items }, dictionary] = await Promise.all([getProducts({ category, sort, page }), getDictionary(locale)]);
   return <Suspense><ShopClient locale={locale} products={items} dictionary={dictionary} /></Suspense>;
 }

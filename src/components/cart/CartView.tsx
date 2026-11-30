@@ -18,6 +18,18 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
   const items = useSelector((state: RootState) => state.cart.items);
   const totals = useSelector(selectCartTotals);
   const [promo, setPromo] = useState("");
+  const [promoError, setPromoError] = useState("");
+
+  const applyPromo = () => {
+    const normalized = promo.trim().toUpperCase();
+    if (normalized === "UPPING10") {
+      dispatch(setPromoCode(normalized));
+      setPromoError("");
+    } else {
+      dispatch(setPromoCode(""));
+      setPromoError(locale === "ar" ? "رمز الخصم غير صحيح" : "Invalid promo code");
+    }
+  };
 
   if (!items.length) return <div className="container-shell py-20 text-center"><h1 className="text-3xl font-bold">{dictionary.cart.empty}</h1><Link href={`/${locale}/shop`} className="mt-6 inline-block"><Button>{dictionary.nav.shop}</Button></Link></div>;
 
@@ -38,7 +50,7 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
           ))}
         </ul>
         <aside className="h-fit rounded-3xl border border-border bg-blush-light p-5 lg:sticky lg:top-24">
-          <div className="mb-5 flex gap-2"><Input id="promo" label={dictionary.cart.promo} value={promo} onChange={(event) => setPromo(event.target.value)} /><Button variant="secondary" className="mt-[29px] shrink-0" onClick={() => dispatch(setPromoCode(promo))}>OK</Button></div>
+          <div className="mb-5 flex items-start gap-2"><Input id="promo" label={dictionary.cart.promo} value={promo} error={promoError} onChange={(event) => { setPromo(event.target.value); if (promoError) setPromoError(""); }} /><Button variant="secondary" className="mt-[29px] shrink-0" onClick={applyPromo}>OK</Button></div>
           <dl className="space-y-3 text-sm"><div className="flex justify-between"><dt>{dictionary.cart.subtotal}</dt><dd>{formatCurrency(totals.subtotal, locale)}</dd></div><div className="flex justify-between"><dt>{dictionary.cart.discount}</dt><dd>-{formatCurrency(totals.discount, locale)}</dd></div><div className="flex justify-between"><dt>{dictionary.cart.shipping}</dt><dd>{formatCurrency(totals.shipping, locale)}</dd></div><div className="flex justify-between border-t border-border pt-4 text-lg font-bold"><dt>{dictionary.cart.total}</dt><dd>{formatCurrency(totals.total, locale)}</dd></div></dl>
           <Link href={`/${locale}/checkout`} className="mt-6 block"><Button className="w-full">{dictionary.cart.checkout}</Button></Link>
         </aside>

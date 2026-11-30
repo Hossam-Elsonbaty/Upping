@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { getProduct } from "@/lib/api/products";
-import { formatCurrency } from "@/lib/i18n/format";
 import { Rating } from "@/components/ui/Rating";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { ProductActions } from "@/components/product/ProductActions";
@@ -56,9 +55,6 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
           <section className="mt-8 border-t border-border pt-6"><h2 className="font-bold">{dictionary.product.ingredients}</h2><ul className="mt-3 flex flex-wrap gap-2">{product.ingredients.map((ingredient) => <li key={ingredient} className="rounded-full bg-blush px-3 py-2 text-xs">{ingredient}</li>)}</ul></section>
           <section className="mt-8 border-t border-border pt-6"><h2 className="font-bold">{dictionary.product.reviews}</h2><p className="mt-3 text-sm text-muted">{product.reviewCount.toLocaleString(locale)} {dictionary.product.reviews.toLowerCase()}</p></section>
         </section>
-      </div>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-cream p-3 md:hidden">
-        <button type="button" className="min-h-12 w-full rounded-full bg-primary px-5 text-sm font-bold text-white">{dictionary.product.add} · {formatCurrency(product.price, locale)}</button>
       </div>
     </div>
   );
