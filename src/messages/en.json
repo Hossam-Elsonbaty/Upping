@@ -1,0 +1,12 @@
+{
+  "nav": { "shop": "Shop", "new": "New", "best": "Best sellers", "offers": "Offers", "search": "Search", "account": "Account", "wishlist": "Wishlist", "bag": "Bag" },
+  "home": { "eyebrow": "Everyday beauty", "heroTitle": "Beauty, made yours", "heroText": "Discover colors and care selected to feel effortless.", "shopNow": "Shop now", "newArrivals": "New arrivals", "bestSellers": "Best sellers", "offers": "New offers", "categories": "Shop by category", "reviews": "Loved by our community", "viewAll": "View all" },
+  "shop": { "title": "Shop", "filters": "Filters", "sort": "Sort", "apply": "Apply", "clear": "Clear all", "loadMore": "Load more products" },
+  "product": { "size": "Size", "quantity": "Quantity", "ingredients": "Ingredients", "reviews": "Reviews", "add": "Add to bag", "inStock": "In stock", "limit": "Limit 3 per order" },
+  "cart": { "title": "Your bag", "subtotal": "Subtotal", "shipping": "Shipping", "discount": "Discount", "total": "Total", "promo": "Promo code", "checkout": "Continue to checkout", "empty": "Your bag is empty" },
+  "checkout": { "title": "Delivery & Payment", "delivery": "Delivery method", "standard": "Standard Delivery", "payment": "Payment method", "cod": "Cash on Delivery", "place": "Place order", "payReceive": "Pay when you receive", "guest": "Checkout as guest" },
+  "auth": { "signIn": "Sign in", "signUp": "Sign up", "email": "Email", "password": "Password", "name": "Full name", "phone": "Phone", "confirm": "Confirm password", "forgot": "Forgot password?", "terms": "I agree to the terms", "newHere": "New here?", "haveAccount": "Already have an account?" },
+  "account": { "title": "My account", "orders": "Orders", "wishlist": "Wishlist · saved", "addresses": "Addresses", "support": "Support", "tracking": "Track order" },
+  "footer": { "tagline": "Beauty for every day.", "shop": "Shop", "help": "Help", "contact": "Contact", "rights": "All rights reserved" },
+  "common": { "menu": "Menu", "close": "Close", "previous": "Previous", "next": "Next", "remove": "Remove", "sale": "Sale", "language": "Switch language" }
+}

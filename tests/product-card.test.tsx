@@ -1,0 +1,15 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { makeStore } from "@/store";
+import { ProductCard } from "@/components/product/ProductCard";
+import { products } from "@/mocks/products";
+
+describe("ProductCard", () => {
+  it("shows sale treatment and rating without shade swatches", () => {
+    render(<Provider store={makeStore()}><ProductCard product={products[0]} locale="en" /></Provider>);
+    expect(screen.getByText("-25%")).toBeInTheDocument();
+    expect(screen.getByLabelText("4.8 out of 5, 1284 reviews")).toBeInTheDocument();
+    expect(screen.queryByText("Rose Petal")).not.toBeInTheDocument();
+  });
+});

@@ -1,0 +1,53 @@
+# Upping
+
+Upping is a mobile-first, bilingual Arabic/English cosmetics storefront built with Next.js App Router and TypeScript.
+
+## Run locally
+
+```powershell
+npm install
+copy .env.example .env.local
+npm run dev
+```
+
+Open `http://localhost:3000`. The default locale is `/ar`; `/en` is available through the language switch.
+
+## Scripts
+
+- `npm run dev` - start development mode
+- `npm run build` - create a production build
+- `npm run lint` - lint the source
+- `npm run typecheck` - run TypeScript
+- `npm run test` - run Vitest and React Testing Library
+- `npm run test:e2e` - run Playwright mobile and desktop flows
+
+## Implementation assumptions
+
+- The repository uses mock catalog, order, and auth data until a backend is connected.
+- Unsplash image URLs are demo assets and should be replaced with licensed store media.
+- The product card sale treatment uses `compareAtPrice`.
+- Checkout totals are display-only; a production server must recalculate prices, discounts, shipping, and totals.
+- Mock authentication is not real authentication. It does not issue or store tokens.
+- Desktop and tablet layouts are inferred responsively because only mobile designs were supplied.
+- There is no real payment integration; checkout offers Cash on Delivery only.
+
+## Backend integration
+
+Set `NEXT_PUBLIC_API_BASE_URL` in `.env.local` for a real API.
+
+The Axios client lives in `src/lib/api/client.ts`. API functions under `src/lib/api/*.ts` currently return typed mock data. Replace those implementations without changing page or component contracts.
+
+## State
+
+Redux Toolkit is used only for guest cart, wishlist, and demo auth state. Cart and wishlist are saved in localStorage with guarded try/catch hydration. Passwords and auth tokens are never stored locally.
+
+## Dependencies
+
+- `next`, `react`, `react-dom`: App Router UI and rendering
+- `tailwindcss`: utility-first styling and design tokens
+- `axios`: shared HTTP boundary
+- `@reduxjs/toolkit`, `react-redux`: limited cross-page client state
+- `vitest`, `@testing-library/*`, `jest-axe`: component and accessibility tests
+- `@playwright/test`: responsive end-to-end tests
+
+No UI kit or i18n library is used.

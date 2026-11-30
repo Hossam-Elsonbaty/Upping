@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --burgundy: #71313f;
+  --burgundy-dark: #54222e;
+  --cream: #fbf7f2;
+  --blush: #f4e5e3;
+  --blush-light: #faf1ef;
+  --plum: #32222a;
+  --muted: #806770;
+  --border: #e7d7d8;
+  --green: #48755a;
+  --background: var(--cream);
+  --foreground: var(--plum);
+}
+
+@theme inline {
+  --color-primary: var(--burgundy);
+  --color-primary-dark: var(--burgundy-dark);
+  --color-cream: var(--cream);
+  --color-blush: var(--blush);
+  --color-blush-light: var(--blush-light);
+  --color-plum: var(--plum);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-success: var(--green);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), var(--font-arabic), Arial, sans-serif;
+}
+
+button, a, input, select, textarea { outline-offset: 3px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--blush); color: var(--burgundy-dark); }
+
+.container-shell { width: min(100%, 1280px); margin-inline: auto; padding-inline: 1rem; }
+@media (min-width: 768px) { .container-shell { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) { .container-shell { padding-inline: 2rem; } }
