@@ -1,18 +1,46 @@
-import { products } from "@/mocks/products";
-import type { Product } from "@/types/product";
+import { brands, products } from "@/mocks/products";
+import type { Brand, Product } from "@/types/product";
 
-export interface ProductParams { category?: string; sort?: string; page?: number; query?: string }
+export interface ProductParams { category?: string; brands?: string[]; sort?: string; page?: number; query?: string }
+
+export function normalizeSearchText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/[ىئ]/g, "ي")
+    .toLowerCase()
+    .trim();
+}
+
+export function searchCatalog(query: string, catalog: Product[] = products): { brands: Brand[]; products: Product[] } {
+  const normalizedQuery = normalizeSearchText(query);
+  if (!normalizedQuery) return { brands: [], products: [] };
+
+  const matchingBrands = brands.filter((brand) => normalizeSearchText(brand).includes(normalizedQuery));
+  const matchingProducts = catalog.filter((product) =>
+    [product.name_en, product.name_ar, product.brand, product.category]
+      .some((value) => normalizeSearchText(value).includes(normalizedQuery)),
+  );
+  return { brands: matchingBrands, products: matchingProducts };
+}
 
 export async function getProducts(params: ProductParams = {}): Promise<{ items: Product[]; total: number }> {
   let items = [...products];
   if (params.category) items = items.filter((item) => item.category === params.category);
+  if (params.brands?.length) items = items.filter((item) => params.brands?.includes(item.brand));
   if (params.query) {
-    const query = params.query.toLowerCase();
-    items = items.filter((item) => `${item.name_en} ${item.name_ar}`.toLowerCase().includes(query));
+    const query = normalizeSearchText(params.query);
+    items = items.filter((item) =>
+      [item.name_en, item.name_ar, item.brand, item.category]
+        .some((value) => normalizeSearchText(value).includes(query)),
+    );
   }
   if (params.sort === "price-low") items.sort((a, b) => a.price - b.price);
   if (params.sort === "price-high") items.sort((a, b) => b.price - a.price);
   if (params.sort === "rating") items.sort((a, b) => b.rating - a.rating);
+  if (params.sort === "offers") items = items.filter((item) => Boolean(item.compareAtPrice));
   return { items, total: items.length };
 }
 

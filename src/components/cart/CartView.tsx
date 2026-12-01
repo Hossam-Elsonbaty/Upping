@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FREE_SHIPPING_THRESHOLD, type Locale } from "@/lib/i18n/config";
 import type { RootState } from "@/store";
-import { formatCurrency } from "@/lib/i18n/format";
+import { Price } from "@/components/ui/Price";
 import { removeItem, setPromoCode, setQuantity, selectCartTotals } from "@/store/cartSlice";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Button } from "@/components/ui/Button";
@@ -44,7 +44,7 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
           </Link>
           <div>
             <h1 className="text-2xl font-bold">{dictionary.cart.title}</h1>
-            <p className="mt-1 text-xs text-muted">{quantity} {locale === "ar" ? "منتجات" : "items"} · {totals.shipping === 0 ? (locale === "ar" ? "تم تفعيل الشحن المجاني" : "Free shipping unlocked") : (locale === "ar" ? <>أضيفي المزيد للشحن المجاني فوق {formatCurrency(FREE_SHIPPING_THRESHOLD, locale)}</> : <>Free shipping over {formatCurrency(FREE_SHIPPING_THRESHOLD, locale)}</>)}</p>
+            <p className="mt-1 text-xs text-muted">{quantity} {locale === "ar" ? "منتجات" : "items"} · {totals.shipping === 0 ? (locale === "ar" ? "تم تفعيل الشحن المجاني" : "Free shipping unlocked") : (locale === "ar" ? <>أضيفي المزيد للشحن المجاني فوق <Price value={FREE_SHIPPING_THRESHOLD} locale={locale} /></> : <>Free shipping over <Price value={FREE_SHIPPING_THRESHOLD} locale={locale} /></>)}</p>
           </div>
         </div>
       </header>
@@ -62,7 +62,7 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
                   </div>
                   <div className="mt-1.5 flex items-end justify-between gap-2">
                     <QuantityStepper compact value={item.quantity} onChange={(nextQuantity) => dispatch(setQuantity({ productId:item.productId, quantity:nextQuantity }))} label={item.name} />
-                    <span className="text-xs font-bold">{formatCurrency(item.price * item.quantity, locale)}</span>
+                    <span className="text-xs font-bold"><Price value={item.price * item.quantity} locale={locale} /></span>
                   </div>
                 </div>
               </li>
@@ -79,7 +79,7 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
           </div>
 
           {promoCode === "UPPING10" ? <div className="mt-2 flex items-center justify-between rounded-xl border border-border bg-blush-light px-3 py-2 text-[10px]">
-            <span className="flex items-center gap-2 font-semibold text-primary"><span aria-hidden="true">▣</span>UPPING10 {locale === "ar" ? "مفعل" : "applied"} · -{formatCurrency(totals.discount, locale)}</span>
+            <span className="flex items-center gap-2 font-semibold text-primary"><span aria-hidden="true">▣</span>UPPING10 {locale === "ar" ? "مفعل" : "applied"} · -<Price value={totals.discount} locale={locale} /></span>
             <button type="button" onClick={() => dispatch(setPromoCode(""))} className="underline text-muted">{locale === "ar" ? "إزالة" : "Remove"}</button>
           </div> : null}
         </section>
@@ -87,13 +87,13 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
         <aside className="h-fit rounded-2xl border border-border bg-white p-4 lg:sticky lg:top-24">
           <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">{locale === "ar" ? "ملخص الطلب" : "Order Summary"}</h2><span className="text-[10px] text-muted">{quantity} {locale === "ar" ? "منتجات" : "items"}</span></div>
           <dl className="space-y-2.5 text-xs">
-            <div className="flex justify-between"><dt>{dictionary.cart.subtotal}</dt><dd className="font-semibold">{formatCurrency(totals.subtotal, locale)}</dd></div>
-            <div className="flex justify-between"><dt>{dictionary.cart.shipping}</dt><dd className="font-semibold">{totals.shipping === 0 ? (locale === "ar" ? "مجاني" : "Free") : formatCurrency(totals.shipping, locale)}</dd></div>
-            <div className="flex justify-between text-primary"><dt>{dictionary.cart.discount}</dt><dd className="font-semibold">-{formatCurrency(totals.discount, locale)}</dd></div>
-            <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><dt>{dictionary.cart.total}</dt><dd className="text-primary">{formatCurrency(totals.total, locale)}</dd></div>
+            <div className="flex justify-between"><dt>{dictionary.cart.subtotal}</dt><dd className="font-semibold"><Price value={totals.subtotal} locale={locale} /></dd></div>
+            <div className="flex justify-between"><dt>{dictionary.cart.shipping}</dt><dd className="font-semibold">{totals.shipping === 0 ? (locale === "ar" ? "مجاني" : "Free") : <Price value={totals.shipping} locale={locale} />}</dd></div>
+            <div className="flex justify-between text-primary"><dt>{dictionary.cart.discount}</dt><dd className="font-semibold">-<Price value={totals.discount} locale={locale} /></dd></div>
+            <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><dt>{dictionary.cart.total}</dt><dd className="text-primary"><Price value={totals.total} locale={locale} /></dd></div>
           </dl>
           <p className="mt-2 text-[9px] text-muted">{locale === "ar" ? "الضرائب والرسوم تحسب عند التوصيل" : "Taxes included · Duties calculated at delivery"}</p>
-          <Link href={`/${locale}/checkout`} className="mt-3 block"><Button className="w-full">{dictionary.cart.checkout} · {formatCurrency(totals.total, locale)} <span aria-hidden="true" className="ms-2">→</span></Button></Link>
+          <Link href={`/${locale}/checkout`} className="mt-3 block"><Button className="w-full">{dictionary.cart.checkout} · <Price value={totals.total} locale={locale} /> <span aria-hidden="true" className="ms-2">→</span></Button></Link>
           <p className="mt-2 flex items-center justify-center gap-1 text-[9px] text-muted"><span aria-hidden="true">♙</span>{locale === "ar" ? "دفع آمن · إرجاع مجاني خلال ٣٠ يوماً" : "Secure payment · Free returns within 30 days"}</p>
         </aside>
       </div>

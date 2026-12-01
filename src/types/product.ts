@@ -1,4 +1,4 @@
-export type Badge = "NEW" | "BESTSELLER" | "CULT FAVORITE";
+export type Badge = "BESTSELLER";
 export type Brand =
   | "Upping Studio"
   | "Velour"

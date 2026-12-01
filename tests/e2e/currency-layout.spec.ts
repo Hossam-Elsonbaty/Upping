@@ -17,7 +17,8 @@ for (const locale of ["en", "ar"] as const) {
 
     await page.goto(`/${locale}/shop`);
     const firstProductCard = page.locator("main article").first();
-    await expect(firstProductCard.getByText(/(?:EGP\s*540|540\s*EGP)/).first()).toBeVisible();
+    await expect(firstProductCard.getByText(locale === "ar" ? /540\s*ج\.م/ : /EGP\s*540/).first()).toBeVisible();
+    await expect(firstProductCard.locator("bdi").first()).toHaveAttribute("dir", "auto");
     const cardWidths = await firstProductCard.evaluate((card) => ({
       width: card.clientWidth,
       contentWidth: card.scrollWidth,
@@ -27,25 +28,25 @@ for (const locale of ["en", "ar"] as const) {
 
     await page.goto(`/${locale}/product/velvet-lip-tint`);
     await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
-    await expect(page.getByText(/(?:EGP\s*540|540\s*EGP)/).first()).toBeVisible();
+    await expect(page.getByText(locale === "ar" ? /540\s*ج\.م/ : /EGP\s*540/).first()).toBeVisible();
     await expect(page.getByRole("button", { name:locale === "ar" ? "أضيفي للحقيبة" : "Add to bag" })).toHaveCount(1);
     await capture("product");
     const addToBag = page.getByRole("button", { name:locale === "ar" ? "أضيفي للحقيبة" : "Add to bag" }).last();
     await addToBag.focus();
     await page.keyboard.press("Enter");
     await page.locator(`a[href="/${locale}/cart"]`).first().click();
-    await expect(page.getByText(/(?:EGP\s*560|560\s*EGP)/).first()).toBeVisible();
+    await expect(page.getByText(locale === "ar" ? /560\s*ج\.م/ : /EGP\s*560/).first()).toBeVisible();
     await capture("cart");
     await page.getByLabel(locale === "ar" ? "رمز الخصم" : "Promo code").fill("UPPING10");
     await page.getByRole("button", { name:locale === "ar" ? "تطبيق" : "Apply" }).click();
-    await expect(page.getByText(/(?:EGP\s*506|506\s*EGP)/).first()).toBeVisible();
+    await expect(page.getByText(locale === "ar" ? /506\s*ج\.م/ : /EGP\s*506/).first()).toBeVisible();
     await capture("cart-promo");
     const checkoutLink = page.locator(`a[href="/${locale}/checkout"]`).first();
     await checkoutLink.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(new RegExp(`/${locale}/checkout$`));
     await expect(page.getByRole("heading", { name:locale === "ar" ? "التوصيل والدفع" : "Delivery & Payment" })).toBeVisible();
-    await expect(page.getByText(/(?:EGP\s*506|506\s*EGP)/).first()).toBeVisible();
+    await expect(page.getByText(locale === "ar" ? /506\s*ج\.م/ : /EGP\s*506/).first()).toBeVisible();
     await capture("checkout");
   });
 }

@@ -18,6 +18,8 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
   const category = typeof query.category === "string" ? query.category : undefined;
   const sort = typeof query.sort === "string" ? query.sort : undefined;
   const page = typeof query.page === "string" ? Number(query.page) : 1;
-  const [{ items }, dictionary] = await Promise.all([getProducts({ category, sort, page }), getDictionary(locale)]);
+  const brands = typeof query.brand === "string" ? [query.brand] : Array.isArray(query.brand) ? query.brand : [];
+  const search = typeof query.q === "string" ? query.q : undefined;
+  const [{ items }, dictionary] = await Promise.all([getProducts({ category, brands, sort, page, query: search }), getDictionary(locale)]);
   return <ShopClient locale={locale} products={items} dictionary={dictionary} searchParams={query} />;
 }

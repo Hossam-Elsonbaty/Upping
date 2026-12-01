@@ -55,7 +55,7 @@ No UI kit or i18n library is used.
 ## Known limitations
 
 - **Mock data and images:** Catalog products, reviews, order status, and the optimized Unsplash demo images in `public/images` are placeholders. Replace them with licensed store media.
-- **Home LCP target:** Mobile Lighthouse measured Home LCP at a 3.12 s median over three production runs with the hero image at quality 75, preloaded, and using responsive sizes (Lighthouse 12.8.2 with Edge Chromium). The target is below 2.5 s and remains unmet; no further image-quality reduction was made.
+- **Home LCP target:** Mobile Lighthouse measured Home LCP at a 3.10 s median over three production runs with the hero image at quality 75, preloaded, and using responsive sizes (Lighthouse 12.8.2 with Edge Chromium). The target is below 2.5 s and remains unmet; no further image-quality reduction was made.
 - **Mock authentication:** Sign-in and sign-up use local demo functions in `src/lib/api/auth.ts`; no password or auth token is stored.
 - **Mock order placement:** Checkout shows a successful order locally only. It does not send an order or process payment.
 - **Server-side totals:** The UI discounts and totals are display estimates. The server must recalculate prices, discounts, shipping, and totals before charge or fulfillment.

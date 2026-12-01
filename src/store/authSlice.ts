@@ -1,16 +1,17 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface DemoUser { name: string; email: string }
-interface AuthState { user: DemoUser | null }
+interface AuthState { user: DemoUser | null; hydrated: boolean }
 
 const authSlice = createSlice({
   name: "auth",
-  initialState: { user: null } as AuthState,
+  initialState: { user: null, hydrated: false } as AuthState,
   reducers: {
-    signIn: (_state, action: PayloadAction<DemoUser>) => ({ user: action.payload }),
-    signOut: () => ({ user: null }),
+    hydrateAuth: (_state, action: PayloadAction<DemoUser | null>) => ({ user: action.payload, hydrated: true }),
+    signIn: (_state, action: PayloadAction<DemoUser>) => ({ user: action.payload, hydrated: true }),
+    signOut: () => ({ user: null, hydrated: true }),
   },
 });
 
-export const { signIn, signOut } = authSlice.actions;
+export const { hydrateAuth, signIn, signOut } = authSlice.actions;
 export default authSlice.reducer;

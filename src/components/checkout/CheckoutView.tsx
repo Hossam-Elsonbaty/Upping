@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/i18n/config";
 import type { RootState } from "@/store";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 import { selectCartTotals } from "@/store/cartSlice";
-import { formatCurrency } from "@/lib/i18n/format";
+import { Price } from "@/components/ui/Price";
 import { isValidPhone } from "@/lib/utils/validators";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -67,7 +67,7 @@ export function CheckoutView({ locale, dictionary }: { locale: Locale; dictionar
             <label className="flex min-h-[58px] items-center gap-3 rounded-xl border-2 border-primary bg-blush-light px-3 py-2">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-primary"><Icon name="truck" className="h-4 w-4" /></span>
               <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{dictionary.checkout.standard}</span><span className="block text-xs text-muted">{isArabic ? "يصل خلال ٣–٥ أيام عمل" : "Arrives in 3–5 business days"}</span></span>
-              <span className="text-xs font-semibold">{totals.shipping === 0 ? (isArabic ? "مجاني" : "Free") : formatCurrency(totals.shipping, locale)}</span>
+              <span className="text-xs font-semibold">{totals.shipping === 0 ? (isArabic ? "مجاني" : "Free") : <Price value={totals.shipping} locale={locale} />}</span>
               <input className="accent-primary" type="radio" name="delivery" value="standard" defaultChecked aria-label={dictionary.checkout.standard} />
             </label>
           </fieldset>
@@ -89,13 +89,13 @@ export function CheckoutView({ locale, dictionary }: { locale: Locale; dictionar
             {items.length > 3 ? <span className="text-xs text-muted">+{items.length - 3} {isArabic ? "المزيد" : "more"}</span> : null}
           </div> : null}
           <dl className="space-y-2.5 text-xs">
-            <div className="flex justify-between"><dt>{dictionary.cart.subtotal}</dt><dd className="font-semibold">{formatCurrency(totals.subtotal, locale)}</dd></div>
-            <div className="flex justify-between"><dt>{dictionary.cart.shipping}</dt><dd className="font-semibold">{totals.shipping === 0 ? (isArabic ? "مجاني" : "Free") : formatCurrency(totals.shipping, locale)}</dd></div>
-            <div className="flex justify-between text-primary"><dt>{dictionary.cart.discount}</dt><dd className="font-semibold">-{formatCurrency(totals.discount, locale)}</dd></div>
-            <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><dt>{dictionary.cart.total}</dt><dd className="text-primary">{formatCurrency(totals.total, locale)}</dd></div>
+            <div className="flex justify-between"><dt>{dictionary.cart.subtotal}</dt><dd className="font-semibold"><Price value={totals.subtotal} locale={locale} /></dd></div>
+            <div className="flex justify-between"><dt>{dictionary.cart.shipping}</dt><dd className="font-semibold">{totals.shipping === 0 ? (isArabic ? "مجاني" : "Free") : <Price value={totals.shipping} locale={locale} />}</dd></div>
+            <div className="flex justify-between text-primary"><dt>{dictionary.cart.discount}</dt><dd className="font-semibold">-<Price value={totals.discount} locale={locale} /></dd></div>
+            <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><dt>{dictionary.cart.total}</dt><dd className="text-primary"><Price value={totals.total} locale={locale} /></dd></div>
           </dl>
           <p className="mt-2 text-xs text-muted">{isArabic ? "الضرائب والرسوم محسوبة عند التوصيل" : "Taxes included · Duties calculated at delivery"}</p>
-          <Button type="submit" form="checkout-form" className="mt-4 w-full">{dictionary.checkout.place} · {formatCurrency(totals.total, locale)} <span aria-hidden="true" className="ms-2">→</span></Button>
+          <Button type="submit" form="checkout-form" className="mt-4 w-full">{dictionary.checkout.place} · <Price value={totals.total} locale={locale} /> <span aria-hidden="true" className="ms-2">→</span></Button>
           <p className="mt-2 text-center text-xs text-muted">{isArabic ? "بالضغط على إتمام الطلب، توافقين على الشروط." : "By placing your order you accept our Terms of Sale and Privacy Policy."}</p>
         </aside>
       </div>

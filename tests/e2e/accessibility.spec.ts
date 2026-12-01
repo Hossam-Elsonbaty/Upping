@@ -22,7 +22,8 @@ async function audit(page: Page, label: string) {
     return results.violations;
   });
   const serious = violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
-  console.log(`${label}: ${violations.length} axe violations (${serious.length} serious/critical)`);
+  const summary = violations.map((violation) => `${violation.id} (${violation.impact ?? "unknown"})`).join(", ");
+  console.log(`${label}: ${violations.length} axe violations (${serious.length} serious/critical)${summary ? ` — ${summary}` : ""}`);
   expect(serious, `${label}: ${JSON.stringify(serious)}`).toEqual([]);
 }
 
@@ -31,9 +32,29 @@ for (const locale of ["en", "ar"] as const) {
     await page.goto(`/${locale}`);
     await audit(page, `${locale} home`);
 
+    await page.getByRole("button", { name: locale === "en" ? "Open search" : "فتح البحث" }).click();
+    const search = page.getByRole("combobox", { name: locale === "en" ? "Search" : "بحث" });
+    await search.fill(locale === "en" ? "Velvet" : "مخملية");
+    await expect(page.getByRole("option").first()).toBeVisible();
+    await expect(page.getByRole("listbox", { name: locale === "en" ? "Search suggestions" : "اقتراحات البحث" })).toBeVisible();
+    await audit(page, `${locale} search suggestions`);
+    await page.keyboard.press("Escape");
+
     await page.goto(`/${locale}/shop`);
     await audit(page, `${locale} shop`);
-    await page.locator("label button[aria-label]").click();
+    await page.getByRole("button", { name: locale === "en" ? /^Category/ : /^الفئة/ }).click();
+    await audit(page, `${locale} category dropdown`);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: locale === "en" ? /^Brand/ : /^العلامة التجارية/ }).click();
+    await audit(page, `${locale} brand dropdown`);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: locale === "en" ? /^Price/ : /^السعر/ }).click();
+    await audit(page, `${locale} price dropdown`);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: locale === "en" ? /^Sort/ : /^ترتيب/ }).click();
+    await audit(page, `${locale} sort dropdown`);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: locale === "en" ? "Open filters" : "فتح عوامل التصفية" }).click();
     await audit(page, `${locale} filter sheet`);
 
     await page.goto(`/${locale}/product/velvet-lip-tint`);
@@ -41,6 +62,7 @@ for (const locale of ["en", "ar"] as const) {
     const addToBag = page.getByRole("button", { name:locale === "ar" ? "أضيفي للحقيبة" : "Add to bag" }).last();
     await addToBag.focus();
     await page.keyboard.press("Enter");
+    await audit(page, `${locale} add-to-bag toast`);
     await page.locator(`a[href="/${locale}/cart"]`).first().click();
     await audit(page, `${locale} cart`);
     await page.locator(`a[href="/${locale}/checkout"]`).first().click();

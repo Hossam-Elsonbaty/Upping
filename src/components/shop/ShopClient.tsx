@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Icon } from "@/components/ui/Icon";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
+import { ShopDropdown } from "@/components/shop/ShopDropdown";
+import { Price } from "@/components/ui/Price";
 
 const categories = ["Lips", "Face", "Eyes", "Skincare"] as const;
 const skinTypes = ["Dry", "Oily", "Combination", "Sensitive"] as const;
@@ -34,8 +36,9 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
   const parsedPage = Number(params.get("page") || "1");
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
   const [priceDraft, setPriceDraft] = useState<{ params: string; min: string; max: string } | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(params.get("q") || "");
   const [showAllBrands, setShowAllBrands] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const minPrice = priceDraft?.params === paramsString ? priceDraft.min : params.get("minPrice") || String(PRICE_FILTER_MIN);
   const maxPrice = priceDraft?.params === paramsString ? priceDraft.max : params.get("maxPrice") || String(PRICE_FILTER_MAX);
   const setMinPrice = (value: string) => setPriceDraft({ params: paramsString, min: value, max: maxPrice });
@@ -45,7 +48,23 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
     const next = new URLSearchParams(paramsString);
     if (value) next.set(key, value); else next.delete(key);
     if (key !== "page") next.delete("page");
+    const url = `/${locale}/shop${next.size ? `?${next}` : ""}`;
+    if (key === "q") router.replace(url); else router.push(url);
+  };
+
+  const selectedBrands = params.getAll("brand");
+  const toggleBrand = (value: string) => {
+    const next = new URLSearchParams(paramsString);
+    const selected = next.getAll("brand");
+    next.delete("brand");
+    const updated = selected.includes(value) ? selected.filter((brandName) => brandName !== value) : [...selected, value];
+    updated.forEach((brandName) => next.append("brand", brandName));
+    next.delete("page");
     router.push(`/${locale}/shop${next.size ? `?${next}` : ""}`);
+  };
+
+  const updateDropdown = (name: string, open: boolean) => {
+    setActiveDropdown(open ? name : null);
   };
 
   const applyPriceRange = () => {
@@ -60,6 +79,7 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
     setPriceDraft(null);
     setSearch("");
     setShowAllBrands(false);
+    setActiveDropdown(null);
     router.push(`/${locale}/shop`);
   };
   const clearPriceRange = () => {
@@ -78,14 +98,13 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
   const openFilters = () => dialogRef.current?.showModal();
 
   const skinType = params.get("skinType") || "";
-  const brand = params.get("brand") || "";
   const min = Number(params.get("minPrice") || PRICE_FILTER_MIN);
   const max = Number(params.get("maxPrice") || PRICE_FILTER_MAX);
-  const activeFilterCount = Number(Boolean(category)) + Number(Boolean(skinType)) + Number(Boolean(brand)) + Number(min > PRICE_FILTER_MIN || max < PRICE_FILTER_MAX);
+  const activeFilterCount = Number(Boolean(category)) + Number(Boolean(skinType)) + Number(selectedBrands.length > 0) + Number(min > PRICE_FILTER_MIN || max < PRICE_FILTER_MAX);
   const filtered = products.filter((product) =>
     (!category || product.category === category) &&
     (!skinType || product.skinTypes.includes(skinType as Product["skinTypes"][number])) &&
-    (!brand || product.brand === brand) &&
+    (!selectedBrands.length || selectedBrands.includes(product.brand)) &&
     product.price >= min && product.price <= max &&
     (!search || `${product.name_en} ${product.name_ar} ${product.brand}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),
   );
@@ -101,7 +120,7 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
   const previewCount = products.filter((product) =>
     (!category || product.category === category) &&
     (!skinType || product.skinTypes.includes(skinType as Product["skinTypes"][number])) &&
-    (!brand || product.brand === brand) &&
+    (!selectedBrands.length || selectedBrands.includes(product.brand)) &&
     product.price >= Number(minPrice) && product.price <= Number(maxPrice) &&
     (!search || `${product.name_en} ${product.name_ar} ${product.brand}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),
   ).length;
@@ -113,6 +132,13 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
     ? ({ Dry:"جافة", Oily:"دهنية", Combination:"مختلطة", Sensitive:"حساسة" } as const)[name]
     : name;
   const shownBrands = showAllBrands ? brands : brands.slice(0, 3);
+  const sortOptions = [
+    { value: "", label: locale === "ar" ? "مقترح" : "Featured" },
+    { value: "price-low", label: locale === "ar" ? "السعر: الأقل" : "Price: low to high" },
+    { value: "price-high", label: locale === "ar" ? "السعر: الأعلى" : "Price: high to low" },
+    { value: "rating", label: locale === "ar" ? "الأعلى تقييماً" : "Top rated" },
+    { value: "offers", label: locale === "ar" ? "العروض" : "Offers" },
+  ];
 
   const filters = (
     <div className="space-y-5">
@@ -131,19 +157,19 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
       </fieldset>
       <fieldset>
         <legend className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">{locale === "ar" ? "نطاق السعر" : "Price range"}</legend>
-        <div className="mb-1 flex justify-between text-xs font-semibold text-primary"><span>{formatCurrency(Number(minPrice), locale)}</span><span>{formatCurrency(Number(maxPrice), locale)}</span></div>
+        <div className="mb-1 flex justify-between text-xs font-semibold text-primary"><Price value={Number(minPrice)} locale={locale} /><Price value={Number(maxPrice)} locale={locale} /></div>
         <div className="relative h-7">
           <div className="absolute inset-x-0 top-3 h-1 rounded-full bg-border" />
           <div className="absolute top-3 h-1 rounded-full bg-primary" style={{ left: `${(Number(minPrice) - PRICE_FILTER_MIN) / (PRICE_FILTER_MAX - PRICE_FILTER_MIN) * 100}%`, right: `${(PRICE_FILTER_MAX - Number(maxPrice)) / (PRICE_FILTER_MAX - PRICE_FILTER_MIN) * 100}%` }} />
-          <input aria-label={locale === "ar" ? "أقل سعر" : "Minimum price"} className="pointer-events-none absolute inset-0 h-7 w-full cursor-pointer appearance-none bg-transparent accent-primary [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:mt-1 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-white [&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-white" type="range" min={PRICE_FILTER_MIN} max={Math.max(PRICE_FILTER_MIN + 1, Number(maxPrice) - 1)} value={minPrice} onChange={(event) => setMinPrice(event.target.value)} style={{ zIndex: Number(minPrice) > PRICE_FILTER_MAX / 2 ? 5 : 3 }} />
-          <input aria-label={locale === "ar" ? "أعلى سعر" : "Maximum price"} className="pointer-events-none absolute inset-0 h-7 w-full cursor-pointer appearance-none bg-transparent accent-primary [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:mt-1 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-white [&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-white" type="range" min={Math.min(PRICE_FILTER_MAX - 1, Number(minPrice) + 1)} max={PRICE_FILTER_MAX} value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} style={{ zIndex: Number(minPrice) > PRICE_FILTER_MAX / 2 ? 3 : 5 }} />
+          <input aria-label={locale === "ar" ? "أقل سعر" : "Minimum price"} className="pointer-events-none absolute inset-0 h-7 w-full cursor-pointer appearance-none bg-transparent accent-primary [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:mt-1 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-white [&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-white" type="range" min={PRICE_FILTER_MIN} max={Math.max(PRICE_FILTER_MIN + 1, Number(maxPrice) - 1)} value={minPrice} onChange={(event) => setMinPrice(event.target.value)} />
+          <input aria-label={locale === "ar" ? "أعلى سعر" : "Maximum price"} className="pointer-events-none absolute inset-0 h-7 w-full cursor-pointer appearance-none bg-transparent accent-primary [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:mt-1 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-white [&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-white" type="range" min={Math.min(PRICE_FILTER_MAX - 1, Number(minPrice) + 1)} max={PRICE_FILTER_MAX} value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} />
         </div>
-        <div className="mt-1 flex justify-between text-[10px] text-muted"><span>{formatCurrency(PRICE_FILTER_MIN, locale)}</span><span>{formatCurrency(PRICE_FILTER_MAX, locale)}</span></div>
+        <div className="mt-1 flex justify-between text-[10px] text-muted"><Price value={PRICE_FILTER_MIN} locale={locale} /><Price value={PRICE_FILTER_MAX} locale={locale} /></div>
       </fieldset>
       <fieldset>
         <legend className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">{locale === "ar" ? "العلامة التجارية" : "Brand"}</legend>
         <div className="flex flex-wrap gap-2">
-          {shownBrands.map((name) => <button key={name} type="button" aria-pressed={brand === name} onClick={() => updateParam("brand", brand === name ? "" : name)}><Chip active={brand === name}>{name}</Chip></button>)}
+          {shownBrands.map((name) => <button key={name} type="button" aria-pressed={selectedBrands.includes(name)} onClick={() => toggleBrand(name)}><Chip active={selectedBrands.includes(name)}>{name}</Chip></button>)}
         </div>
         <button type="button" onClick={() => setShowAllBrands((expanded) => !expanded)} className="mt-2 inline-flex min-h-9 items-center rounded-full border border-border bg-white px-3 text-xs font-semibold text-plum">
           {showAllBrands ? (locale === "ar" ? "عرض أقل" : "Show less") : `+ ${brands.length - 3} ${locale === "ar" ? "المزيد" : "more"}`}
@@ -159,7 +185,7 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
       <label className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4">
         <Icon name="search" className="h-4 w-4 shrink-0 text-muted" />
         <span className="sr-only">{dictionary.nav.search}</span>
-        <input aria-label={dictionary.nav.search} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" placeholder={locale === "ar" ? "ابحثي عن المنتجات" : "Search shades, brands, products"} value={search} onChange={(event) => setSearch(event.target.value)} />
+        <input aria-label={dictionary.nav.search} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" placeholder={locale === "ar" ? "ابحثي عن المنتجات" : "Search shades, brands, products"} value={search} onChange={(event) => { setSearch(event.target.value); updateParam("q", event.target.value); }} />
         <button type="button" aria-label={locale === "ar" ? "فتح عوامل التصفية" : "Open filters"} onClick={openFilters} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blush-light text-primary"><Icon name="filter" className="h-4 w-4" /></button>
       </label>
 
@@ -168,41 +194,67 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
           <Icon name="filter" className="h-3.5 w-3.5" />{dictionary.shop.filters}
           {activeFilterCount > 0 ? <span className="grid h-4 min-w-4 place-items-center rounded-full bg-white/20 px-1 text-[9px]">{activeFilterCount}</span> : null}
         </button>
-        {[locale === "ar" ? "الفئة" : "Category", locale === "ar" ? "نوع البشرة" : "Skin type", locale === "ar" ? "السعر" : "Price", locale === "ar" ? "العلامة التجارية" : "Brand"].map((label) => (
-          <button key={label} type="button" onClick={openFilters} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border bg-white px-3 text-xs font-medium">
-            {label}<Icon name="chevron" className="h-3 w-3 rotate-90 text-muted" />
-          </button>
-        ))}
+        <ShopDropdown label={locale === "ar" ? "الفئة" : "Category"} value={category ? categoryLabel(category as typeof categories[number]) : undefined} open={activeDropdown === "category"} onOpenChange={(open) => updateDropdown("category", open)} listbox panelLabel={locale === "ar" ? "اختر الفئة" : "Choose category"}>
+          {[{ value: "", label: locale === "ar" ? "الكل" : "All" }, ...categories.map((name) => ({ value: name, label: categoryLabel(name) }))].map((option) => (
+            <button key={option.value || "all"} type="button" role="option" aria-selected={category === option.value} tabIndex={-1} onClick={() => { updateParam("category", option.value); setActiveDropdown(null); }} className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-start text-sm hover:bg-blush focus-visible:bg-blush">
+              {option.label}{category === option.value ? <span aria-hidden="true">✓</span> : null}
+            </button>
+          ))}
+        </ShopDropdown>
+        <ShopDropdown label={locale === "ar" ? "نوع البشرة" : "Skin type"} value={skinType ? skinLabel(skinType as typeof skinTypes[number]) : undefined} open={activeDropdown === "skinType"} onOpenChange={(open) => updateDropdown("skinType", open)} listbox panelLabel={locale === "ar" ? "اختر نوع البشرة" : "Choose skin type"}>
+          {[{ value: "", label: locale === "ar" ? "الكل" : "All" }, ...skinTypes.map((name) => ({ value: name, label: skinLabel(name) }))].map((option) => (
+            <button key={option.value || "all"} type="button" role="option" aria-selected={skinType === option.value} tabIndex={-1} onClick={() => { updateParam("skinType", option.value); setActiveDropdown(null); }} className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-start text-sm hover:bg-blush focus-visible:bg-blush">
+              {option.label}{skinType === option.value ? <span aria-hidden="true">✓</span> : null}
+            </button>
+          ))}
+        </ShopDropdown>
+        <ShopDropdown label={locale === "ar" ? "السعر" : "Price"} value={min > PRICE_FILTER_MIN || max < PRICE_FILTER_MAX ? `${formatCurrency(min, locale)} – ${formatCurrency(max, locale)}` : undefined} open={activeDropdown === "price"} onOpenChange={(open) => updateDropdown("price", open)} panelLabel={locale === "ar" ? "تحديد نطاق السعر" : "Set price range"}>
+          <div className="space-y-3">
+            <div className="flex justify-between gap-2 text-sm font-semibold"><Price value={Number(minPrice)} locale={locale} /><Price value={Number(maxPrice)} locale={locale} /></div>
+            <label className="block text-xs text-muted">{locale === "ar" ? "أقل سعر" : "Minimum price"}
+              <input aria-label={locale === "ar" ? "أقل سعر" : "Minimum price"} className="mt-1 w-full accent-primary" type="range" min={PRICE_FILTER_MIN} max={Math.max(PRICE_FILTER_MIN + 1, Number(maxPrice) - 1)} value={minPrice} onChange={(event) => setMinPrice(event.target.value)} />
+            </label>
+            <label className="block text-xs text-muted">{locale === "ar" ? "أعلى سعر" : "Maximum price"}
+              <input aria-label={locale === "ar" ? "أعلى سعر" : "Maximum price"} className="mt-1 w-full accent-primary" type="range" min={Math.min(PRICE_FILTER_MAX - 1, Number(minPrice) + 1)} max={PRICE_FILTER_MAX} value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} />
+            </label>
+            <Button data-dropdown-close className="w-full" onClick={() => { applyPriceRange(); setActiveDropdown(null); }}>{dictionary.shop.apply}</Button>
+          </div>
+        </ShopDropdown>
+        <ShopDropdown label={locale === "ar" ? "العلامة التجارية" : "Brand"} value={selectedBrands.length ? `${selectedBrands.length}` : undefined} open={activeDropdown === "brand"} onOpenChange={(open) => updateDropdown("brand", open)} panelLabel={locale === "ar" ? "اختر العلامات التجارية" : "Choose brands"}>
+          <div className="space-y-1">
+            {brands.map((name) => <label key={name} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-xl px-2 text-sm hover:bg-blush">
+              <input type="checkbox" checked={selectedBrands.includes(name)} onChange={() => toggleBrand(name)} className="h-4 w-4 accent-primary" />
+              <span>{name}</span>
+            </label>)}
+          </div>
+        </ShopDropdown>
       </div>
 
       {activeFilterCount > 0 ? <div className="mt-3 flex flex-wrap items-center gap-2">
         {category ? <button type="button" onClick={() => updateParam("category", "")}><Chip active>{categoryLabel(category as typeof categories[number])} ×</Chip></button> : null}
         {skinType ? <button type="button" onClick={() => updateParam("skinType", "")}><Chip active>{skinLabel(skinType as typeof skinTypes[number])} ×</Chip></button> : null}
-        {brand ? <button type="button" onClick={() => updateParam("brand", "")}><Chip active>{brand} ×</Chip></button> : null}
-        {min > PRICE_FILTER_MIN || max < PRICE_FILTER_MAX ? <button type="button" onClick={clearPriceRange}><Chip active>{min > PRICE_FILTER_MIN ? `${locale === "ar" ? "أكثر من" : "Over"} ${formatCurrency(min, locale)}` : `${locale === "ar" ? "أقل من" : "Under"} ${formatCurrency(max, locale)}`} ×</Chip></button> : null}
+        {selectedBrands.map((brandName) => <button key={brandName} type="button" onClick={() => toggleBrand(brandName)}><Chip active>{brandName} ×</Chip></button>)}
+        {min > PRICE_FILTER_MIN || max < PRICE_FILTER_MAX ? <button type="button" onClick={clearPriceRange}><Chip active>{min > PRICE_FILTER_MIN ? (locale === "ar" ? "أكثر من" : "Over") : (locale === "ar" ? "أقل من" : "Under")} <Price value={min > PRICE_FILTER_MIN ? min : max} locale={locale} /> ×</Chip></button> : null}
         <button type="button" onClick={clearAll} className="ms-auto min-h-9 text-xs font-semibold text-primary underline">{dictionary.shop.clear}</button>
       </div> : null}
 
       <section className="mt-5">
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-xs text-muted">{sorted.length} {locale === "ar" ? "منتجاً" : "products"}</p>
-          <label className="flex min-h-9 items-center gap-2 rounded-full border border-border bg-white px-3 text-xs">
-            <span className="font-semibold">{dictionary.shop.sort}:</span>
-            <select aria-label={dictionary.shop.sort} className="max-w-28 bg-transparent font-semibold" value={sort} onChange={(event) => updateParam("sort", event.target.value)}>
-              <option value="">{locale === "ar" ? "مقترح" : "Featured"}</option>
-              <option value="price-low">{locale === "ar" ? "السعر: الأقل" : "Price: low to high"}</option>
-              <option value="price-high">{locale === "ar" ? "السعر: الأعلى" : "Price: high to low"}</option>
-              <option value="rating">{locale === "ar" ? "الأعلى تقييماً" : "Top rated"}</option>
-              <option value="offers">{locale === "ar" ? "العروض" : "Offers"}</option>
-            </select>
-          </label>
+          <ShopDropdown label={dictionary.shop.sort} value={sortOptions.find((option) => option.value === sort)?.label} open={activeDropdown === "sort"} onOpenChange={(open) => updateDropdown("sort", open)} listbox panelLabel={dictionary.shop.sort}>
+            {sortOptions.map((option) => (
+              <button key={option.value || "featured"} type="button" role="option" aria-selected={sort === option.value} tabIndex={-1} onClick={() => { updateParam("sort", option.value); setActiveDropdown(null); }} className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-start text-sm hover:bg-blush focus-visible:bg-blush">
+                {option.label}{sort === option.value ? <span aria-hidden="true">✓</span> : null}
+              </button>
+            ))}
+          </ShopDropdown>
         </div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 xl:grid-cols-4">
           {visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} locale={locale} priority={index < 2} />)}
         </div>
         {visibleProducts.length < sorted.length ? <div className="mt-6 text-center"><Button variant="secondary" className="w-full" onClick={loadMore}>{dictionary.shop.loadMore}</Button></div> : null}
         <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-blush-light px-3 py-3 text-center text-[9px] leading-4 text-plum sm:text-[10px]">
-          <div className="flex items-center justify-center gap-1"><Icon name="truck" className="h-4 w-4 shrink-0 text-primary" /><span>{locale === "ar" ? <>شحن مجاني فوق {formatCurrency(FREE_SHIPPING_THRESHOLD, locale)}</> : <>Free shipping<br />over {formatCurrency(FREE_SHIPPING_THRESHOLD, locale)}</>}</span></div>
+          <div className="flex items-center justify-center gap-1"><Icon name="truck" className="h-4 w-4 shrink-0 text-primary" /><span>{locale === "ar" ? <>شحن مجاني فوق <Price value={FREE_SHIPPING_THRESHOLD} locale={locale} /></> : <>Free shipping<br />over <Price value={FREE_SHIPPING_THRESHOLD} locale={locale} /></>}</span></div>
           <div className="flex items-center justify-center gap-1"><Icon name="leaf" className="h-4 w-4 shrink-0 text-primary" /><span>{locale === "ar" ? "تركيبات خالية من القسوة" : <>Cruelty-free<br />formulas</>}</span></div>
           <div className="flex items-center justify-center gap-1"><Icon name="refresh" className="h-4 w-4 shrink-0 text-primary" /><span>{locale === "ar" ? "إرجاع خلال 30 يوماً" : <>30-day<br />returns</>}</span></div>
         </div>

@@ -2,11 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { formatCurrency, formatDate } from "@/lib/i18n/format";
+import { formatDate } from "@/lib/i18n/format";
 import { products } from "@/mocks/products";
 import { Icon } from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import { localeAlternates } from "@/lib/i18n/metadata";
+import { AuthGate } from "@/components/auth/AuthGate";
+import { Price } from "@/components/ui/Price";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: value } = await params;
@@ -29,11 +31,11 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
 
   if (section === "addresses" || section === "payments" || section === "support") {
     const title = section === "addresses" ? dictionary.account.addresses : section === "payments" ? (isArabic ? "طرق الدفع" : "Payment methods") : dictionary.account.support;
-    return <div className="account-page container-shell mx-auto max-w-md px-5 py-8"><h1 className="text-2xl font-bold">{title}</h1><p className="mt-3 text-xs leading-5 text-muted">{section === "support" ? "hello@upping.com" : isArabic ? "لا توجد تفاصيل محفوظة بعد." : "No saved details yet."}</p><Link className="mt-6 inline-flex min-h-10 items-center rounded-full bg-primary px-5 text-xs font-bold text-white" href={`/${locale}/account`}>{isArabic ? "العودة إلى الحساب" : "Back to account"}</Link></div>;
+    return <AuthGate locale={locale}><div className="account-page container-shell mx-auto max-w-md px-5 py-8"><h1 className="text-2xl font-bold">{title}</h1><p className="mt-3 text-xs leading-5 text-muted">{section === "support" ? "hello@upping.com" : isArabic ? "لا توجد تفاصيل محفوظة بعد." : "No saved details yet."}</p><Link className="mt-6 inline-flex min-h-10 items-center rounded-full bg-primary px-5 text-xs font-bold text-white" href={`/${locale}/account`}>{isArabic ? "العودة إلى الحساب" : "Back to account"}</Link></div></AuthGate>;
   }
 
   return (
-    <div className="account-page container-shell mx-auto max-w-md px-5 py-5">
+    <AuthGate locale={locale}><div className="account-page container-shell mx-auto max-w-md px-5 py-5">
       <header className="mb-4 flex items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">{isArabic ? "حسابك" : "Account"}</p>
@@ -81,7 +83,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
           {historyProducts.map((product, index) => <li key={product.id} className="flex items-center gap-2.5 rounded-2xl border border-border bg-white p-2.5">
             <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-blush"><Image src={product.images[0]} alt="" fill unoptimized sizes="48px" className="object-cover" /></div>
             <div className="min-w-0 flex-1"><h3 className="truncate text-xs font-bold">{locale === "ar" ? product.name_ar : product.name_en}</h3><p className="mt-1 text-[9px] text-muted">{formatDate(["2026-03-28", "2026-03-12", "2026-02-26"][index], locale)} · {index === 0 ? "3" : "1"} {isArabic ? "منتجات" : "items"}</p></div>
-            <div className="text-end"><p className="text-xs font-bold">{formatCurrency(product.price * (index === 0 ? 2 : 1), locale)}</p><span className="mt-1 inline-block rounded-full bg-blush px-2 py-1 text-[8px] font-semibold text-primary">{isArabic ? "تم التسليم" : "Delivered"}</span></div>
+            <div className="text-end"><p className="text-xs font-bold"><Price value={product.price * (index === 0 ? 2 : 1)} locale={locale} /></p><span className="mt-1 inline-block rounded-full bg-blush px-2 py-1 text-[8px] font-semibold text-primary">{isArabic ? "تم التسليم" : "Delivered"}</span></div>
           </li>)}
         </ul>
       </section>
@@ -97,6 +99,6 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
       </section>
 
       <p className="py-5 text-center text-[9px] text-muted">{isArabic ? "أوبينغ بيوتي · عضوة منذ ٢٠٢١ · الطلبات والإرجاع" : "Upping Beauty · Member since 2021 · Orders & returns"}</p>
-    </div>
+    </div></AuthGate>
   );
 }

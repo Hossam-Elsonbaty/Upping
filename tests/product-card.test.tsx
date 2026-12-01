@@ -15,4 +15,10 @@ describe("ProductCard", () => {
     expect(screen.queryByText("Rose Petal")).not.toBeInTheDocument();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
   });
+
+  it("does not render new or cult-favorite flags on cards", () => {
+    render(<Provider store={makeStore()}><ProductCard product={products[1]} locale="en" /></Provider>);
+    expect(screen.queryByText("NEW")).not.toBeInTheDocument();
+    expect(screen.queryByText("CULT FAVORITE")).not.toBeInTheDocument();
+  });
 });

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Arabic } from "next/font/google";
+import { Cairo, Inter } from "next/font/google";
 import "../globals.css";
 import { StoreProvider } from "@/store/Provider";
 import { isLocale, locales, type Locale } from "@/lib/i18n/config";
@@ -8,15 +8,17 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { localeAlternates } from "@/lib/i18n/metadata";
 import { getLocaleDocumentAttributes } from "@/lib/i18n/documentAttributes";
+import { ToastViewport } from "@/components/ui/ToastViewport";
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
 });
-const arabic = Noto_Sans_Arabic({
-  variable: "--font-arabic",
-  subsets: ["arabic"],
+const arabic = Cairo({
+  variable: "--font-cairo",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["arabic", "latin"],
   display: "swap",
   preload: false,
 });
@@ -42,14 +44,15 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const documentAttributes = getLocaleDocumentAttributes(locale);
 
   return (
-    <html {...documentAttributes} className={`${inter.variable} ${arabic.variable} h-full antialiased`}>
+    <html {...documentAttributes} data-scroll-behavior="smooth" className={`${inter.variable} ${arabic.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <StoreProvider>
-          <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+          <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={locale === "ar" ? "font-arabic" : "font-latin"}>
             <a href="#main-content" className="fixed start-4 top-3 z-[100] -translate-y-20 rounded-full bg-primary px-4 py-3 text-white focus:translate-y-0">Skip to content</a>
             <Navbar locale={locale} dictionary={dictionary} />
             <main id="main-content" tabIndex={-1} className="min-h-[70vh]">{children}</main>
             <Footer locale={locale} dictionary={dictionary} />
+            <ToastViewport locale={locale} dictionary={dictionary} />
           </div>
         </StoreProvider>
       </body>
