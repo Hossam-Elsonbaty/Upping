@@ -9,7 +9,10 @@ describe("ProductCard", () => {
   it("shows sale treatment and rating without shade swatches", () => {
     render(<Provider store={makeStore()}><ProductCard product={products[0]} locale="en" /></Provider>);
     expect(screen.getByText("-25%")).toBeInTheDocument();
+    expect(screen.getByText("$18.00")).toBeInTheDocument();
+    expect(screen.getByText("$24.00")).toBeInTheDocument();
     expect(screen.getByLabelText("4.8 out of 5, 1284 reviews")).toBeInTheDocument();
     expect(screen.queryByText("Rose Petal")).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
   });
 });

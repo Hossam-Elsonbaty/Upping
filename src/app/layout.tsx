@@ -11,6 +11,7 @@ const arabic = Noto_Sans_Arabic({
   variable: "--font-arabic",
   subsets: ["arabic"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -20,9 +21,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl"
+    <html lang="ar" dir="rtl" suppressHydrationWarning
       className={`${inter.variable} ${arabic.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "(()=>{const locale=window.location.pathname.split('/')[1];if(locale==='ar'||locale==='en'){document.documentElement.lang=locale;document.documentElement.dir=locale==='ar'?'rtl':'ltr';}})();" }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

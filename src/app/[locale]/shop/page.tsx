@@ -3,6 +3,14 @@ import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { getProducts } from "@/lib/api/products";
 import { ShopClient } from "@/components/shop/ShopClient";
+import type { Metadata } from "next";
+import { localeAlternates } from "@/lib/i18n/metadata";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: value } = await params;
+  const locale: Locale = isLocale(value) ? value : "ar";
+  return { alternates: localeAlternates(locale, "shop") };
+}
 
 export default async function ShopPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string,string|string[]|undefined>> }) {
   const { locale: rawLocale } = await params;

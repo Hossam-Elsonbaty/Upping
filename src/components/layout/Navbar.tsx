@@ -43,7 +43,7 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
             <span className="sr-only">{dictionary.nav.search}</span>
             <input className="w-full bg-transparent text-sm outline-none" placeholder={dictionary.nav.search} />
           </label>
-          <button type="button" onClick={switchLanguage} className="grid h-11 w-11 place-items-center rounded-full" aria-label={`${dictionary.common.language}: ${otherLocale.toUpperCase()}`}><span aria-hidden="true" className="text-xs font-bold">{otherLocale.toUpperCase()}</span></button>
+          <button type="button" onClick={switchLanguage} className="grid h-11 w-11 place-items-center rounded-full" aria-label={`${dictionary.common.language}: ${otherLocale.toUpperCase()}`}><Icon name="globe" className="h-4 w-4" /></button>
           <Link href={`/${locale}/account`} className="grid h-11 w-11 place-items-center" aria-label={dictionary.nav.account}><Icon name="user" className="h-5 w-5" /></Link>
           <Link href={`/${locale}/wishlist`} className="relative hidden h-11 w-11 place-items-center lg:grid" aria-label={dictionary.nav.wishlist}>
             <Icon name="heart" className="h-5 w-5" />

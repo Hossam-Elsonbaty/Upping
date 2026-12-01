@@ -2,9 +2,22 @@ import { test, expect } from "@playwright/test";
 
 test("browse Home to Shop and add a product to bag", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("heading", { name:"Beauty, made yours" }).waitFor();
+  await page.getByRole("heading", { name:"Beauty that feels like you" }).waitFor();
   await page.getByRole("link", { name:"Shop", exact:true }).first().click();
   await expect(page).toHaveURL(/\/shop/);
+  await expect(page.locator("main article")).toHaveCount(6);
+  await page.getByRole("button", { name:"Load more products" }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(page.locator("main article")).toHaveCount(12);
+  await page.getByRole("button", { name:/^Filters/ }).click();
+  const minimumPrice = page.getByRole("slider", { name:"Minimum price" });
+  await minimumPrice.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("button", { name:/^Show \d+ results$/ }).click();
+  await expect(page).toHaveURL(/minPrice=1/);
+  await page.getByRole("button", { name:/^Filters/ }).click();
+  await page.getByRole("button", { name:"Reset" }).click();
+  await expect(page).toHaveURL(/\/en\/shop$/);
   await page.getByRole("button", { name:/Add .* to bag/ }).first().click();
   await expect(page.getByText("1", { exact:true }).first()).toBeVisible();
 });
@@ -12,22 +25,24 @@ test("browse Home to Shop and add a product to bag", async ({ page }) => {
 test("apply promo and place guest checkout", async ({ page }) => {
   await page.goto("/en/product/velvet-lip-tint");
   await page.getByRole("button", { name:"Add to bag" }).last().click();
-  await page.goto("/en/cart");
+  await page.locator('a[href="/en/cart"]').first().click();
+  await expect(page).toHaveURL(/\/en\/cart/);
   await page.getByLabel("Promo code").fill("UPPING10");
-  await page.getByRole("button", { name:"OK" }).click();
-  await expect(page.getByText("-$1.80")).toBeVisible();
-  await page.getByRole("link", { name:"Continue to checkout" }).click();
+  await page.getByRole("button", { name:"Apply" }).click();
+  await expect(page.getByText("-$1.80", { exact:true })).toBeVisible();
+  await page.getByRole("link", { name:/Checkout/ }).click();
   await page.getByLabel("Full name").fill("Nour Ahmed");
   await page.getByLabel("Phone").fill("+201001234567");
   await page.getByLabel("Address").fill("12 Garden Street");
-  await page.getByRole("button", { name:"Place order" }).last().click();
+  await expect(page.getByRole("button", { name:/Place order/ })).toHaveCount(1);
+  await page.getByRole("button", { name:/Place order/ }).click();
   await expect(page.getByRole("heading", { name:"Order placed" })).toBeVisible();
 });
 
 test("sign up, add wishlist, and see saved product", async ({ page }) => {
   await page.goto("/en/sign-up");
   await page.getByLabel("Full name").fill("Nour Ahmed");
-  await page.getByLabel("Email").fill("nour@example.com");
+  await page.getByRole("textbox", { name:"Email", exact:true }).fill("nour@example.com");
   await page.getByLabel("Phone").fill("+201001234567");
   await page.getByRole("textbox", { name:"Password", exact:true }).fill("Secret123");
   await page.getByRole("textbox", { name:"Confirm password", exact:true }).fill("Secret123");

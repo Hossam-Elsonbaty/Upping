@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { useSelector } from "react-redux";
 import type { Locale } from "@/lib/i18n/config";
 import type { RootState } from "@/store";
@@ -10,47 +12,91 @@ import { formatCurrency } from "@/lib/i18n/format";
 import { isValidPhone } from "@/lib/utils/validators";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 
 export function CheckoutView({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
   const totals = useSelector(selectCartTotals);
+  const items = useSelector((state: RootState) => state.cart.items);
   const user = useSelector((state: RootState) => state.auth.user);
   const [placed, setPlaced] = useState(false);
-  const [errors, setErrors] = useState<Record<string,string>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState("");
+  const isArabic = locale === "ar";
 
-  if (placed) return <div className="container-shell py-20 text-center"><div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success text-2xl text-white">✓</div><h1 className="mt-6 text-3xl font-bold">{locale === "ar" ? "تم الطلب بنجاح" : "Order placed"}</h1></div>;
+  if (placed) return <div className="checkout-page container-shell py-20 text-center"><div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success text-2xl text-white">✓</div><h1 className="mt-6 text-3xl font-bold">{isArabic ? "تم الطلب بنجاح" : "Order placed"}</h1></div>;
 
   return (
-    <div className="container-shell py-8">
-      <h1 className="mb-6 text-3xl font-bold">{dictionary.checkout.title}</h1>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <form noValidate onSubmit={(event) => {
+    <div className="checkout-page container-shell max-w-5xl py-5">
+      <header className="mb-4 flex items-center gap-3">
+        <Link href={`/${locale}/cart`} aria-label={isArabic ? "العودة إلى الحقيبة" : "Back to bag"} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blush-light">
+          <Icon name="chevron" className={`h-4 w-4 ${isArabic ? "" : "rotate-180"}`} />
+        </Link>
+        <div>
+          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-primary">{isArabic ? "دفع آمن" : "Secure checkout"}</p>
+          <h1 className="mt-0.5 text-xl font-bold">{isArabic ? "التوصيل والدفع" : "Delivery & Payment"}</h1>
+          <p className="mt-1 text-xs text-muted">{isArabic ? "الدفع كزائرة · سريع وآمن" : "Guest checkout · about 2 minutes · no account needed"}</p>
+        </div>
+      </header>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+        <form id="checkout-form" noValidate onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
-          const next: Record<string,string> = {};
-          if (String(data.get("name") || "").trim().length < 2) next.name = locale === "ar" ? "أدخلي الاسم الكامل" : "Enter your full name";
-          if (!isValidPhone(String(data.get("phone") || ""))) next.phone = locale === "ar" ? "رقم الهاتف غير صحيح" : "Enter a valid phone number";
-          if (String(data.get("address") || "").trim().length < 5) next.address = locale === "ar" ? "أدخلي عنواناً صحيحاً" : "Enter a complete address";
+          const next: Record<string, string> = {};
+          if (String(data.get("name") || "").trim().length < 2) next.name = isArabic ? "أدخلي الاسم الكامل" : "Enter your full name";
+          if (!isValidPhone(String(data.get("phone") || ""))) next.phone = isArabic ? "رقم الهاتف غير صحيح" : "Enter a valid phone number";
+          if (String(data.get("address") || "").trim().length < 5) next.address = isArabic ? "أدخلي عنواناً صحيحاً" : "Enter a complete address";
           setErrors(next);
-          if (Object.keys(next).length) setSubmitError(locale === "ar" ? "يرجى تصحيح الحقول الموضحة" : "Please correct the highlighted fields");
+          if (Object.keys(next).length) setSubmitError(isArabic ? "يرجى تصحيح الحقول الموضحة" : "Please correct the highlighted fields");
           else { setSubmitError(""); setPlaced(true); }
-        }} className="space-y-7" aria-live="polite">
-          {submitError ? <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{submitError}</p> : null}
-          <section className="rounded-3xl border border-border bg-white p-5">
-            <p className="mb-4 text-xs font-bold text-muted">{dictionary.checkout.guest}</p>
-            <div className="grid gap-4 sm:grid-cols-2">
+        }} className="space-y-3">
+          {submitError ? <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-xs text-red-700">{submitError}</p> : null}
+          <section className="rounded-2xl border border-border bg-white p-4">
+            <header className="mb-3 flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-sm font-bold"><span className="grid h-8 w-8 place-items-center rounded-full bg-blush-light text-primary"><Icon name="user" className="h-4 w-4" /></span>{isArabic ? "عنوان التوصيل" : "Shipping Address"}</h2>
+              <span className="text-[10px] font-semibold text-primary">{dictionary.checkout.guest}</span>
+            </header>
+            <div className="grid gap-3 sm:grid-cols-2">
               <Input id="name" name="name" label={dictionary.auth.name} autoComplete="name" defaultValue={user?.name || ""} error={errors.name} />
               <Input id="phone" name="phone" label={dictionary.auth.phone} type="tel" autoComplete="tel" error={errors.phone} />
-              <div className="sm:col-span-2"><Input id="address" name="address" label={locale === "ar" ? "العنوان" : "Address"} autoComplete="street-address" error={errors.address} /></div>
+              <div className="sm:col-span-2"><Input id="address" name="address" label={isArabic ? "العنوان" : "Address"} autoComplete="street-address" error={errors.address} /></div>
             </div>
           </section>
-          <fieldset className="rounded-3xl border border-border bg-white p-5"><legend className="px-2 text-lg font-bold">{dictionary.checkout.delivery}</legend><label className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-primary bg-blush-light p-4"><input type="radio" name="delivery" value="standard" defaultChecked /><span className="font-semibold">{dictionary.checkout.standard}</span></label></fieldset>
-          <fieldset className="rounded-3xl border border-border bg-white p-5"><legend className="px-2 text-lg font-bold">{dictionary.checkout.payment}</legend><label className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-primary bg-blush-light p-4"><input type="radio" name="payment" value="cod" defaultChecked /><span><span className="block font-semibold">{dictionary.checkout.cod}</span><span className="text-xs text-muted">{dictionary.checkout.payReceive}</span></span></label></fieldset>
-          <Button type="submit" className="w-full lg:hidden">{dictionary.checkout.place}</Button>
+
+          <fieldset className="rounded-2xl border border-border bg-white p-4">
+            <legend className="px-1 text-sm font-bold">{dictionary.checkout.delivery}</legend>
+            <label className="flex min-h-[58px] items-center gap-3 rounded-xl border-2 border-primary bg-blush-light px-3 py-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-primary"><Icon name="truck" className="h-4 w-4" /></span>
+              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{dictionary.checkout.standard}</span><span className="block text-[10px] text-muted">{isArabic ? "يصل خلال ٣–٥ أيام عمل" : "Arrives in 3–5 business days"}</span></span>
+              <span className="text-[10px] font-semibold">{totals.shipping === 0 ? (isArabic ? "مجاني" : "Free") : formatCurrency(totals.shipping, locale)}</span>
+              <input className="accent-primary" type="radio" name="delivery" value="standard" defaultChecked aria-label={dictionary.checkout.standard} />
+            </label>
+          </fieldset>
+
+          <fieldset className="rounded-2xl border border-border bg-white p-4">
+            <legend className="px-1 text-sm font-bold">{dictionary.checkout.payment}</legend>
+            <label className="flex min-h-[58px] items-center gap-3 rounded-xl border-2 border-primary bg-blush-light px-3 py-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-primary" aria-hidden="true">▣</span>
+              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{dictionary.checkout.cod}</span><span className="block text-[10px] text-muted">{dictionary.checkout.payReceive}</span></span>
+              <input className="accent-primary" type="radio" name="payment" value="cod" defaultChecked aria-label={dictionary.checkout.cod} />
+            </label>
+          </fieldset>
         </form>
-        <aside className="h-fit rounded-3xl border border-border bg-blush-light p-5 lg:sticky lg:top-24">
-          <dl className="space-y-3 text-sm"><div className="flex justify-between"><dt>{dictionary.cart.subtotal}</dt><dd>{formatCurrency(totals.subtotal, locale)}</dd></div><div className="flex justify-between"><dt>{dictionary.cart.discount}</dt><dd>-{formatCurrency(totals.discount, locale)}</dd></div><div className="flex justify-between"><dt>{dictionary.cart.shipping}</dt><dd>{formatCurrency(totals.shipping, locale)}</dd></div><div className="flex justify-between border-t border-border pt-4 text-lg font-bold"><dt>{dictionary.cart.total}</dt><dd>{formatCurrency(totals.total, locale)}</dd></div></dl>
-          <Button type="button" className="mt-6 hidden w-full lg:inline-flex" onClick={() => document.querySelector<HTMLFormElement>("form")?.requestSubmit()}>{dictionary.checkout.place}</Button>
+
+        <aside className="h-fit rounded-2xl border border-border bg-white p-4 lg:sticky lg:top-24">
+          <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">{isArabic ? "ملخص الطلب" : "Order Summary"}</h2><span className="text-[10px] text-muted">{items.length} {isArabic ? "منتجات" : "items"}</span></div>
+          {items.length > 0 ? <div className="mb-3 flex items-center gap-1 border-b border-border pb-3" aria-label={isArabic ? "المنتجات في الحقيبة" : "Items in bag"}>
+            {items.slice(0, 3).map((item) => <div key={item.productId} className="relative h-9 w-9 overflow-hidden rounded-lg bg-blush-light"><Image src={item.image} alt="" fill unoptimized sizes="36px" className="object-cover" /></div>)}
+            {items.length > 3 ? <span className="text-[10px] text-muted">+{items.length - 3} {isArabic ? "المزيد" : "more"}</span> : null}
+          </div> : null}
+          <dl className="space-y-2.5 text-xs">
+            <div className="flex justify-between"><dt>{dictionary.cart.subtotal}</dt><dd className="font-semibold">{formatCurrency(totals.subtotal, locale)}</dd></div>
+            <div className="flex justify-between"><dt>{dictionary.cart.shipping}</dt><dd className="font-semibold">{totals.shipping === 0 ? (isArabic ? "مجاني" : "Free") : formatCurrency(totals.shipping, locale)}</dd></div>
+            <div className="flex justify-between text-primary"><dt>{dictionary.cart.discount}</dt><dd className="font-semibold">-{formatCurrency(totals.discount, locale)}</dd></div>
+            <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><dt>{dictionary.cart.total}</dt><dd className="text-primary">{formatCurrency(totals.total, locale)}</dd></div>
+          </dl>
+          <p className="mt-2 text-[9px] text-muted">{isArabic ? "الضرائب والرسوم محسوبة عند التوصيل" : "Taxes included · Duties calculated at delivery"}</p>
+          <Button type="submit" form="checkout-form" className="mt-4 w-full">{dictionary.checkout.place} · {formatCurrency(totals.total, locale)} <span aria-hidden="true" className="ms-2">→</span></Button>
+          <p className="mt-2 text-center text-[9px] text-muted">{isArabic ? "بالضغط على إتمام الطلب، توافقين على الشروط." : "By placing your order you accept our Terms of Sale and Privacy Policy."}</p>
         </aside>
       </div>
     </div>

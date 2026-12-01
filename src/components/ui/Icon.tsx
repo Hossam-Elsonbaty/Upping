@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-type IconName = "search"|"bag"|"user"|"heart"|"globe"|"menu"|"close"|"chevron"|"plus"|"minus"|"star"|"filter"|"eye";
+type IconName = "search"|"bag"|"user"|"heart"|"globe"|"menu"|"close"|"chevron"|"plus"|"minus"|"star"|"filter"|"eye"|"truck"|"leaf"|"refresh";
 
 export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -18,6 +18,9 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
     star: <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />,
     filter: <><path d="M4 6h16M7 12h10M10 18h4" /></>,
     eye: <><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></>,
+    truck: <><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z" /><circle cx="7.5" cy="18" r="1.5" /><circle cx="17.5" cy="18" r="1.5" /></>,
+    leaf: <><path d="M20 4c-8 0-14 3-14 10a6 6 0 0 0 6 6c7 0 8-8 8-16Z" /><path d="M4 21c3-5 7-8 12-11" /></>,
+    refresh: <><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.5 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.5-3" /></>,
   };
   return <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...common} {...props}>{paths[name]}</svg>;
 }

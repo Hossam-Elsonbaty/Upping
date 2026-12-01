@@ -1,10 +1,11 @@
 "use client";
 import { Icon } from "./Icon";
 
-export function QuantityStepper({ value, onChange, label }: { value: number; onChange: (value: number) => void; label: string }) {
+export function QuantityStepper({ value, onChange, label, compact = false }: { value: number; onChange: (value: number) => void; label: string; compact?: boolean }) {
+  const control = compact ? "h-8 w-8" : "h-11 w-11";
   return <div className="inline-flex items-center rounded-full border border-border bg-white" role="group" aria-label={label}>
-    <button type="button" className="grid h-11 w-11 place-items-center" aria-label={`${label} minus`} onClick={() => onChange(Math.max(1, value - 1))}><Icon name="minus" className="h-4 w-4" /></button>
-    <span className="min-w-8 text-center text-sm font-semibold" aria-live="polite">{value}</span>
-    <button type="button" className="grid h-11 w-11 place-items-center" aria-label={`${label} plus`} onClick={() => onChange(Math.min(3, value + 1))}><Icon name="plus" className="h-4 w-4" /></button>
+    <button type="button" className={`grid ${control} place-items-center`} aria-label={`${label} minus`} onClick={() => onChange(Math.max(1, value - 1))}><Icon name="minus" className="h-3.5 w-3.5" /></button>
+    <span className={`text-center font-semibold ${compact ? "min-w-5 text-xs" : "min-w-8 text-sm"}`} aria-live="polite">{value}</span>
+    <button type="button" className={`grid ${control} place-items-center`} aria-label={`${label} plus`} onClick={() => onChange(Math.min(3, value + 1))}><Icon name="plus" className="h-3.5 w-3.5" /></button>
   </div>;
 }

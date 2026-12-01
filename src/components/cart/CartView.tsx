@@ -10,15 +10,17 @@ import { formatCurrency } from "@/lib/i18n/format";
 import { removeItem, setPromoCode, setQuantity, selectCartTotals } from "@/store/cartSlice";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { Icon } from "@/components/ui/Icon";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 
 export function CartView({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
   const dispatch = useDispatch();
   const items = useSelector((state: RootState) => state.cart.items);
+  const promoCode = useSelector((state: RootState) => state.cart.promoCode);
   const totals = useSelector(selectCartTotals);
   const [promo, setPromo] = useState("");
   const [promoError, setPromoError] = useState("");
+  const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const applyPromo = () => {
     const normalized = promo.trim().toUpperCase();
@@ -31,30 +33,72 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
     }
   };
 
-  if (!items.length) return <div className="container-shell py-20 text-center"><h1 className="text-3xl font-bold">{dictionary.cart.empty}</h1><Link href={`/${locale}/shop`} className="mt-6 inline-block"><Button>{dictionary.nav.shop}</Button></Link></div>;
+  if (!items.length) return <div className="cart-page container-shell py-20 text-center"><h1 className="text-3xl font-bold">{dictionary.cart.empty}</h1><Link href={`/${locale}/shop`} className="mt-6 inline-block"><Button>{dictionary.nav.shop}</Button></Link></div>;
 
   return (
-    <div className="container-shell py-8">
-      <h1 className="mb-6 text-3xl font-bold">{dictionary.cart.title}</h1>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <ul className="space-y-4">
-          {items.map((item) => (
-            <li key={`${item.productId}-${item.size}`} className="grid grid-cols-[88px_1fr] gap-4 rounded-3xl border border-border bg-white p-3">
-              <div className="relative aspect-square overflow-hidden rounded-2xl bg-blush"><Image src={item.image} alt={item.name} fill sizes="88px" className="object-cover" /></div>
-              <div>
-                <div className="flex justify-between gap-3"><h2 className="text-sm font-bold">{item.name}</h2><button type="button" onClick={() => dispatch(removeItem(item.productId))} className="text-xs text-muted underline">{dictionary.common.remove}</button></div>
-                <p className="mt-1 text-xs text-muted">{item.size}</p>
-                <div className="mt-3 flex items-end justify-between"><QuantityStepper value={item.quantity} onChange={(quantity) => dispatch(setQuantity({ productId:item.productId, quantity }))} label={item.name} /><span className="font-bold text-primary">{formatCurrency(item.price * item.quantity, locale)}</span></div>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <aside className="h-fit rounded-3xl border border-border bg-blush-light p-5 lg:sticky lg:top-24">
-          <div className="mb-5 flex items-start gap-2"><Input id="promo" label={dictionary.cart.promo} value={promo} error={promoError} onChange={(event) => { setPromo(event.target.value); if (promoError) setPromoError(""); }} /><Button variant="secondary" className="mt-[29px] shrink-0" onClick={applyPromo}>OK</Button></div>
-          <dl className="space-y-3 text-sm"><div className="flex justify-between"><dt>{dictionary.cart.subtotal}</dt><dd>{formatCurrency(totals.subtotal, locale)}</dd></div><div className="flex justify-between"><dt>{dictionary.cart.discount}</dt><dd>-{formatCurrency(totals.discount, locale)}</dd></div><div className="flex justify-between"><dt>{dictionary.cart.shipping}</dt><dd>{formatCurrency(totals.shipping, locale)}</dd></div><div className="flex justify-between border-t border-border pt-4 text-lg font-bold"><dt>{dictionary.cart.total}</dt><dd>{formatCurrency(totals.total, locale)}</dd></div></dl>
-          <Link href={`/${locale}/checkout`} className="mt-6 block"><Button className="w-full">{dictionary.cart.checkout}</Button></Link>
+    <div className="cart-page container-shell max-w-5xl py-5">
+      <header className="mb-4">
+        <div className="flex items-center gap-3">
+          <Link href={`/${locale}/shop`} aria-label={locale === "ar" ? "العودة للتسوق" : "Back to shop"} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blush-light">
+            <Icon name="chevron" className={`h-4 w-4 ${locale === "ar" ? "" : "rotate-180"}`} />
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold">{dictionary.cart.title}</h1>
+            <p className="mt-1 text-xs text-muted">{quantity} {locale === "ar" ? "منتجات" : "items"} · {totals.shipping === 0 ? (locale === "ar" ? "تم تفعيل الشحن المجاني" : "Free shipping unlocked") : (locale === "ar" ? "أضيفي المزيد للشحن المجاني" : "Free shipping over $50")}</p>
+          </div>
+        </div>
+      </header>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
+        <section>
+          <ul className="space-y-2.5">
+            {items.map((item) => (
+              <li key={`${item.productId}-${item.size}`} className="grid grid-cols-[68px_minmax(0,1fr)] gap-3 rounded-2xl border border-border bg-white p-2.5 sm:grid-cols-[72px_minmax(0,1fr)]">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-blush"><Image src={item.image} alt={item.name} fill unoptimized sizes="72px" className="object-cover" /></div>
+                <div className="min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0"><h2 className="truncate text-xs font-bold">{item.name}</h2><p className="mt-1 text-[10px] text-primary">{item.size}</p></div>
+                    <button type="button" onClick={() => dispatch(removeItem(item.productId))} className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted hover:bg-blush" aria-label={`${dictionary.common.remove} ${item.name}`}><Icon name="close" className="h-3.5 w-3.5" /></button>
+                  </div>
+                  <div className="mt-1.5 flex items-end justify-between gap-2">
+                    <QuantityStepper compact value={item.quantity} onChange={(nextQuantity) => dispatch(setQuantity({ productId:item.productId, quantity:nextQuantity }))} label={item.name} />
+                    <span className="text-xs font-bold">{formatCurrency(item.price * item.quantity, locale)}</span>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-3">
+            <div className={`flex min-h-14 items-center gap-2 rounded-2xl border bg-white px-3 ${promoError ? "border-red-700" : "border-border"}`}>
+              <span aria-hidden="true" className="text-primary">◇</span>
+              <input id="promo" aria-label={dictionary.cart.promo} aria-invalid={Boolean(promoError)} aria-describedby={promoError ? "promo-error" : undefined} className="min-w-0 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted" placeholder={locale === "ar" ? "أدخلي رمز الخصم" : "Enter promo code"} value={promo} onChange={(event) => { setPromo(event.target.value); if (promoError) setPromoError(""); }} />
+              <Button variant="secondary" className="min-h-9 shrink-0 px-4 text-xs" onClick={applyPromo}>{locale === "ar" ? "تطبيق" : "Apply"}</Button>
+            </div>
+            {promoError ? <p id="promo-error" role="alert" className="mt-1 text-xs text-red-700">{promoError}</p> : null}
+          </div>
+
+          {promoCode === "UPPING10" ? <div className="mt-2 flex items-center justify-between rounded-xl border border-border bg-blush-light px-3 py-2 text-[10px]">
+            <span className="flex items-center gap-2 font-semibold text-primary"><span aria-hidden="true">▣</span>UPPING10 {locale === "ar" ? "مفعل" : "applied"} · -{formatCurrency(totals.discount, locale)}</span>
+            <button type="button" onClick={() => dispatch(setPromoCode(""))} className="underline text-muted">{locale === "ar" ? "إزالة" : "Remove"}</button>
+          </div> : null}
+        </section>
+
+        <aside className="h-fit rounded-2xl border border-border bg-white p-4 lg:sticky lg:top-24">
+          <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">{locale === "ar" ? "ملخص الطلب" : "Order Summary"}</h2><span className="text-[10px] text-muted">{quantity} {locale === "ar" ? "منتجات" : "items"}</span></div>
+          <dl className="space-y-2.5 text-xs">
+            <div className="flex justify-between"><dt>{dictionary.cart.subtotal}</dt><dd className="font-semibold">{formatCurrency(totals.subtotal, locale)}</dd></div>
+            <div className="flex justify-between"><dt>{dictionary.cart.shipping}</dt><dd className="font-semibold">{totals.shipping === 0 ? (locale === "ar" ? "مجاني" : "Free") : formatCurrency(totals.shipping, locale)}</dd></div>
+            <div className="flex justify-between text-primary"><dt>{dictionary.cart.discount}</dt><dd className="font-semibold">-{formatCurrency(totals.discount, locale)}</dd></div>
+            <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><dt>{dictionary.cart.total}</dt><dd className="text-primary">{formatCurrency(totals.total, locale)}</dd></div>
+          </dl>
+          <p className="mt-2 text-[9px] text-muted">{locale === "ar" ? "الضرائب والرسوم تحسب عند التوصيل" : "Taxes included · Duties calculated at delivery"}</p>
+          <Link href={`/${locale}/checkout`} className="mt-3 block"><Button className="w-full">{dictionary.cart.checkout} · {formatCurrency(totals.total, locale)} <span aria-hidden="true" className="ms-2">→</span></Button></Link>
+          <p className="mt-2 flex items-center justify-center gap-1 text-[9px] text-muted"><span aria-hidden="true">♙</span>{locale === "ar" ? "دفع آمن · إرجاع مجاني خلال ٣٠ يوماً" : "Secure payment · Free returns within 30 days"}</p>
         </aside>
       </div>
+
+      <div className="py-4 text-center"><Link href={`/${locale}/shop`} className="text-xs font-semibold text-primary underline">{locale === "ar" ? "متابعة التسوق" : "Continue shopping"}</Link></div>
     </div>
   );
 }

@@ -13,8 +13,7 @@ export async function getProducts(params: ProductParams = {}): Promise<{ items: 
   if (params.sort === "price-low") items.sort((a, b) => a.price - b.price);
   if (params.sort === "price-high") items.sort((a, b) => b.price - a.price);
   if (params.sort === "rating") items.sort((a, b) => b.rating - a.rating);
-  const page = params.page || 1;
-  return { items: items.slice(0, page * 8), total: items.length };
+  return { items, total: items.length };
 }
 
 export async function getProduct(slug: string) {

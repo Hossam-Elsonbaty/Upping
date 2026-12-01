@@ -1,4 +1,16 @@
 export type Badge = "NEW" | "BESTSELLER" | "CULT FAVORITE";
+export type Brand =
+  | "Upping Studio"
+  | "Velour"
+  | "Bloomlab"
+  | "Aura Atelier"
+  | "Rosewater Lab"
+  | "Mallow Beauty"
+  | "Lumière"
+  | "Soft Ritual"
+  | "Kindred Skin"
+  | "Petal & Co."
+  | "Sunday Muse";
 
 export interface Product {
   id: string;
@@ -13,6 +25,8 @@ export interface Product {
   reviewCount: number;
   images: string[];
   category: "Lips" | "Face" | "Eyes" | "Skincare";
+  brand: Brand;
+  skinTypes: ("Dry" | "Oily" | "Combination" | "Sensitive")[];
   sizes: string[];
   badges: Badge[];
   inStock: boolean;

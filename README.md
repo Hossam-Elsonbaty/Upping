@@ -54,7 +54,7 @@ No UI kit or i18n library is used.
 
 ## Known limitations
 
-- **Mock data and images:** Catalog products, reviews, order status, and Unsplash image URLs are demo placeholders.
+- **Mock data and images:** Catalog products, reviews, order status, and the optimized Unsplash demo images in `public/images` are placeholders. Replace them with licensed store media.
 - **Mock authentication:** Sign-in and sign-up use local demo functions in `src/lib/api/auth.ts`; no password or auth token is stored.
 - **Mock order placement:** Checkout shows a successful order locally only. It does not send an order or process payment.
 - **Server-side totals:** The UI discounts and totals are display estimates. The server must recalculate prices, discounts, shipping, and totals before charge or fulfillment.
