@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { useRef } from "react";
 import type { Locale } from "@/lib/i18n/config";
@@ -11,7 +11,6 @@ import type { Dictionary } from "@/lib/i18n/getDictionary";
 
 export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const count = useSelector((state: RootState) => state.cart.items.reduce((sum, item) => sum + item.quantity, 0));
   const wishlistCount = useSelector((state: RootState) => state.wishlist.length);
@@ -20,7 +19,7 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
 
   const switchLanguage = () => {
     const rest = pathname.replace(/^\/(ar|en)/, `/${otherLocale}`);
-    const query = searchParams.toString();
+    const query = window.location.search.slice(1);
     router.push(query ? `${rest}?${query}` : rest);
   };
 

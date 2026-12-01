@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import cartReducer, { addItem, removeItem, setPromoCode, setQuantity, selectCartCount, selectCartTotals } from "@/store/cartSlice";
 
-const item = { productId:"1", slug:"lip", name:"Lip Tint", price:20, image:"lip.jpg", quantity:1, size:"3.5 ml" };
+const item = { productId:"1", slug:"lip", name:"Lip Tint", price:600, image:"lip.jpg", quantity:1, size:"3.5 ml" };
 
 describe("cart reducer and selectors", () => {
   it("adds, caps quantities at three, and removes items", () => {
@@ -17,15 +17,20 @@ describe("cart reducer and selectors", () => {
 
   it("calculates UPPING10 discount and free shipping threshold", () => {
     let state = cartReducer(undefined, addItem({ ...item, quantity:3 }));
-    expect(selectCartTotals({ cart: state })).toEqual({ subtotal:60, discount:0, shipping:0, total:60 });
+    expect(selectCartTotals({ cart: state })).toEqual({ subtotal:1800, discount:0, shipping:0, total:1800 });
     state = cartReducer(state, setPromoCode("upping10"));
-    expect(selectCartTotals({ cart: state })).toEqual({ subtotal:60, discount:6, shipping:0, total:54 });
+    expect(selectCartTotals({ cart: state })).toEqual({ subtotal:1800, discount:180, shipping:0, total:1620 });
+  });
+
+  it("unlocks free shipping at the configured EGP threshold", () => {
+    const state = cartReducer(undefined, addItem({ ...item, price:300, quantity:2 }));
+    expect(selectCartTotals({ cart: state })).toEqual({ subtotal:600, discount:0, shipping:0, total:600 });
   });
 
   it("does not apply an invalid promo code and adds shipping below threshold", () => {
-    let state = cartReducer(undefined, addItem(item));
+    let state = cartReducer(undefined, addItem({ ...item, price:500 }));
     state = cartReducer(state, setPromoCode("NOT-A-CODE"));
     expect(state.promoCode).toBe("NOT-A-CODE");
-    expect(selectCartTotals({ cart: state })).toEqual({ subtotal:20, discount:0, shipping:5, total:25 });
+    expect(selectCartTotals({ cart: state })).toEqual({ subtotal:500, discount:0, shipping:20, total:520 });
   });
 });

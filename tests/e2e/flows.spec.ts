@@ -24,12 +24,15 @@ test("browse Home to Shop and add a product to bag", async ({ page }) => {
 
 test("apply promo and place guest checkout", async ({ page }) => {
   await page.goto("/en/product/velvet-lip-tint");
-  await page.getByRole("button", { name:"Add to bag" }).last().click();
+  const addToBag = page.getByRole("button", { name:"Add to bag" }).last();
+  await addToBag.focus();
+  await page.keyboard.press("Enter");
   await page.locator('a[href="/en/cart"]').first().click();
+  await expect(page.getByLabel("Promo code")).toBeVisible();
   await expect(page).toHaveURL(/\/en\/cart/);
   await page.getByLabel("Promo code").fill("UPPING10");
   await page.getByRole("button", { name:"Apply" }).click();
-  await expect(page.getByText("-$1.80", { exact:true })).toBeVisible();
+  await expect(page.getByText(/-EGP\s*54/).last()).toBeVisible();
   await page.getByRole("link", { name:/Checkout/ }).click();
   await page.getByLabel("Full name").fill("Nour Ahmed");
   await page.getByLabel("Phone").fill("+201001234567");

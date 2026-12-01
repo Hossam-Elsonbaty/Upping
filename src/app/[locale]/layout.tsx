@@ -1,12 +1,25 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Inter, Noto_Sans_Arabic } from "next/font/google";
+import "../globals.css";
 import { StoreProvider } from "@/store/Provider";
 import { isLocale, locales, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { LocaleAttributes } from "@/components/layout/LocaleAttributes";
 import { localeAlternates } from "@/lib/i18n/metadata";
+import { getLocaleDocumentAttributes } from "@/lib/i18n/documentAttributes";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+const arabic = Noto_Sans_Arabic({
+  variable: "--font-arabic",
+  subsets: ["arabic"],
+  display: "swap",
+  preload: false,
+});
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -26,18 +39,20 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale: rawLocale } = await params;
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "ar";
   const dictionary = await getDictionary(locale);
+  const documentAttributes = getLocaleDocumentAttributes(locale);
 
   return (
-    <StoreProvider>
-      <LocaleAttributes locale={locale} />
-      <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
-        <a href="#main-content" className="fixed start-4 top-3 z-[100] -translate-y-20 rounded-full bg-primary px-4 py-3 text-white focus:translate-y-0">Skip to content</a>
-        <Suspense fallback={null}>
-          <Navbar locale={locale} dictionary={dictionary} />
-        </Suspense>
-        <main id="main-content" tabIndex={-1} className="min-h-[70vh]">{children}</main>
-        <Footer locale={locale} dictionary={dictionary} />
-      </div>
-    </StoreProvider>
+    <html {...documentAttributes} className={`${inter.variable} ${arabic.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col">
+        <StoreProvider>
+          <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+            <a href="#main-content" className="fixed start-4 top-3 z-[100] -translate-y-20 rounded-full bg-primary px-4 py-3 text-white focus:translate-y-0">Skip to content</a>
+            <Navbar locale={locale} dictionary={dictionary} />
+            <main id="main-content" tabIndex={-1} className="min-h-[70vh]">{children}</main>
+            <Footer locale={locale} dictionary={dictionary} />
+          </div>
+        </StoreProvider>
+      </body>
+    </html>
   );
 }

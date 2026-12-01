@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { getProducts } from "@/lib/api/products";
@@ -20,5 +19,5 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
   const sort = typeof query.sort === "string" ? query.sort : undefined;
   const page = typeof query.page === "string" ? Number(query.page) : 1;
   const [{ items }, dictionary] = await Promise.all([getProducts({ category, sort, page }), getDictionary(locale)]);
-  return <Suspense><ShopClient locale={locale} products={items} dictionary={dictionary} /></Suspense>;
+  return <ShopClient locale={locale} products={items} dictionary={dictionary} searchParams={query} />;
 }

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import type { Locale } from "@/lib/i18n/config";
+import { FREE_SHIPPING_THRESHOLD, type Locale } from "@/lib/i18n/config";
 import type { RootState } from "@/store";
 import { formatCurrency } from "@/lib/i18n/format";
 import { removeItem, setPromoCode, setQuantity, selectCartTotals } from "@/store/cartSlice";
@@ -44,7 +44,7 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
           </Link>
           <div>
             <h1 className="text-2xl font-bold">{dictionary.cart.title}</h1>
-            <p className="mt-1 text-xs text-muted">{quantity} {locale === "ar" ? "منتجات" : "items"} · {totals.shipping === 0 ? (locale === "ar" ? "تم تفعيل الشحن المجاني" : "Free shipping unlocked") : (locale === "ar" ? "أضيفي المزيد للشحن المجاني" : "Free shipping over $50")}</p>
+            <p className="mt-1 text-xs text-muted">{quantity} {locale === "ar" ? "منتجات" : "items"} · {totals.shipping === 0 ? (locale === "ar" ? "تم تفعيل الشحن المجاني" : "Free shipping unlocked") : (locale === "ar" ? <>أضيفي المزيد للشحن المجاني فوق {formatCurrency(FREE_SHIPPING_THRESHOLD, locale)}</> : <>Free shipping over {formatCurrency(FREE_SHIPPING_THRESHOLD, locale)}</>)}</p>
           </div>
         </div>
       </header>

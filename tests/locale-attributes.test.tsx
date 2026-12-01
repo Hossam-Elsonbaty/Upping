@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
-import { LocaleAttributes } from "@/components/layout/LocaleAttributes";
+import { renderToStaticMarkup } from "react-dom/server";
 import { Navbar } from "@/components/layout/Navbar";
+import { getLocaleDocumentAttributes } from "@/lib/i18n/documentAttributes";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { makeStore } from "@/store";
 
@@ -18,48 +19,29 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: navigation.push }),
 }));
 
-describe("LocaleAttributes", () => {
-  it("sets the document direction and language for Arabic and English", async () => {
-    const { rerender } = render(<LocaleAttributes locale="ar" />);
-    await waitFor(() => {
-      expect(document.documentElement).toHaveAttribute("lang", "ar");
-      expect(document.documentElement).toHaveAttribute("dir", "rtl");
-    });
-    rerender(<LocaleAttributes locale="en" />);
-    await waitFor(() => {
-      expect(document.documentElement).toHaveAttribute("lang", "en");
-      expect(document.documentElement).toHaveAttribute("dir", "ltr");
-    });
+describe("language switch", () => {
+  it("server-renders the correct language and direction for each locale", () => {
+    for (const [locale, direction] of [["ar", "rtl"], ["en", "ltr"]] as const) {
+      const markup = renderToStaticMarkup(
+        <html {...getLocaleDocumentAttributes(locale)}>
+          <body />
+        </html>,
+      );
+      expect(markup).toContain(`<html lang="${locale}" dir="${direction}">`);
+    }
   });
 
-  it("switches language, preserves the route, and changes document direction", async () => {
+  it("switches language and preserves the current route and query", async () => {
     const dictionary = await getDictionary("en");
     const store = makeStore();
-    const { rerender } = render(
+    window.history.replaceState({}, "", "/en/shop?category=Lips");
+    render(
       <Provider store={store}>
         <Navbar locale="en" dictionary={dictionary} />
-        <LocaleAttributes locale="en" />
       </Provider>,
     );
 
     fireEvent.click(screen.getByRole("button", { name: /AR/ }));
     expect(navigation.push).toHaveBeenCalledWith("/ar/shop?category=Lips");
-
-    navigation.pathname = "/ar/shop";
-    navigation.query = "category=Lips";
-    rerender(
-      <Provider store={store}>
-        <Navbar locale="ar" dictionary={dictionary} />
-        <LocaleAttributes locale="ar" />
-      </Provider>,
-    );
-    await waitFor(() => {
-      expect(document.documentElement).toHaveAttribute("lang", "ar");
-      expect(document.documentElement).toHaveAttribute("dir", "rtl");
-    });
-
-    navigation.pathname = "/en/shop";
-    navigation.query = "category=Lips";
-    navigation.push.mockClear();
   });
 });

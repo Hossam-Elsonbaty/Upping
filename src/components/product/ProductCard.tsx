@@ -12,7 +12,7 @@ export function ProductCard({ product, locale, priority = false, compact = false
 
   return <article className="group min-w-0">
     <div className={`relative overflow-hidden rounded-2xl bg-blush ${compact ? "aspect-[1.08/1]" : "aspect-[0.9/1]"}`}>
-      <Link href={`/${locale}/product/${product.slug}`} aria-label={name}>
+      <Link href={`/${locale}/product/${product.slug}`} aria-label={name} className="absolute inset-0">
         <Image src={product.images[0]} alt={name} fill priority={priority} fetchPriority={priority ? "high" : "auto"} sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition duration-300 group-hover:scale-[1.03]" />
       </Link>
       <div className="absolute start-2 top-2 flex flex-col items-start gap-1">

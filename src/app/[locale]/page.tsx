@@ -31,13 +31,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       }) }} />
       <section className="container-shell py-2">
         <div className="relative isolate min-h-[410px] overflow-hidden rounded-2xl bg-blush md:min-h-[360px] lg:grid lg:min-h-[500px] lg:grid-cols-2 lg:items-center">
-          <Image src={products[1].images[0]} alt={locale === "ar" ? "مجموعة مكياج وأدوات جمال" : "Makeup and beauty collection"} fill priority fetchPriority="high" sizes="(max-width: 1024px) 100vw, 50vw" className="absolute inset-0 -z-10 object-cover lg:relative lg:col-start-2 lg:h-full" />
-          <div className="absolute inset-0 -z-[5] bg-gradient-to-t from-plum/80 via-plum/15 to-transparent lg:hidden" />
-          <div className="absolute inset-x-0 bottom-0 px-5 pb-5 text-white lg:relative lg:col-start-1 lg:row-start-1 lg:inset-auto lg:px-12 lg:py-12 lg:text-plum">
+          <Image src={products[1].images[0]} alt={locale === "ar" ? "مجموعة مكياج وأدوات جمال" : "Makeup and beauty collection"} fill preload fetchPriority="high" quality={75} sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 48px), (max-width: 1279px) calc((100vw - 64px) / 2), 608px" className="absolute inset-0 z-0 object-cover lg:relative lg:col-start-2 lg:h-full" />
+          <div className="absolute inset-0 z-10 bg-gradient-to-t from-plum/80 via-plum/15 to-transparent lg:hidden" />
+          <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-5 text-white lg:relative lg:col-start-1 lg:row-start-1 lg:inset-auto lg:px-12 lg:py-12 lg:text-plum">
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white lg:text-primary">{dictionary.home.eyebrow}</p>
             <h1 className="max-w-md text-[28px] font-bold leading-[1.08] lg:text-5xl">{dictionary.home.heroTitle}</h1>
             <p className="mt-2 max-w-md text-xs leading-5 text-white/90 lg:mt-4 lg:text-sm lg:leading-7 lg:text-muted">{dictionary.home.heroText}</p>
-            <Link href={`/${locale}/shop`} className="mt-3 inline-flex min-h-9 items-center justify-center rounded-full bg-white px-4 text-xs font-bold text-primary lg:mt-6 lg:min-h-11 lg:px-5 lg:text-sm lg:bg-primary lg:text-white">{dictionary.home.shopNow}</Link>
+            <div className="mt-3 flex gap-2 lg:mt-6">
+              <Link href={`/${locale}/shop`} className="inline-flex min-h-9 items-center justify-center rounded-full bg-white px-4 text-xs font-bold text-primary lg:min-h-11 lg:px-5 lg:text-sm lg:bg-primary lg:text-white">{dictionary.home.shopNow}</Link>
+              <Link href={`/${locale}/shop`} className="inline-flex min-h-9 items-center justify-center rounded-full border border-white px-4 text-xs font-bold text-white lg:min-h-11 lg:px-5 lg:text-sm lg:border-primary lg:text-primary">{locale === "ar" ? "اكتشفي درجتك" : "Find my shade"}</Link>
+            </div>
           </div>
         </div>
       </section>

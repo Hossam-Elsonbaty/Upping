@@ -26,13 +26,13 @@ export function Footer({ locale, dictionary }: { locale: Locale; dictionary: Dic
 
         <div className="grid grid-cols-2 gap-6 border-b border-border pb-5">
           <section>
-            <h2 className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em]">{dictionary.footer.shop}</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.14em]">{dictionary.footer.shop}</h2>
             <ul className="space-y-1">
               {shopLinks.map(([label, category]) => <li key={category}><Link className="text-xs text-muted" href={`/${locale}/shop?category=${category}`}>{label}</Link></li>)}
             </ul>
           </section>
           <section>
-            <h2 className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em]">{dictionary.footer.help}</h2>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.14em]">{dictionary.footer.help}</h2>
             <ul className="space-y-1">
               {helpLinks.map(([label, section]) => <li key={section}><Link className="text-xs text-muted" href={`/${locale}/account?section=support`}>{label}</Link></li>)}
             </ul>
@@ -40,13 +40,13 @@ export function Footer({ locale, dictionary }: { locale: Locale; dictionary: Dic
         </div>
 
         <section className="border-b border-border py-4">
-          <h2 className="mb-2 text-[9px] font-bold uppercase tracking-[0.14em]">{isArabic ? "دفع آمن" : "Secure payment"}</h2>
-          <ul className="flex flex-wrap gap-1.5 text-[8px] font-semibold text-muted">
+          <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.14em]">{isArabic ? "دفع آمن" : "Secure payment"}</h2>
+          <ul className="flex flex-wrap gap-1.5 text-xs font-semibold text-muted">
             {["VISA", "MC", "AMEX", "PAYPAL"].map((method) => <li key={method} className="rounded border border-border bg-white px-2 py-1">{method}</li>)}
           </ul>
         </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 text-[9px] text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 text-xs text-muted">
           <p>© {new Date().getFullYear()} Upping Beauty</p>
           <nav className="flex gap-3" aria-label={isArabic ? "روابط قانونية" : "Legal links"}>
             <Link href={`/${locale}/account?section=support`}>{isArabic ? "الخصوصية" : "Privacy"}</Link>

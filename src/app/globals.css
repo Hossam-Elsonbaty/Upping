@@ -47,7 +47,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .cart-page.container-shell,
 .checkout-page.container-shell { padding-inline: 1.5rem; }
 
-.product-page.container-shell { padding-inline: 1.75rem; }
+.product-page.container-shell { padding-inline: 2.125rem; }
 @media (min-width: 768px) { .product-page.container-shell { padding-inline: 1.5rem; } }
 
 body:has(.account-page) header.sticky,

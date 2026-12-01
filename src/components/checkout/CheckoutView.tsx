@@ -32,7 +32,7 @@ export function CheckoutView({ locale, dictionary }: { locale: Locale; dictionar
           <Icon name="chevron" className={`h-4 w-4 ${isArabic ? "" : "rotate-180"}`} />
         </Link>
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-primary">{isArabic ? "دفع آمن" : "Secure checkout"}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">{isArabic ? "دفع آمن" : "Secure checkout"}</p>
           <h1 className="mt-0.5 text-xl font-bold">{isArabic ? "التوصيل والدفع" : "Delivery & Payment"}</h1>
           <p className="mt-1 text-xs text-muted">{isArabic ? "الدفع كزائرة · سريع وآمن" : "Guest checkout · about 2 minutes · no account needed"}</p>
         </div>
@@ -53,7 +53,7 @@ export function CheckoutView({ locale, dictionary }: { locale: Locale; dictionar
           <section className="rounded-2xl border border-border bg-white p-4">
             <header className="mb-3 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-bold"><span className="grid h-8 w-8 place-items-center rounded-full bg-blush-light text-primary"><Icon name="user" className="h-4 w-4" /></span>{isArabic ? "عنوان التوصيل" : "Shipping Address"}</h2>
-              <span className="text-[10px] font-semibold text-primary">{dictionary.checkout.guest}</span>
+              <span className="text-xs font-semibold text-primary">{dictionary.checkout.guest}</span>
             </header>
             <div className="grid gap-3 sm:grid-cols-2">
               <Input id="name" name="name" label={dictionary.auth.name} autoComplete="name" defaultValue={user?.name || ""} error={errors.name} />
@@ -66,8 +66,8 @@ export function CheckoutView({ locale, dictionary }: { locale: Locale; dictionar
             <legend className="px-1 text-sm font-bold">{dictionary.checkout.delivery}</legend>
             <label className="flex min-h-[58px] items-center gap-3 rounded-xl border-2 border-primary bg-blush-light px-3 py-2">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-primary"><Icon name="truck" className="h-4 w-4" /></span>
-              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{dictionary.checkout.standard}</span><span className="block text-[10px] text-muted">{isArabic ? "يصل خلال ٣–٥ أيام عمل" : "Arrives in 3–5 business days"}</span></span>
-              <span className="text-[10px] font-semibold">{totals.shipping === 0 ? (isArabic ? "مجاني" : "Free") : formatCurrency(totals.shipping, locale)}</span>
+              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{dictionary.checkout.standard}</span><span className="block text-xs text-muted">{isArabic ? "يصل خلال ٣–٥ أيام عمل" : "Arrives in 3–5 business days"}</span></span>
+              <span className="text-xs font-semibold">{totals.shipping === 0 ? (isArabic ? "مجاني" : "Free") : formatCurrency(totals.shipping, locale)}</span>
               <input className="accent-primary" type="radio" name="delivery" value="standard" defaultChecked aria-label={dictionary.checkout.standard} />
             </label>
           </fieldset>
@@ -76,17 +76,17 @@ export function CheckoutView({ locale, dictionary }: { locale: Locale; dictionar
             <legend className="px-1 text-sm font-bold">{dictionary.checkout.payment}</legend>
             <label className="flex min-h-[58px] items-center gap-3 rounded-xl border-2 border-primary bg-blush-light px-3 py-2">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-primary" aria-hidden="true">▣</span>
-              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{dictionary.checkout.cod}</span><span className="block text-[10px] text-muted">{dictionary.checkout.payReceive}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{dictionary.checkout.cod}</span><span className="block text-xs text-muted">{dictionary.checkout.payReceive}</span></span>
               <input className="accent-primary" type="radio" name="payment" value="cod" defaultChecked aria-label={dictionary.checkout.cod} />
             </label>
           </fieldset>
         </form>
 
         <aside className="h-fit rounded-2xl border border-border bg-white p-4 lg:sticky lg:top-24">
-          <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">{isArabic ? "ملخص الطلب" : "Order Summary"}</h2><span className="text-[10px] text-muted">{items.length} {isArabic ? "منتجات" : "items"}</span></div>
-          {items.length > 0 ? <div className="mb-3 flex items-center gap-1 border-b border-border pb-3" aria-label={isArabic ? "المنتجات في الحقيبة" : "Items in bag"}>
+          <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">{isArabic ? "ملخص الطلب" : "Order Summary"}</h2><span className="text-xs text-muted">{items.length} {isArabic ? "منتجات" : "items"}</span></div>
+          {items.length > 0 ? <div role="group" className="mb-3 flex items-center gap-1 border-b border-border pb-3" aria-label={isArabic ? "المنتجات في الحقيبة" : "Items in bag"}>
             {items.slice(0, 3).map((item) => <div key={item.productId} className="relative h-9 w-9 overflow-hidden rounded-lg bg-blush-light"><Image src={item.image} alt="" fill unoptimized sizes="36px" className="object-cover" /></div>)}
-            {items.length > 3 ? <span className="text-[10px] text-muted">+{items.length - 3} {isArabic ? "المزيد" : "more"}</span> : null}
+            {items.length > 3 ? <span className="text-xs text-muted">+{items.length - 3} {isArabic ? "المزيد" : "more"}</span> : null}
           </div> : null}
           <dl className="space-y-2.5 text-xs">
             <div className="flex justify-between"><dt>{dictionary.cart.subtotal}</dt><dd className="font-semibold">{formatCurrency(totals.subtotal, locale)}</dd></div>
@@ -94,9 +94,9 @@ export function CheckoutView({ locale, dictionary }: { locale: Locale; dictionar
             <div className="flex justify-between text-primary"><dt>{dictionary.cart.discount}</dt><dd className="font-semibold">-{formatCurrency(totals.discount, locale)}</dd></div>
             <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><dt>{dictionary.cart.total}</dt><dd className="text-primary">{formatCurrency(totals.total, locale)}</dd></div>
           </dl>
-          <p className="mt-2 text-[9px] text-muted">{isArabic ? "الضرائب والرسوم محسوبة عند التوصيل" : "Taxes included · Duties calculated at delivery"}</p>
+          <p className="mt-2 text-xs text-muted">{isArabic ? "الضرائب والرسوم محسوبة عند التوصيل" : "Taxes included · Duties calculated at delivery"}</p>
           <Button type="submit" form="checkout-form" className="mt-4 w-full">{dictionary.checkout.place} · {formatCurrency(totals.total, locale)} <span aria-hidden="true" className="ms-2">→</span></Button>
-          <p className="mt-2 text-center text-[9px] text-muted">{isArabic ? "بالضغط على إتمام الطلب، توافقين على الشروط." : "By placing your order you accept our Terms of Sale and Privacy Policy."}</p>
+          <p className="mt-2 text-center text-xs text-muted">{isArabic ? "بالضغط على إتمام الطلب، توافقين على الشروط." : "By placing your order you accept our Terms of Sale and Privacy Policy."}</p>
         </aside>
       </div>
     </div>

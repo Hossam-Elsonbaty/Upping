@@ -1,4 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "@/lib/i18n/config";
 
 export interface CartItem { productId: string; slug: string; name: string; price: number; image: string; quantity: number; size: string }
 interface CartState { items: CartItem[]; promoCode: string }
@@ -29,7 +30,7 @@ export const selectCartCount = createSelector(selectCart, (cart) => cart.items.r
 export const selectCartTotals = createSelector(selectCart, (cart) => {
   const subtotal = cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const discount = cart.promoCode === "UPPING10" ? subtotal * 0.1 : 0;
-  const shipping = subtotal === 0 || subtotal >= 50 ? 0 : 5;
+  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
   return { subtotal, discount, shipping, total: subtotal - discount + shipping };
 });
 

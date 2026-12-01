@@ -24,20 +24,20 @@ export function ProductActions({ product, locale, dictionary }: { product: Produ
       <legend className="px-2 text-xs font-bold">{dictionary.product.size}</legend>
       <div className="grid grid-cols-2 gap-2">
         {product.sizes.map((item, index) => <button type="button" key={item} onClick={() => setSize(item)} aria-pressed={size === item} className={`min-h-11 rounded-xl border px-3 text-start text-xs ${size === item ? "border-primary bg-blush-light" : "border-border"}`}>
-          <span className="block font-semibold">{item}</span><span className="text-[10px] text-muted">{formatCurrency(product.price + index * 6, locale)}</span>
+          <span className="block font-semibold">{item}</span><span className="text-xs text-muted">{formatCurrency(product.price + index * 180, locale)}</span>
         </button>)}
       </div>
       <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
-        <div><p className="text-xs font-semibold">{dictionary.product.quantity}</p><p className="mt-1 text-[10px] text-muted">{dictionary.product.limit}</p></div>
+        <div><p className="text-xs font-semibold">{dictionary.product.quantity}</p><p className="mt-1 text-xs text-muted">{dictionary.product.limit}</p></div>
         <QuantityStepper value={quantity} onChange={setQuantity} label={dictionary.product.quantity} compact />
       </div>
     </fieldset>
     <div className="mt-4">
       <Button className="!hidden w-full md:!inline-flex" onClick={add}>{dictionary.product.add}</Button>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-cream/95 px-4 py-3 shadow-[0_-8px_24px_rgba(50,34,42,0.08)] backdrop-blur md:hidden">
-        <div className="container-shell flex items-center justify-between gap-4 p-0">
-          <div className="shrink-0"><span className="block text-[9px] uppercase tracking-[0.14em] text-muted">{locale === "ar" ? "الإجمالي" : "Total"}</span><span className="text-base font-bold">{formatCurrency(product.price * quantity, locale)}</span></div>
-          <Button className="min-w-0 flex-1 gap-2" onClick={add}><Icon name="bag" className="h-4 w-4" />{dictionary.product.add}</Button>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-cream/95 px-4 py-3 shadow-[0_-8px_24px_rgba(50,34,42,0.08)] backdrop-blur min-[375px]:px-[34px] md:hidden">
+        <div className="flex items-center justify-between gap-4">
+          <div className="shrink-0"><span className="block text-xs uppercase tracking-[0.14em] text-muted">{locale === "ar" ? "الإجمالي" : "Total"}</span><span className="text-base font-bold">{formatCurrency(product.price * quantity, locale)}</span></div>
+          <Button className="min-w-0 flex-1 gap-2 min-[375px]:w-[184px] min-[375px]:flex-none" onClick={add}><Icon name="bag" className="h-4 w-4" />{dictionary.product.add}</Button>
         </div>
       </div>
     </div>
