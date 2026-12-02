@@ -202,7 +202,7 @@ export function Navbar({ locale, dictionary, children }: { locale: Locale; dicti
             </label>
             {renderSuggestions(false)}
           </div>
-          <button type="button" onClick={switchLanguage} className="grid h-11 min-w-11 place-items-center rounded-full border border-border px-2 text-sm font-bold text-primary" aria-label={`${dictionary.common.language}: ${otherLocale === "ar" ? "عربي" : "EN (English)"}`}><span lang={otherLocale}>{otherLocale === "ar" ? "عربي" : "EN"}</span></button>
+          <button type="button" onClick={switchLanguage} className="grid h-11 min-w-11 place-items-center rounded-full border border-border px-2 text-sm font-bold text-primary" aria-label={`${dictionary.common.language}: ${otherLocale === "ar" ? "AR" : "EN (English)"}`}><span lang={otherLocale}>{otherLocale === "ar" ? "AR" : "EN"}</span></button>
           <Link href={accountHref} className="hidden h-11 w-11 place-items-center md:grid" aria-label={accountLabel}><Icon name="user" className="h-5 w-5" /></Link>
           <Link href={`/${locale}/wishlist`} className="relative hidden h-11 w-11 place-items-center lg:grid" aria-label={dictionary.nav.wishlist}>
             <Icon name="heart" className="h-5 w-5" />
