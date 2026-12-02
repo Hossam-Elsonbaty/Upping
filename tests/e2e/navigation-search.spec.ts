@@ -51,7 +51,7 @@ test("user navigation and protected routes follow mock authentication", async ({
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL("/en/account");
   await page.goto("/en");
-  await page.getByRole("link", { name: "Account" }).click();
+  await page.locator("header").getByRole("link", { name: "Account" }).click();
   await expect(page).toHaveURL("/en/account");
 
   await page.goto("/en/wishlist");

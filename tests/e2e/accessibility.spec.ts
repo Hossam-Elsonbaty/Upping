@@ -56,6 +56,10 @@ for (const locale of ["en", "ar"] as const) {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: locale === "en" ? "Open filters" : "فتح عوامل التصفية" }).click();
     await audit(page, `${locale} filter sheet`);
+    await page.goto(`/${locale}/offers`);
+    await audit(page, `${locale} offers`);
+    await page.goto(`/${locale}/best-sellers`);
+    await audit(page, `${locale} best sellers`);
 
     await page.goto(`/${locale}/product/velvet-lip-tint`);
     await audit(page, `${locale} product`);

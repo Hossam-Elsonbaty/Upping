@@ -9,6 +9,8 @@ import { Footer } from "@/components/layout/Footer";
 import { localeAlternates } from "@/lib/i18n/metadata";
 import { getLocaleDocumentAttributes } from "@/lib/i18n/documentAttributes";
 import { ToastProvider } from "@/components/ui/ToastViewport";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -51,8 +53,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             <ToastProvider locale={locale} dictionary={dictionary}>
               <a href="#main-content" className="fixed start-4 top-3 z-[100] -translate-y-20 rounded-full bg-primary px-4 py-3 text-white focus:translate-y-0">Skip to content</a>
               <Navbar locale={locale} dictionary={dictionary} />
-              <main id="main-content" tabIndex={-1} className="min-h-[70vh]">{children}</main>
+              <main id="main-content" tabIndex={-1} className="min-h-[70vh] pb-20 md:pb-0">{children}</main>
               <Footer locale={locale} dictionary={dictionary} />
+              <MobileTabBar locale={locale} dictionary={dictionary} />
+              <WhatsAppButton locale={locale} dictionary={dictionary} />
             </ToastProvider>
           </div>
         </StoreProvider>

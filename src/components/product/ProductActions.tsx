@@ -39,7 +39,7 @@ export function ProductActions({ product, locale, dictionary }: { product: Produ
     </fieldset>
     <div className="mt-4">
       <Button className="!hidden w-full md:!inline-flex" onClick={add}>{dictionary.product.add}</Button>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-cream/95 px-4 py-3 shadow-[0_-8px_24px_rgba(50,34,42,0.08)] backdrop-blur min-[375px]:px-[34px] md:hidden">
+      <div className="fixed inset-x-0 bottom-16 z-40 border-t border-border bg-cream/95 px-4 py-3 shadow-[0_-8px_24px_rgba(50,34,42,0.08)] backdrop-blur min-[375px]:px-[34px] md:hidden">
         <div className="flex items-center justify-between gap-4">
           <div className="shrink-0"><span className="block text-xs uppercase tracking-[0.14em] text-muted">{locale === "ar" ? "الإجمالي" : "Total"}</span><span className="text-base font-bold"><Price value={product.price * quantity} locale={locale} /></span></div>
           <Button className="min-w-0 flex-1 gap-2 min-[375px]:w-[184px] min-[375px]:flex-none" onClick={add}><Icon name="bag" className="h-4 w-4" />{dictionary.product.add}</Button>

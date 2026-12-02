@@ -10,6 +10,10 @@ export function Footer({ locale, dictionary }: { locale: Locale; dictionary: Dic
   const helpLinks = isArabic
     ? [["الشحن", "shipping"], ["الإرجاع", "returns"], ["تواصل معنا", "contact"], ["الأسئلة الشائعة", "faq"]]
     : [["Shipping", "shipping"], ["Returns", "returns"], ["Contact", "contact"], ["FAQ", "faq"]];
+  const collectionLinks = [
+    [dictionary.nav.offers, "offers"],
+    [dictionary.nav.best, "best-sellers"],
+  ];
 
   return (
     <footer className="mt-8 border-t border-border bg-blush-light">
@@ -29,6 +33,12 @@ export function Footer({ locale, dictionary }: { locale: Locale; dictionary: Dic
             <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.14em]">{dictionary.footer.shop}</h2>
             <ul className="space-y-1">
               {shopLinks.map(([label, category]) => <li key={category}><Link className="text-xs text-muted" href={`/${locale}/shop?category=${category}`}>{label}</Link></li>)}
+            </ul>
+          </section>
+          <section>
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.14em]">{dictionary.nav.collections}</h2>
+            <ul className="space-y-1">
+              {collectionLinks.map(([label, route]) => <li key={route}><Link className="text-xs text-muted" href={`/${locale}/${route}`}>{label}</Link></li>)}
             </ul>
           </section>
           <section>

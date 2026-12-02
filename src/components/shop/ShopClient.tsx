@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FREE_SHIPPING_THRESHOLD, PRICE_FILTER_MAX, PRICE_FILTER_MIN, type Locale } from "@/lib/i18n/config";
@@ -13,8 +14,9 @@ import { Icon } from "@/components/ui/Icon";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 import { ShopDropdown } from "@/components/shop/ShopDropdown";
 import { Price } from "@/components/ui/Price";
+import { BUNDLES_KITS_CATEGORY, getCategoryLabel, SHOP_CATEGORIES } from "@/lib/products/categories";
 
-const categories = ["Lips", "Face", "Eyes", "Skincare"] as const;
+const categories = SHOP_CATEGORIES;
 const skinTypes = ["Dry", "Oily", "Combination", "Sensitive"] as const;
 const brands = [
   "Upping Studio", "Velour", "Bloomlab", "Aura Atelier", "Rosewater Lab",
@@ -95,8 +97,9 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
     clearAll();
     dialogRef.current?.close();
   };
-  const loadMore = () => updateParam("page", String(page + 1));
   const openFilters = () => dialogRef.current?.showModal();
+  const loadMoreParams = new URLSearchParams(paramsString);
+  loadMoreParams.set("page", String(page + 1));
 
   const skinType = params.get("skinType") || "";
   const min = Number(params.get("minPrice") || PRICE_FILTER_MIN);
@@ -104,7 +107,9 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
   const normalizedSearch = normalizeSearchText(search);
   const activeFilterCount = Number(Boolean(category)) + Number(Boolean(skinType)) + Number(selectedBrands.length > 0) + Number(min > PRICE_FILTER_MIN || max < PRICE_FILTER_MAX);
   const filtered = products.filter((product) =>
-    (!category || product.category === category) &&
+    (!category || (category === BUNDLES_KITS_CATEGORY
+      ? product.collections?.includes(BUNDLES_KITS_CATEGORY)
+      : product.category === category)) &&
     (!skinType || product.skinTypes.includes(skinType as Product["skinTypes"][number])) &&
     (!selectedBrands.length || selectedBrands.includes(product.brand)) &&
     product.price >= min && product.price <= max &&
@@ -115,21 +120,21 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
     if (sort === "price-high") return b.price - a.price;
     if (sort === "rating") return b.rating - a.rating;
     if (sort === "offers") return Number(Boolean(b.compareAtPrice)) - Number(Boolean(a.compareAtPrice));
-    if (sort === "new") return Number(b.id) - Number(a.id);
+    if (sort === "newest" || sort === "new") return Date.parse(b.createdAt) - Date.parse(a.createdAt);
     return 0;
   });
   const visibleProducts = sorted.slice(0, page * pageSize);
   const previewCount = products.filter((product) =>
-    (!category || product.category === category) &&
+    (!category || (category === BUNDLES_KITS_CATEGORY
+      ? product.collections?.includes(BUNDLES_KITS_CATEGORY)
+      : product.category === category)) &&
     (!skinType || product.skinTypes.includes(skinType as Product["skinTypes"][number])) &&
     (!selectedBrands.length || selectedBrands.includes(product.brand)) &&
     product.price >= Number(minPrice) && product.price <= Number(maxPrice) &&
     (!normalizedSearch || matchesProductSearch(product, normalizedSearch)),
   ).length;
 
-  const categoryLabel = (name: typeof categories[number]) => locale === "ar"
-    ? ({ Lips:"شفاه", Face:"وجه", Eyes:"عيون", Skincare:"العناية بالبشرة" } as const)[name]
-    : name;
+  const categoryLabel = (name: typeof categories[number]) => getCategoryLabel(name, locale);
   const skinLabel = (name: typeof skinTypes[number]) => locale === "ar"
     ? ({ Dry:"جافة", Oily:"دهنية", Combination:"مختلطة", Sensitive:"حساسة" } as const)[name]
     : name;
@@ -140,6 +145,7 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
     { value: "price-high", label: locale === "ar" ? "السعر: الأعلى" : "Price: high to low" },
     { value: "rating", label: locale === "ar" ? "الأعلى تقييماً" : "Top rated" },
     { value: "offers", label: locale === "ar" ? "العروض" : "Offers" },
+    { value: "newest", label: locale === "ar" ? "الأحدث" : "Newest" },
   ];
 
   const filters = (
@@ -254,7 +260,7 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 xl:grid-cols-4">
           {visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} locale={locale} priority={index < 2} />)}
         </div>
-        {visibleProducts.length < sorted.length ? <div className="mt-6 text-center"><Button variant="secondary" className="w-full" onClick={loadMore}>{dictionary.shop.loadMore}</Button></div> : null}
+        {visibleProducts.length < sorted.length ? <div className="mt-6 text-center"><Link href={`/${locale}/shop?${loadMoreParams}`} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary bg-transparent px-5 text-sm font-semibold text-primary transition hover:bg-blush-light md:w-auto">{dictionary.shop.loadMore}</Link></div> : null}
         <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-blush-light px-3 py-3 text-center text-[9px] leading-4 text-plum sm:text-[10px]">
           <div className="flex items-center justify-center gap-1"><Icon name="truck" className="h-4 w-4 shrink-0 text-primary" /><span>{locale === "ar" ? <>شحن مجاني فوق <Price value={FREE_SHIPPING_THRESHOLD} locale={locale} /></> : <>Free shipping<br />over <Price value={FREE_SHIPPING_THRESHOLD} locale={locale} /></>}</span></div>
           <div className="flex items-center justify-center gap-1"><Icon name="leaf" className="h-4 w-4 shrink-0 text-primary" /><span>{locale === "ar" ? "تركيبات خالية من القسوة" : <>Cruelty-free<br />formulas</>}</span></div>

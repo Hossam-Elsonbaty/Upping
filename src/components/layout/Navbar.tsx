@@ -26,19 +26,13 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
   const mobileInputRef = useRef<HTMLInputElement>(null);
   const desktopInputRef = useRef<HTMLInputElement>(null);
   const otherLocale = locale === "ar" ? "en" : "ar";
-  const [hash, setHash] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchPanelOpen, setSearchPanelOpen] = useState(false);
+  const [collectionsOpen, setCollectionsOpen] = useState(false);
+  const [mobileSubmenu, setMobileSubmenu] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [activeChoice, setActiveChoice] = useState(-1);
-
-  useEffect(() => {
-    const updateHash = () => setHash(window.location.hash);
-    updateHash();
-    window.addEventListener("hashchange", updateHash);
-    return () => window.removeEventListener("hashchange", updateHash);
-  }, [pathname]);
 
   useEffect(() => {
     if (mobileSearchOpen) mobileInputRef.current?.focus();
@@ -160,26 +154,36 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
   const rootPath = `/${locale}`;
   const homePage = pathname === rootPath || pathname === `${rootPath}/`;
   const shopActive = pathname === `${rootPath}/shop`;
-  const bestActive = homePage && hash === "#best-sellers";
-  const offersActive = homePage && hash === "#offers";
+  const bestActive = pathname === `${rootPath}/best-sellers`;
+  const offersActive = pathname === `${rootPath}/offers`;
+  const collectionsActive = bestActive || offersActive;
   const accountHref = user ? `${rootPath}/account` : `${rootPath}/sign-in`;
   const accountLabel = user ? dictionary.nav.account : dictionary.auth.signIn;
-  const navItems = [
-    { href: `${rootPath}/shop`, label: dictionary.nav.shop, active: shopActive },
-    { href: `${rootPath}#best-sellers`, label: dictionary.nav.best, active: bestActive },
-    { href: `${rootPath}#offers`, label: dictionary.nav.offers, active: offersActive },
+  const collectionLinks = [
+    { href: `${rootPath}/offers`, label: dictionary.nav.offers, active: offersActive },
+    { href: `${rootPath}/best-sellers`, label: dictionary.nav.best, active: bestActive },
+    { href: `${rootPath}/shop?category=bundles-kits`, label: dictionary.nav.bundlesKits, active: false },
+    { href: `${rootPath}/shop?sort=newest`, label: dictionary.nav.newArrivals, active: false },
   ];
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-50 border-b border-border/70 bg-cream/95 backdrop-blur">
+    <header ref={headerRef} data-search-open={searchPanelOpen || mobileSearchOpen ? "true" : "false"} className="sticky top-0 z-50 border-b border-border/70 bg-cream/95 backdrop-blur">
       <div className="container-shell flex h-16 items-center gap-3 lg:h-20">
-        <button type="button" onClick={() => menuRef.current?.showModal()} className="grid h-11 w-11 place-items-center lg:hidden" aria-label={dictionary.common.menu}><Icon name="menu" className="h-5 w-5" /></button>
+        <button type="button" onClick={() => menuRef.current?.showModal()} className="grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10 lg:hidden" aria-label={dictionary.common.menu}><Icon name="menu" className="h-5 w-5" /></button>
         <Link href={rootPath} className="shrink-0 text-xl font-bold tracking-[0.16em] text-primary">UPPING</Link>
         <nav className="hidden flex-1 items-center justify-center gap-7 text-sm font-semibold lg:flex" aria-label="Primary">
-          {navItems.map((item) => <Link key={item.label} href={item.href} aria-current={item.active ? item.href.includes("#") ? "location" : "page" : undefined} className={item.active ? "text-primary underline decoration-2 underline-offset-8" : "hover:text-primary"}>{item.label}</Link>)}
+          <Link href={`${rootPath}/shop`} aria-current={shopActive ? "page" : undefined} className={shopActive ? "text-primary underline decoration-2 underline-offset-8" : "hover:text-primary"}>{dictionary.nav.shop}</Link>
+          <div className="relative">
+            <button type="button" aria-expanded={collectionsOpen} aria-haspopup="true" aria-current={collectionsActive ? "page" : undefined} onClick={() => setCollectionsOpen((open) => !open)} className={`inline-flex min-h-11 items-center gap-1 ${collectionsActive ? "text-primary underline decoration-2 underline-offset-8" : "hover:text-primary"}`}>
+              {dictionary.nav.collections}<Icon name="chevron" className={`h-3 w-3 transition-transform ${collectionsOpen ? "-rotate-90" : "rotate-90"}`} />
+            </button>
+            {collectionsOpen ? <nav aria-label={dictionary.nav.collections} className="absolute start-0 top-full z-[60] mt-2 min-w-56 rounded-2xl border border-border bg-white p-2 shadow-xl">
+              {collectionLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => setCollectionsOpen(false)} aria-current={item.active ? "page" : undefined} className={`block min-h-11 rounded-xl px-3 py-2 text-start hover:bg-blush-light ${item.active ? "font-bold text-primary" : ""}`}>{item.label}</Link>)}
+            </nav> : null}
+          </div>
         </nav>
         <div className="ms-auto flex items-center gap-1">
-          <button ref={mobileSearchButtonRef} type="button" className="grid h-11 w-11 place-items-center lg:hidden" aria-label={dictionary.search.open} aria-expanded={mobileSearchOpen} onClick={() => { setMobileSearchOpen(true); setSearchPanelOpen(true); }}>
+          <button ref={mobileSearchButtonRef} type="button" className="grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10 lg:hidden" aria-label={dictionary.search.open} aria-expanded={mobileSearchOpen} onClick={() => { setMobileSearchOpen(true); setSearchPanelOpen(true); }}>
             <Icon name="search" className="h-5 w-5" />
           </button>
           <div className="relative hidden lg:block">
@@ -190,13 +194,13 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
             </label>
             {renderSuggestions(false)}
           </div>
-          <button type="button" onClick={switchLanguage} className="grid h-11 w-11 place-items-center rounded-full" aria-label={`${dictionary.common.language}: ${otherLocale.toUpperCase()}`}><Icon name="globe" className="h-4 w-4" /></button>
-          <Link href={accountHref} className="grid h-11 w-11 place-items-center" aria-label={accountLabel}><Icon name="user" className="h-5 w-5" /></Link>
+          <button type="button" onClick={switchLanguage} className="grid h-11 w-11 place-items-center rounded-full max-[374px]:h-10 max-[374px]:w-10" aria-label={`${dictionary.common.language}: ${otherLocale.toUpperCase()}`}><Icon name="globe" className="h-4 w-4" /></button>
+          <Link href={accountHref} className="grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10" aria-label={accountLabel}><Icon name="user" className="h-5 w-5" /></Link>
           <Link href={`/${locale}/wishlist`} className="relative hidden h-11 w-11 place-items-center lg:grid" aria-label={dictionary.nav.wishlist}>
             <Icon name="heart" className="h-5 w-5" />
             {wishlistCount > 0 ? <span className="absolute end-1 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-white">{wishlistCount}</span> : null}
           </Link>
-          <Link href={`/${locale}/cart`} className="relative grid h-11 w-11 place-items-center" aria-label={`${dictionary.nav.bag}, ${count}`}>
+          <Link href={`/${locale}/cart`} className="relative grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10" aria-label={`${dictionary.nav.bag}, ${count}`}>
             <Icon key={`cart-icon-${count}`} name="bag" className={`h-5 w-5 ${count > 0 ? "cart-icon-bump" : ""}`} />
             {count > 0 ? <span key={`cart-count-${count}`} className="cart-count-pop absolute end-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-white" aria-live="polite">{count}</span> : null}
           </Link>
@@ -211,13 +215,29 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
             </div>
           </div>
         ) : null}
-        <dialog ref={menuRef} aria-modal="true" className="fixed inset-x-0 bottom-0 m-0 mt-auto w-full max-w-none rounded-t-3xl border-0 bg-cream p-6 backdrop:bg-plum/30">
-          <div className="mb-5 flex items-center justify-between"><span className="text-lg font-bold">UPPING</span><button type="button" onClick={() => menuRef.current?.close()} className="grid h-11 w-11 place-items-center" aria-label={dictionary.common.close}><Icon name="close" /></button></div>
-          <nav className="grid gap-2" aria-label="Mobile navigation">
-            {navItems.map((item) => <Link key={item.label} onClick={() => menuRef.current?.close()} href={item.href} aria-current={item.active ? item.href.includes("#") ? "location" : "page" : undefined} className={`min-h-11 rounded-2xl px-4 py-3 font-semibold ${item.active ? "bg-blush text-primary" : ""}`}>{item.label}</Link>)}
-            <Link onClick={() => menuRef.current?.close()} href={accountHref} className="min-h-11 rounded-2xl px-4 py-3 font-semibold">{accountLabel}</Link>
-            <Link onClick={() => menuRef.current?.close()} href={user ? `/${locale}/wishlist` : `/${locale}/sign-in`} className="min-h-11 rounded-2xl px-4 py-3 font-semibold">{dictionary.nav.wishlist}</Link>
-          </nav>
+        <dialog ref={menuRef} aria-modal="true" aria-label={dictionary.common.menu} onClose={() => setMobileSubmenu(false)} className="fixed inset-0 m-0 h-dvh max-h-dvh w-full max-w-none overflow-y-auto rounded-none border-0 bg-white p-0 backdrop:bg-plum/30">
+          <div className="sticky top-0 z-10 mb-3 flex items-center justify-between border-b border-border bg-white px-5 py-3">
+            <button type="button" onClick={() => menuRef.current?.close()} className="grid h-11 w-11 place-items-center" aria-label={dictionary.common.close}><Icon name="close" /></button>
+            <span className="absolute left-1/2 -translate-x-1/2 text-lg font-bold">UPPING</span>
+            <span aria-hidden="true" className="h-11 w-11" />
+          </div>
+          {mobileSubmenu ? <>
+            <button type="button" onClick={() => setMobileSubmenu(false)} className="flex min-h-11 w-full items-center gap-3 bg-[#f5f5f5] px-5 text-start text-sm font-semibold">
+              <Icon name="chevron" className={`h-4 w-4 ${locale === "ar" ? "" : "rotate-180"}`} />{dictionary.nav.collections}
+            </button>
+            <nav className="grid gap-1 px-5 py-2" aria-label={dictionary.nav.collections}>
+              {collectionLinks.map((item) => <Link key={item.href} onClick={() => menuRef.current?.close()} href={item.href} aria-current={item.active ? "page" : undefined} className={`flex min-h-12 items-center rounded-xl px-1 text-start ${item.active ? "font-bold text-primary" : ""}`}>{item.label}</Link>)}
+            </nav>
+          </> : <nav className="grid gap-1 px-5 pb-5" aria-label="Mobile navigation">
+            <Link onClick={() => menuRef.current?.close()} href={rootPath} aria-current={homePage ? "page" : undefined} className="flex min-h-12 items-center rounded-xl px-1 font-semibold">{dictionary.nav.home}</Link>
+            <Link onClick={() => menuRef.current?.close()} href={`${rootPath}/shop`} aria-current={shopActive ? "page" : undefined} className="flex min-h-12 items-center rounded-xl px-1 font-semibold">{dictionary.nav.shop}</Link>
+            <button type="button" onClick={() => setMobileSubmenu(true)} aria-expanded={mobileSubmenu} className="flex min-h-12 items-center justify-between rounded-xl px-1 text-start font-semibold">
+              {dictionary.nav.collections}<Icon name="chevron" className={`h-4 w-4 ${locale === "ar" ? "rotate-180" : ""}`} />
+            </button>
+            <Link onClick={() => menuRef.current?.close()} href={`${rootPath}/shop`} className="flex min-h-12 items-center rounded-xl px-1 font-semibold">{dictionary.nav.allProducts}</Link>
+            <Link onClick={() => menuRef.current?.close()} href={accountHref} className="flex min-h-12 items-center rounded-xl px-1 font-semibold">{accountLabel}</Link>
+            <Link onClick={() => menuRef.current?.close()} href={user ? `/${locale}/wishlist` : `/${locale}/sign-in`} className="flex min-h-12 items-center rounded-xl px-1 font-semibold">{dictionary.nav.wishlist}</Link>
+          </nav>}
         </dialog>
       </div>
     </header>

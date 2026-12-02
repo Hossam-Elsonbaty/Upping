@@ -35,12 +35,12 @@ test("locale lang and dir are present in server HTML before JavaScript", async (
   const page = await context.newPage();
 
   for (const locale of ["ar", "en"] as const) {
-    await page.goto(`http://localhost:3000/${locale}`);
+    await page.goto(`/${locale}`);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
   }
 
-  await page.goto("http://localhost:3000/en/shop");
+  await page.goto("/en/shop");
   await expect(page.locator("main article")).toHaveCount(6);
 
   await context.close();

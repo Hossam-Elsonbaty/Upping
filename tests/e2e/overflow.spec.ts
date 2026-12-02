@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 const routes = [
   "",
   "/shop",
+  "/offers",
+  "/best-sellers",
   "/product/velvet-lip-tint",
   "/cart",
   "/checkout",
@@ -24,7 +26,7 @@ for (const locale of ["en", "ar"] as const) {
     await page.getByRole("button", { name: text.signIn }).click();
     await expect(page).toHaveURL(`/${locale}/account`);
 
-    for (const width of [390, 768, 1280]) {
+    for (const width of [360, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of routes) {
         await page.goto(`/${locale}${route}`);
@@ -35,9 +37,16 @@ for (const locale of ["en", "ar"] as const) {
           document: document.documentElement.scrollWidth,
           body: document.body.scrollWidth,
         }));
+        const overflowingElements = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>("body *"))
+          .map((element) => {
+            const bounds = element.getBoundingClientRect();
+            return { tag: element.tagName, className: typeof element.className === "string" ? element.className : "", left: Math.round(bounds.left), right: Math.round(bounds.right), width: Math.round(bounds.width) };
+          })
+          .filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
+          .slice(0, 10));
         expect(
           Math.max(widths.document, widths.body),
-          `${locale}${route || "/"} at ${width}px overflow: ${JSON.stringify(widths)}`,
+          `${locale}${route || "/"} at ${width}px overflow: ${JSON.stringify({ ...widths, overflowingElements })}`,
         ).toBeLessThanOrEqual(widths.viewport);
       }
     }

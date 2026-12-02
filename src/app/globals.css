@@ -131,6 +131,13 @@ body:has(.cart-page) footer,
 body:has(.checkout-page) header.sticky,
 body:has(.checkout-page) footer { display: none; }
 
+.mobile-tab-bar { height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+body:has(.checkout-page) .whatsapp-widget,
+body:has(dialog[open]) .whatsapp-widget,
+body:has([role="dialog"]) .whatsapp-widget,
+body:has(header[data-search-open="true"]) .whatsapp-widget,
+body:has(.toast-viewport > *) .whatsapp-widget { display: none; }
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .product-card {
     transition: transform 250ms ease, box-shadow 250ms ease;

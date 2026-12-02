@@ -2,14 +2,17 @@ import { test, expect } from "@playwright/test";
 
 test("browse Home to Shop and add a product to bag", async ({ page }) => {
   await page.goto("/en");
+  await page.waitForLoadState("networkidle");
   await page.getByRole("heading", { name:"Beauty that feels like you" }).waitFor();
   await page.getByRole("link", { name:"Shop", exact:true }).first().click();
   await expect(page).toHaveURL(/\/shop/);
   await expect(page.locator("main article")).toHaveCount(6);
-  await page.getByRole("button", { name:"Load more products" }).click();
+  await page.getByRole("link", { name:"Load more products" }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(page.locator("main article")).toHaveCount(12);
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name:/^Filters/ }).click();
+  await expect(page.getByRole("dialog", { name:"Filters" })).toBeVisible();
   const minimumPrice = page.getByRole("slider", { name:"Minimum price" });
   await minimumPrice.focus();
   await page.keyboard.press("ArrowRight");

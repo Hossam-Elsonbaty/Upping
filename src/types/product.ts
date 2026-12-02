@@ -25,10 +25,13 @@ export interface Product {
   reviewCount: number;
   images: string[];
   category: "Lips" | "Face" | "Eyes" | "Skincare";
+  collections?: ("bundles-kits")[];
   brand: Brand;
   skinTypes: ("Dry" | "Oily" | "Combination" | "Sensitive")[];
   sizes: string[];
   badges: Badge[];
   inStock: boolean;
   ingredients: string[];
+  createdAt: string;
+  salesCount: number;
 }

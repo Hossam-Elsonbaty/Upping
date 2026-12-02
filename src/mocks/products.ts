@@ -1,6 +1,6 @@
 import type { Brand, Product } from "@/types/product";
 
-export const products: Product[] = [
+const productSeeds: Omit<Product, "createdAt" | "salesCount">[] = [
   { id:"1", slug:"velvet-lip-tint", name_en:"Velvet Lip Tint", name_ar:"صبغة شفاه مخملية", description_en:"A soft matte tint with a weightless, lasting finish.", description_ar:"صبغة مات ناعمة بملمس خفيف يدوم.", price:540, compareAtPrice:720, rating:4.8, reviewCount:1284, images:["/images/lips.webp"], category:"Lips", brand:"Upping Studio", skinTypes:["Dry","Combination"], sizes:["3.5 ml","Full size"], badges:["BESTSELLER"], inStock:true, ingredients:["Jojoba oil","Vitamin E","Shea butter"] },
   { id:"2", slug:"glow-cream-blush", name_en:"Glow Cream Blush", name_ar:"أحمر خدود كريمي مضيء", description_en:"Buildable cream blush for a natural luminous glow.", description_ar:"أحمر خدود كريمي قابل للبناء ولمعة طبيعية.", price:660, rating:4.7, reviewCount:840, images:["/images/makeup.webp"], category:"Face", brand:"Velour", skinTypes:["Dry","Sensitive"], sizes:["8 g"], badges:[], inStock:true, ingredients:["Rosehip oil","Hyaluronic acid"] },
   { id:"3", slug:"silk-satin-lipstick", name_en:"Silk Satin Lipstick", name_ar:"أحمر شفاه حريري ساتان", description_en:"Comfortable satin color with a softly luminous finish.", description_ar:"لون ساتان مريح بلمسة نهائية ناعمة.", price:630, rating:4.9, reviewCount:612, images:["/images/lips.webp"], category:"Lips", brand:"Bloomlab", skinTypes:["Oily","Combination"], sizes:["3.8 g"], badges:[], inStock:true, ingredients:["Plant wax","Vitamin E"] },
@@ -26,5 +26,12 @@ export const products: Product[] = [
   { id:"23", slug:"soft-glow-highlighter", name_en:"Soft Glow Highlighter", name_ar:"هايلايتر توهج ناعم", description_en:"A finely milled highlight for a soft, lit-from-within glow.", description_ar:"هايلايتر ناعم لإشراقة هادئة من الداخل.", price:750, rating:4.6, reviewCount:207, images:["/images/makeup.webp"], category:"Face", brand:"Bloomlab", skinTypes:["Dry","Combination"], sizes:["6 g"], badges:[], inStock:true, ingredients:["Mineral pigments","Jojoba oil"] },
   { id:"24", slug:"daily-shampoo-bar", name_en:"Daily Shampoo Bar", name_ar:"شامبو يومي صلب", description_en:"A gentle cleansing bar for soft, refreshed hair.", description_ar:"قطعة تنظيف لطيفة لشعر ناعم ومنتعش.", price:510, rating:4.5, reviewCount:163, images:["/images/skincare.webp"], category:"Skincare", brand:"Aura Atelier", skinTypes:["Oily","Sensitive"], sizes:["70 g"], badges:[], inStock:true, ingredients:["Oat extract","Coconut oil"] },
 ];
+
+export const products: Product[] = productSeeds.map((product, index) => ({
+  ...product,
+  collections: index < 4 ? ["bundles-kits"] : [],
+  createdAt: new Date(Date.UTC(2025, 0, index + 1)).toISOString(),
+  salesCount: ((index * 37) % 199) + 1,
+}));
 
 export const brands: Brand[] = Array.from(new Set(products.map((product) => product.brand)));

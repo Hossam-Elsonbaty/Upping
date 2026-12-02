@@ -4,7 +4,7 @@ import { products } from "@/mocks/products";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const routes = ["", "/shop", "/sign-in", "/sign-up", "/account", "/wishlist", "/cart", "/checkout"];
+  const routes = ["", "/shop", "/offers", "/best-sellers", "/sign-in", "/sign-up", "/account", "/wishlist", "/cart", "/checkout"];
   const entries: MetadataRoute.Sitemap = [];
   for (const locale of locales) {
     for (const route of routes) {

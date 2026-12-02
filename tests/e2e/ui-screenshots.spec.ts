@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 for (const locale of ["en", "ar"] as const) {
   test(`capture requested mobile UI states (${locale})`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const capture = (name: string) => page.screenshot({
+    const capture = (name: string, fullPage = true) => page.screenshot({
       path: testInfo.outputPath(`${locale}-${name}.png`),
-      fullPage: true,
+      fullPage,
     });
 
     await page.goto(`/${locale}`);
@@ -27,6 +27,21 @@ for (const locale of ["en", "ar"] as const) {
     await page.getByRole("button", { name: locale === "en" ? "Menu" : "القائمة" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await capture("mobile-menu");
+    const menu = page.getByRole("dialog", { name: locale === "en" ? "Menu" : "القائمة" });
+    await menu.getByRole("button", { name: locale === "en" ? "Offers & Collections" : "العروض والمجموعات" }).click();
+    await expect(menu.getByRole("navigation", { name: locale === "en" ? "Offers & Collections" : "العروض والمجموعات" })).toBeVisible();
+    await capture("offers-collections", false);
+
+    await page.goto(`/${locale}/offers`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await capture("offers", false);
+    await page.goto(`/${locale}/best-sellers`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await capture("best-sellers", false);
+    await page.goto(`/${locale}`);
+    await expect(page.locator(".whatsapp-float")).toBeVisible();
+    await expect(page.locator(".mobile-tab-bar")).toBeVisible();
+    await capture("home-whatsapp-tabs", false);
 
     await page.goto(`/${locale}/shop`);
     const addToBag = page.getByRole("button", { name: locale === "en" ? "Add Velvet Lip Tint to bag" : /أضيفي .* إلى الحقيبة/ }).first();

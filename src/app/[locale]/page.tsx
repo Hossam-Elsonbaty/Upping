@@ -20,7 +20,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     const categoryProducts = products.filter((product) => product.category === category.slug);
     return { ...category, count: categoryProducts.length, image: categoryProducts[0]?.images[0] || products[0].images[0] };
   });
-  const offers = products.filter((product) => Boolean(product.compareAtPrice));
+  const offers = products.filter((product) => Boolean(product.compareAtPrice))
+    .sort((a, b) => (1 - b.price / (b.compareAtPrice || b.price)) - (1 - a.price / (a.compareAtPrice || a.price)));
+  const bestSellers = [...products].sort((a, b) => b.salesCount - a.salesCount);
+  const newArrivals = [...products].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const reviews = locale === "ar"
     ? [["نوران", "الطلب رائع والتغليف جميل جداً."], ["سارة", "ألوان جميلة وتوصيل سريع."], ["مريم", "الجودة أفضل مما توقعت."]]
     : [["Nouran", "Beautiful products and thoughtful packaging."], ["Sara", "Lovely shades and fast delivery."], ["Mariam", "The quality was even better than I expected."]];
@@ -64,24 +67,24 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      <section id="best-sellers" className="container-shell scroll-mt-24 py-5">
-        <div className="mb-3 flex items-end justify-between"><h2 className="text-base font-bold">{dictionary.home.bestSellers}</h2><Link href={`/${locale}/shop?sort=rating`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
+      <section className="container-shell py-5">
+        <div className="mb-3 flex items-end justify-between"><h2 className="text-base font-bold">{dictionary.home.bestSellers}</h2><Link href={`/${locale}/best-sellers`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 lg:grid-cols-4">
-          {products.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} locale={locale} compact />)}
+          {bestSellers.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} locale={locale} compact />)}
         </div>
       </section>
 
-      <section id="offers" className="container-shell scroll-mt-24 py-5">
-        <div className="mb-3 flex items-end justify-between"><h2 className="text-base font-bold">{dictionary.home.offers}</h2><Link href={`/${locale}/shop?sort=offers`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
+      <section className="container-shell py-5">
+        <div className="mb-3 flex items-end justify-between"><h2 className="text-base font-bold">{dictionary.home.offers}</h2><Link href={`/${locale}/offers`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
         <div className="flex min-w-0 snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible">
           {offers.map((product) => <div key={product.id} className="w-[44vw] max-w-[190px] shrink-0 snap-start lg:w-auto lg:max-w-none"><ProductCard product={product} locale={locale} compact /></div>)}
         </div>
       </section>
 
       <section className="container-shell py-5">
-        <div className="mb-3 flex items-end justify-between"><h2 className="text-base font-bold">{dictionary.home.newArrivals}</h2><Link href={`/${locale}/shop?sort=new`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
+        <div className="mb-3 flex items-end justify-between"><h2 className="text-base font-bold">{dictionary.home.newArrivals}</h2><Link href={`/${locale}/shop?sort=newest`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
         <div className="flex min-w-0 snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible">
-          {products.slice(4, 7).map((product) => <div key={product.id} className="w-[33vw] max-w-[150px] shrink-0 snap-start lg:w-auto lg:max-w-none"><ProductCard product={product} locale={locale} compact /></div>)}
+          {newArrivals.slice(0, 3).map((product) => <div key={product.id} className="w-[33vw] max-w-[150px] shrink-0 snap-start lg:w-auto lg:max-w-none"><ProductCard product={product} locale={locale} compact /></div>)}
         </div>
       </section>
 
