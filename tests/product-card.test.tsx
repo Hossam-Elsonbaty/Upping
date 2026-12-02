@@ -3,11 +3,13 @@ import { render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { makeStore } from "@/store";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ToastProvider } from "@/components/ui/ToastViewport";
+import dictionary from "@/messages/en.json";
 import { products } from "@/mocks/products";
 
 describe("ProductCard", () => {
   it("shows sale treatment and rating without shade swatches", () => {
-    render(<Provider store={makeStore()}><ProductCard product={products[0]} locale="en" /></Provider>);
+    render(<Provider store={makeStore()}><ToastProvider locale="en" dictionary={dictionary}><ProductCard product={products[0]} locale="en" /></ToastProvider></Provider>);
     expect(screen.getByText("-25%")).toBeInTheDocument();
     expect(screen.getByText(/EGP\s*540/)).toBeInTheDocument();
     expect(screen.getByText(/EGP\s*720/)).toBeInTheDocument();
@@ -17,7 +19,7 @@ describe("ProductCard", () => {
   });
 
   it("does not render new or cult-favorite flags on cards", () => {
-    render(<Provider store={makeStore()}><ProductCard product={products[1]} locale="en" /></Provider>);
+    render(<Provider store={makeStore()}><ToastProvider locale="en" dictionary={dictionary}><ProductCard product={products[1]} locale="en" /></ToastProvider></Provider>);
     expect(screen.queryByText("NEW")).not.toBeInTheDocument();
     expect(screen.queryByText("CULT FAVORITE")).not.toBeInTheDocument();
   });

@@ -14,15 +14,17 @@ export function normalizeSearchText(value: string) {
     .trim();
 }
 
+export function matchesProductSearch(product: Product, normalizedQuery: string) {
+  return [product.name_en, product.name_ar, product.brand, product.category]
+    .some((value) => normalizeSearchText(value).includes(normalizedQuery));
+}
+
 export function searchCatalog(query: string, catalog: Product[] = products): { brands: Brand[]; products: Product[] } {
   const normalizedQuery = normalizeSearchText(query);
   if (!normalizedQuery) return { brands: [], products: [] };
 
   const matchingBrands = brands.filter((brand) => normalizeSearchText(brand).includes(normalizedQuery));
-  const matchingProducts = catalog.filter((product) =>
-    [product.name_en, product.name_ar, product.brand, product.category]
-      .some((value) => normalizeSearchText(value).includes(normalizedQuery)),
-  );
+  const matchingProducts = catalog.filter((product) => matchesProductSearch(product, normalizedQuery));
   return { brands: matchingBrands, products: matchingProducts };
 }
 
@@ -32,10 +34,7 @@ export async function getProducts(params: ProductParams = {}): Promise<{ items: 
   if (params.brands?.length) items = items.filter((item) => params.brands?.includes(item.brand));
   if (params.query) {
     const query = normalizeSearchText(params.query);
-    items = items.filter((item) =>
-      [item.name_en, item.name_ar, item.brand, item.category]
-        .some((value) => normalizeSearchText(value).includes(query)),
-    );
+    items = items.filter((item) => matchesProductSearch(item, query));
   }
   if (params.sort === "price-low") items.sort((a, b) => a.price - b.price);
   if (params.sort === "price-high") items.sort((a, b) => b.price - a.price);

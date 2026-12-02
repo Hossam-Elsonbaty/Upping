@@ -6,12 +6,13 @@ import type { Product } from "@/types/product";
 import type { Locale } from "@/lib/i18n/config";
 import type { RootState } from "@/store";
 import { addItem } from "@/store/cartSlice";
-import { addToast } from "@/store/toastSlice";
+import { useToast } from "@/components/ui/ToastViewport";
 import { toggleWishlist } from "@/store/wishlistSlice";
 import { Icon } from "@/components/ui/Icon";
 
 export function ProductCardActions({ product, name, locale }: { product: Product; name: string; locale: Locale }) {
   const dispatch = useDispatch();
+  const showToast = useToast();
   const saved = useSelector((state: RootState) => state.wishlist.includes(product.id));
   const [justAdded, setJustAdded] = useState(false);
   const [heartPopped, setHeartPopped] = useState(false);
@@ -23,13 +24,9 @@ export function ProductCardActions({ product, name, locale }: { product: Product
     if (heartTimer.current !== null) window.clearTimeout(heartTimer.current);
   }, []);
 
-  const showFeedback = (kind: "bag-added" | "wishlist-added" | "wishlist-removed") => {
-    dispatch(addToast({ id: `${Date.now()}-${Math.random()}`, kind }));
-  };
-
   const addToBag = () => {
     dispatch(addItem({ productId:product.id, slug:product.slug, name, price:product.price, image:product.images[0], quantity:1, size:product.sizes[0] }));
-    showFeedback("bag-added");
+    showToast("bag-added");
     setJustAdded(true);
     if (addTimer.current !== null) window.clearTimeout(addTimer.current);
     addTimer.current = window.setTimeout(() => setJustAdded(false), 900);
@@ -37,7 +34,7 @@ export function ProductCardActions({ product, name, locale }: { product: Product
 
   const toggleSaved = () => {
     dispatch(toggleWishlist(product.id));
-    showFeedback(saved ? "wishlist-removed" : "wishlist-added");
+    showToast(saved ? "wishlist-removed" : "wishlist-added");
     if (!saved) {
       setHeartPopped(true);
       if (heartTimer.current !== null) window.clearTimeout(heartTimer.current);

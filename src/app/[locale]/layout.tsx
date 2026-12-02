@@ -8,7 +8,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { localeAlternates } from "@/lib/i18n/metadata";
 import { getLocaleDocumentAttributes } from "@/lib/i18n/documentAttributes";
-import { ToastViewport } from "@/components/ui/ToastViewport";
+import { ToastProvider } from "@/components/ui/ToastViewport";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -48,11 +48,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body className="min-h-full flex flex-col">
         <StoreProvider>
           <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={locale === "ar" ? "font-arabic" : "font-latin"}>
-            <a href="#main-content" className="fixed start-4 top-3 z-[100] -translate-y-20 rounded-full bg-primary px-4 py-3 text-white focus:translate-y-0">Skip to content</a>
-            <Navbar locale={locale} dictionary={dictionary} />
-            <main id="main-content" tabIndex={-1} className="min-h-[70vh]">{children}</main>
-            <Footer locale={locale} dictionary={dictionary} />
-            <ToastViewport locale={locale} dictionary={dictionary} />
+            <ToastProvider locale={locale} dictionary={dictionary}>
+              <a href="#main-content" className="fixed start-4 top-3 z-[100] -translate-y-20 rounded-full bg-primary px-4 py-3 text-white focus:translate-y-0">Skip to content</a>
+              <Navbar locale={locale} dictionary={dictionary} />
+              <main id="main-content" tabIndex={-1} className="min-h-[70vh]">{children}</main>
+              <Footer locale={locale} dictionary={dictionary} />
+            </ToastProvider>
           </div>
         </StoreProvider>
       </body>

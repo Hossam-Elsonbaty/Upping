@@ -21,6 +21,8 @@ Open `http://localhost:3000`. The default locale is `/ar`; `/en` is available th
 - `npm run test` - run Vitest and React Testing Library
 - `npm run test:e2e` - run Playwright mobile and desktop flows
 
+To run Playwright against the production server, run `npm run build`, set `$env:PLAYWRIGHT_PRODUCTION = "1"` in PowerShell, then run `npm run test:e2e`. Playwright starts `npm run start -- --port 3100`.
+
 ## Implementation assumptions
 
 - The repository uses mock catalog, order, and auth data until a backend is connected.

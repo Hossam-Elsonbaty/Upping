@@ -64,3 +64,33 @@ test("signed-out account and wishlist routes redirect to sign-in", async ({ page
   await page.goto("/en/wishlist");
   await expect(page).toHaveURL("/en/sign-in");
 });
+
+test("normalized Arabic matches remain visible after submitting global search", async ({ page }) => {
+  await page.goto("/ar");
+  await page.getByRole("button", { name: "فتح البحث" }).click();
+  const search = page.getByRole("combobox", { name: "بحث" });
+  await search.fill("احمر خدود كريمي مضيء");
+  await expect(page.getByRole("option", { name: /أحمر خدود/ })).toBeVisible();
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/ar\/shop\?q=/);
+  await expect(page.locator('main a[href="/ar/product/glow-cream-blush"]').filter({ hasText: "أحمر خدود كريمي مضيء" })).toBeVisible();
+});
+
+test("keyboard selection opens the highlighted brand or product", async ({ page }) => {
+  await page.goto("/en");
+  const openSearch = page.getByRole("button", { name: "Open search" });
+  const search = page.getByRole("combobox", { name: "Search" });
+  await openSearch.click();
+  await search.fill("velo");
+  await expect(page.getByRole("option", { name: "Velour", exact: true })).toBeVisible();
+  await search.press("ArrowDown");
+  await search.press("Enter");
+  await expect(page).toHaveURL("/en/shop?q=Velour");
+
+  await openSearch.click();
+  await search.fill("Glow Cream Blush");
+  await expect(page.getByRole("option", { name: /Glow Cream Blush/ })).toBeVisible();
+  await search.press("ArrowDown");
+  await search.press("Enter");
+  await expect(page).toHaveURL("/en/product/glow-cream-blush");
+});

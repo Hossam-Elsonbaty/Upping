@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FREE_SHIPPING_THRESHOLD, PRICE_FILTER_MAX, PRICE_FILTER_MIN, type Locale } from "@/lib/i18n/config";
 import type { Product } from "@/types/product";
+import { matchesProductSearch, normalizeSearchText } from "@/lib/api/products";
 import { formatCurrency } from "@/lib/i18n/format";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/Button";
@@ -100,13 +101,14 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
   const skinType = params.get("skinType") || "";
   const min = Number(params.get("minPrice") || PRICE_FILTER_MIN);
   const max = Number(params.get("maxPrice") || PRICE_FILTER_MAX);
+  const normalizedSearch = normalizeSearchText(search);
   const activeFilterCount = Number(Boolean(category)) + Number(Boolean(skinType)) + Number(selectedBrands.length > 0) + Number(min > PRICE_FILTER_MIN || max < PRICE_FILTER_MAX);
   const filtered = products.filter((product) =>
     (!category || product.category === category) &&
     (!skinType || product.skinTypes.includes(skinType as Product["skinTypes"][number])) &&
     (!selectedBrands.length || selectedBrands.includes(product.brand)) &&
     product.price >= min && product.price <= max &&
-    (!search || `${product.name_en} ${product.name_ar} ${product.brand}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),
+    (!normalizedSearch || matchesProductSearch(product, normalizedSearch)),
   );
   const sorted = [...filtered].sort((a, b) => {
     if (sort === "price-low") return a.price - b.price;
@@ -122,7 +124,7 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
     (!skinType || product.skinTypes.includes(skinType as Product["skinTypes"][number])) &&
     (!selectedBrands.length || selectedBrands.includes(product.brand)) &&
     product.price >= Number(minPrice) && product.price <= Number(maxPrice) &&
-    (!search || `${product.name_en} ${product.name_ar} ${product.brand}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),
+    (!normalizedSearch || matchesProductSearch(product, normalizedSearch)),
   ).length;
 
   const categoryLabel = (name: typeof categories[number]) => locale === "ar"

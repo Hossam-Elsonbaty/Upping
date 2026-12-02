@@ -58,7 +58,8 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [searchPanelOpen]);
 
-  const results = useMemo(() => searchCatalog(debouncedQuery), [debouncedQuery]);
+  const settledQuery = searchText.trim() === debouncedQuery ? debouncedQuery : "";
+  const results = useMemo(() => searchCatalog(settledQuery), [settledQuery]);
   const choices: SearchChoice[] = [
     ...results.brands.map((brand) => ({
       id: `brand-${brand.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
@@ -101,19 +102,28 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
       if (!choices.length) return;
       setActiveChoice((index) => event.key === "ArrowDown"
         ? (index + 1) % choices.length
-        : (index - 1 + choices.length) % choices.length);
+        : (index <= 0 ? choices.length - 1 : index - 1));
     } else if (event.key === "Enter") {
       event.preventDefault();
-      navigateToSearch();
+      const choice = searchPanelOpen ? choices[activeChoice] : undefined;
+      if (choice) {
+        closeSearch();
+        router.push(choice.href);
+      } else {
+        navigateToSearch();
+      }
     } else if (event.key === "Escape") {
       event.preventDefault();
       if (mobileSearchOpen) closeSearch();
-      else setSearchPanelOpen(false);
+      else {
+        setSearchPanelOpen(false);
+        setActiveChoice(-1);
+      }
     }
   };
 
   const renderSuggestions = (mobile: boolean) => {
-    if (!searchPanelOpen) return null;
+    if (!searchPanelOpen || searchText.trim() !== debouncedQuery) return null;
     const id = mobile ? "mobile-search-suggestions" : "desktop-search-suggestions";
     return (
       <div className="absolute inset-x-0 top-full z-[70] mt-2 max-h-[60vh] overflow-y-auto rounded-2xl border border-border bg-white p-3 shadow-xl">
@@ -176,7 +186,7 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
             <label className="flex h-11 w-52 items-center gap-2 rounded-full border border-border bg-white px-4 xl:w-60">
               <Icon name="search" className="h-4 w-4 shrink-0 text-muted" />
               <span className="sr-only">{dictionary.nav.search}</span>
-              <input ref={desktopInputRef} role="combobox" aria-label={dictionary.nav.search} aria-autocomplete="list" aria-expanded={searchPanelOpen} aria-controls={choices.length ? "desktop-search-suggestions" : undefined} aria-activedescendant={activeChoice >= 0 ? `desktop-search-suggestions-${choices[activeChoice]?.id}` : undefined} className="min-w-0 w-full bg-transparent text-sm outline-none" placeholder={dictionary.nav.search} value={searchText} onFocus={() => setSearchPanelOpen(true)} onChange={(event) => { setActiveChoice(-1); setSearchText(event.target.value); }} onKeyDown={handleSearchKeyDown} />
+              <input ref={desktopInputRef} role="combobox" aria-label={dictionary.nav.search} aria-autocomplete="list" aria-expanded={searchPanelOpen} aria-controls={searchPanelOpen && choices.length ? "desktop-search-suggestions" : undefined} aria-activedescendant={searchPanelOpen && choices[activeChoice] ? `desktop-search-suggestions-${choices[activeChoice]?.id}` : undefined} className="min-w-0 w-full bg-transparent text-sm outline-none" placeholder={dictionary.nav.search} value={searchText} onFocus={() => setSearchPanelOpen(true)} onChange={(event) => { setSearchPanelOpen(true); setActiveChoice(-1); setSearchText(event.target.value); }} onKeyDown={handleSearchKeyDown} />
             </label>
             {renderSuggestions(false)}
           </div>
@@ -195,7 +205,7 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
           <div className="absolute inset-x-0 top-full z-[70] bg-cream p-3 shadow-lg lg:hidden">
             <div className="relative flex items-center gap-2 rounded-full border border-border bg-white px-4">
               <Icon name="search" className="h-4 w-4 shrink-0 text-muted" />
-              <input ref={mobileInputRef} role="combobox" aria-label={dictionary.nav.search} aria-autocomplete="list" aria-expanded={searchPanelOpen} aria-controls={choices.length ? "mobile-search-suggestions" : undefined} aria-activedescendant={activeChoice >= 0 ? `mobile-search-suggestions-${choices[activeChoice]?.id}` : undefined} className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none" placeholder={dictionary.nav.search} value={searchText} onFocus={() => setSearchPanelOpen(true)} onChange={(event) => { setActiveChoice(-1); setSearchText(event.target.value); }} onKeyDown={handleSearchKeyDown} />
+              <input ref={mobileInputRef} role="combobox" aria-label={dictionary.nav.search} aria-autocomplete="list" aria-expanded={searchPanelOpen} aria-controls={searchPanelOpen && choices.length ? "mobile-search-suggestions" : undefined} aria-activedescendant={searchPanelOpen && choices[activeChoice] ? `mobile-search-suggestions-${choices[activeChoice]?.id}` : undefined} className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none" placeholder={dictionary.nav.search} value={searchText} onFocus={() => setSearchPanelOpen(true)} onChange={(event) => { setSearchPanelOpen(true); setActiveChoice(-1); setSearchText(event.target.value); }} onKeyDown={handleSearchKeyDown} />
               <button type="button" onClick={closeSearch} aria-label={dictionary.common.close} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blush-light text-primary"><Icon name="close" className="h-4 w-4" /></button>
               {renderSuggestions(true)}
             </div>

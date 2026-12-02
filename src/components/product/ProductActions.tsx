@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import type { Product } from "@/types/product";
 import type { Locale } from "@/lib/i18n/config";
 import { addItem } from "@/store/cartSlice";
-import { addToast } from "@/store/toastSlice";
+import { useToast } from "@/components/ui/ToastViewport";
 import { Button } from "@/components/ui/Button";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Icon } from "@/components/ui/Icon";
@@ -14,13 +14,14 @@ import { Price } from "@/components/ui/Price";
 
 export function ProductActions({ product, locale, dictionary }: { product: Product; locale: Locale; dictionary: Dictionary }) {
   const dispatch = useDispatch();
+  const showToast = useToast();
   const [size, setSize] = useState(product.sizes[0]);
   const [quantity, setQuantity] = useState(1);
   const name = locale === "ar" ? product.name_ar : product.name_en;
 
   const add = () => {
     dispatch(addItem({ productId: product.id, slug: product.slug, name, price: product.price, image: product.images[0], quantity, size }));
-    dispatch(addToast({ id: `${Date.now()}-${Math.random()}`, kind: "bag-added" }));
+    showToast("bag-added");
   };
 
   return <div>
