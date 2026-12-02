@@ -43,7 +43,8 @@ for (const locale of ["en", "ar"] as const) {
 
 test("user navigation and protected routes follow mock authentication", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("link", { name: "Sign in" }).click();
+  const account = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Account" });
+  await account.click();
   await expect(page).toHaveURL("/en/sign-in");
 
   await page.getByRole("textbox", { name: "Email", exact: true }).fill("nour@example.com");
@@ -51,7 +52,8 @@ test("user navigation and protected routes follow mock authentication", async ({
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL("/en/account");
   await page.goto("/en");
-  await page.locator("header").getByRole("link", { name: "Account" }).click();
+  await expect(account).toHaveAttribute("href", "/en/account");
+  await account.click();
   await expect(page).toHaveURL("/en/account");
 
   await page.goto("/en/wishlist");
@@ -94,3 +96,36 @@ test("keyboard selection opens the highlighted brand or product", async ({ page 
   await search.press("Enter");
   await expect(page).toHaveURL("/en/product/glow-cream-blush");
 });
+
+for (const locale of ["en", "ar"] as const) {
+  test(`mobile tabs own account and bag and open search in place (${locale})`, async ({ page }) => {
+    const labels = locale === "en"
+      ? { tabs: "Main navigation", search: "Search", account: "Account", bag: "Bag", language: "Switch language", target: "عربي" }
+      : { tabs: "التنقل الرئيسي", search: "بحث", account: "حسابي", bag: "الحقيبة", language: "تغيير اللغة", target: "EN" };
+
+    await page.goto(`/${locale}`);
+    const header = page.getByRole("banner");
+    const tabs = page.getByRole("navigation", { name: labels.tabs });
+    const bag = tabs.getByRole("link", { name: `${labels.bag}, 0` });
+    const searchTab = tabs.getByRole("button", { name: labels.search });
+
+    await expect(header.locator('a[href$="/cart"], a[href$="/sign-in"]').filter({ visible: true })).toHaveCount(0);
+    await expect(tabs.getByRole("link", { name: labels.account })).toHaveAttribute("href", `/${locale}/sign-in`);
+    await expect(bag).toBeVisible();
+    await expect(header.getByRole("button", { name: new RegExp(labels.language) })).toHaveText(labels.target);
+
+    await searchTab.click();
+    const search = header.getByRole("combobox", { name: labels.search });
+    await expect(search).toBeFocused();
+    await expect(searchTab).toHaveAttribute("aria-expanded", "true");
+    await expect(page).toHaveURL(`/${locale}`);
+    await search.press("Escape");
+    await expect(searchTab).toBeFocused();
+
+    await bag.click();
+    await expect(page).toHaveURL(`/${locale}/cart`);
+    await searchTab.click();
+    await expect(search).toBeFocused();
+    await expect(page).toHaveURL(`/${locale}/cart`);
+  });
+}

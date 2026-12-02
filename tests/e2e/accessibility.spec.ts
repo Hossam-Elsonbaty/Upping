@@ -67,7 +67,7 @@ for (const locale of ["en", "ar"] as const) {
     await addToBag.focus();
     await page.keyboard.press("Enter");
     await audit(page, `${locale} add-to-bag toast`);
-    await page.locator(`a[href="/${locale}/cart"]`).first().click();
+    await page.locator(`.mobile-tab-bar a[href="/${locale}/cart"]`).click();
     await audit(page, `${locale} cart`);
     await page.locator(`a[href="/${locale}/checkout"]`).first().click();
     await audit(page, `${locale} checkout`);

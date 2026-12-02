@@ -124,9 +124,9 @@ button, input, select, textarea { font-family: inherit; }
 [class~="text-[26px]"] { font-size: 30px; }
 [class~="text-[28px]"] { font-size: 32px; }
 
-body:has(.account-page) header.sticky,
+body:has(.account-page) header.sticky:not([data-mobile-search-open="true"]),
 body:has(.account-page) footer,
-body:has(.cart-page) header.sticky,
+body:has(.cart-page) header.sticky:not([data-mobile-search-open="true"]),
 body:has(.cart-page) footer,
 body:has(.checkout-page) header.sticky,
 body:has(.checkout-page) footer { display: none; }

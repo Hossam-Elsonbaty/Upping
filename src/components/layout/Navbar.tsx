@@ -3,18 +3,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useSelector } from "react-redux";
 import type { Locale } from "@/lib/i18n/config";
 import type { RootState } from "@/store";
 import { searchCatalog } from "@/lib/api/products";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { Icon } from "@/components/ui/Icon";
 import { Price } from "@/components/ui/Price";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 
 type SearchChoice = { id: string; kind: "brand" | "product"; value: string; href: string };
 
-export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
+export function Navbar({ locale, dictionary, children }: { locale: Locale; dictionary: Dictionary; children?: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const count = useSelector((state: RootState) => state.cart.items.reduce((sum, item) => sum + item.quantity, 0));
@@ -22,7 +23,7 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
   const user = useSelector((state: RootState) => state.auth.user);
   const menuRef = useRef<HTMLDialogElement>(null);
   const headerRef = useRef<HTMLElement>(null);
-  const mobileSearchButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileSearchTrigger = useRef<HTMLButtonElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
   const desktopInputRef = useRef<HTMLInputElement>(null);
   const otherLocale = locale === "ar" ? "en" : "ar";
@@ -76,11 +77,18 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
     router.push(`${rest}${query}${locationHash}`);
   };
 
+  const openMobileSearch = (trigger: HTMLButtonElement) => {
+    mobileSearchTrigger.current = trigger;
+    setMobileSearchOpen(true);
+    setSearchPanelOpen(true);
+    mobileInputRef.current?.focus();
+  };
+
   const closeSearch = () => {
     setSearchPanelOpen(false);
     setMobileSearchOpen(false);
     setActiveChoice(-1);
-    if (mobileSearchOpen) requestAnimationFrame(() => mobileSearchButtonRef.current?.focus());
+    if (mobileSearchOpen) requestAnimationFrame(() => mobileSearchTrigger.current?.focus());
   };
 
   const navigateToSearch = (query = searchText) => {
@@ -166,8 +174,8 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
     { href: `${rootPath}/shop?sort=newest`, label: dictionary.nav.newArrivals, active: false },
   ];
 
-  return (
-    <header ref={headerRef} data-search-open={searchPanelOpen || mobileSearchOpen ? "true" : "false"} className="sticky top-0 z-50 border-b border-border/70 bg-cream/95 backdrop-blur">
+  return (<>
+    <header ref={headerRef} data-mobile-search-open={mobileSearchOpen} data-search-open={searchPanelOpen || mobileSearchOpen ? "true" : "false"} className="sticky top-0 z-50 border-b border-border/70 bg-cream/95 backdrop-blur">
       <div className="container-shell flex h-16 items-center gap-3 lg:h-20">
         <button type="button" onClick={() => menuRef.current?.showModal()} className="grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10 lg:hidden" aria-label={dictionary.common.menu}><Icon name="menu" className="h-5 w-5" /></button>
         <Link href={rootPath} className="shrink-0 text-xl font-bold tracking-[0.16em] text-primary">UPPING</Link>
@@ -183,7 +191,7 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
           </div>
         </nav>
         <div className="ms-auto flex items-center gap-1">
-          <button ref={mobileSearchButtonRef} type="button" className="grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10 lg:hidden" aria-label={dictionary.search.open} aria-expanded={mobileSearchOpen} onClick={() => { setMobileSearchOpen(true); setSearchPanelOpen(true); }}>
+          <button type="button" className="grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10 lg:hidden" aria-label={dictionary.search.open} aria-expanded={mobileSearchOpen} onClick={(event) => openMobileSearch(event.currentTarget)}>
             <Icon name="search" className="h-5 w-5" />
           </button>
           <div className="relative hidden lg:block">
@@ -194,13 +202,13 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
             </label>
             {renderSuggestions(false)}
           </div>
-          <button type="button" onClick={switchLanguage} className="grid h-11 w-11 place-items-center rounded-full max-[374px]:h-10 max-[374px]:w-10" aria-label={`${dictionary.common.language}: ${otherLocale.toUpperCase()}`}><Icon name="globe" className="h-4 w-4" /></button>
-          <Link href={accountHref} className="grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10" aria-label={accountLabel}><Icon name="user" className="h-5 w-5" /></Link>
+          <button type="button" onClick={switchLanguage} className="grid h-11 min-w-11 place-items-center rounded-full border border-border px-2 text-sm font-bold text-primary" aria-label={`${dictionary.common.language}: ${otherLocale === "ar" ? "عربي" : "EN (English)"}`}><span lang={otherLocale}>{otherLocale === "ar" ? "عربي" : "EN"}</span></button>
+          <Link href={accountHref} className="hidden h-11 w-11 place-items-center md:grid" aria-label={accountLabel}><Icon name="user" className="h-5 w-5" /></Link>
           <Link href={`/${locale}/wishlist`} className="relative hidden h-11 w-11 place-items-center lg:grid" aria-label={dictionary.nav.wishlist}>
             <Icon name="heart" className="h-5 w-5" />
             {wishlistCount > 0 ? <span className="absolute end-1 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-white">{wishlistCount}</span> : null}
           </Link>
-          <Link href={`/${locale}/cart`} className="relative grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10" aria-label={`${dictionary.nav.bag}, ${count}`}>
+          <Link href={`/${locale}/cart`} className="relative hidden h-11 w-11 place-items-center md:grid" aria-label={`${dictionary.nav.bag}, ${count}`}>
             <Icon key={`cart-icon-${count}`} name="bag" className={`h-5 w-5 ${count > 0 ? "cart-icon-bump" : ""}`} />
             {count > 0 ? <span key={`cart-count-${count}`} className="cart-count-pop absolute end-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-white" aria-live="polite">{count}</span> : null}
           </Link>
@@ -241,5 +249,14 @@ export function Navbar({ locale, dictionary }: { locale: Locale; dictionary: Dic
         </dialog>
       </div>
     </header>
-  );
+    {children}
+    <MobileTabBar
+      locale={locale}
+      dictionary={dictionary}
+      accountHref={accountHref}
+      cartCount={count}
+      searchOpen={mobileSearchOpen}
+      onSearch={openMobileSearch}
+    />
+  </>);
 }

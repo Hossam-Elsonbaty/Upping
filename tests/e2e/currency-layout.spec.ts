@@ -34,7 +34,7 @@ for (const locale of ["en", "ar"] as const) {
     const addToBag = page.getByRole("button", { name:locale === "ar" ? "أضيفي للحقيبة" : "Add to bag" }).last();
     await addToBag.focus();
     await page.keyboard.press("Enter");
-    await page.locator(`a[href="/${locale}/cart"]`).first().click();
+    await page.locator(`.mobile-tab-bar a[href="/${locale}/cart"]`).click();
     await expect(page.getByText(locale === "ar" ? /560\s*ج\.م/ : /EGP\s*560/).first()).toBeVisible();
     await capture("cart");
     await page.getByLabel(locale === "ar" ? "رمز الخصم" : "Promo code").fill("UPPING10");

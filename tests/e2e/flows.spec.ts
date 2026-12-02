@@ -22,7 +22,7 @@ test("browse Home to Shop and add a product to bag", async ({ page }) => {
   await page.getByRole("button", { name:"Reset" }).click();
   await expect(page).toHaveURL(/\/en\/shop$/);
   await page.getByRole("button", { name:/Add .* to bag/ }).first().click();
-  await expect(page.getByText("1", { exact:true }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Bag, 1", exact: true }).getByText("1", { exact: true })).toBeVisible();
 });
 
 test("apply promo and place guest checkout", async ({ page }) => {
@@ -30,7 +30,7 @@ test("apply promo and place guest checkout", async ({ page }) => {
   const addToBag = page.getByRole("button", { name:"Add to bag" }).last();
   await addToBag.focus();
   await page.keyboard.press("Enter");
-  await page.locator('a[href="/en/cart"]').first().click();
+  await page.locator('.mobile-tab-bar a[href="/en/cart"]').click();
   await expect(page.getByLabel("Promo code")).toBeVisible();
   await expect(page).toHaveURL(/\/en\/cart/);
   await page.getByLabel("Promo code").fill("UPPING10");

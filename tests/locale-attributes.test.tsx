@@ -41,7 +41,7 @@ describe("language switch", () => {
       </Provider>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /AR/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Switch language/ }));
     expect(navigation.push).toHaveBeenCalledWith("/ar/shop?category=Lips");
   });
 });
