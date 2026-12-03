@@ -95,8 +95,8 @@ export function CollectionPage({
           <p className="rounded-2xl border border-border bg-white px-4 py-12 text-center text-sm text-muted">{dictionary.collection.empty}</p>
         )}
         {visible.length < sorted.length ? (
-          <div className="mt-6 text-center">
-            <Link href={`/${locale}/${collection}?${nextSearch}`} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border bg-white px-5 text-sm font-semibold text-plum hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary md:w-auto">
+          <div className="mt-6 text-center [overflow-anchor:none]">
+            <Link href={`/${locale}/${collection}?${nextSearch}`} scroll={false} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border bg-white px-5 text-sm font-semibold text-plum hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary md:w-auto">
               {dictionary.shop.loadMore}
             </Link>
           </div>

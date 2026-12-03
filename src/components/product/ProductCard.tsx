@@ -22,7 +22,7 @@ export function ProductCard({ product, locale, dictionary, priority = false, wid
     : "(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw";
 
   return (
-    <article className={`product-card group relative flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-sm ${width === "scroller" ? "w-[min(82vw,320px)] shrink-0 snap-start lg:w-full lg:shrink" : "w-full"}`}>
+    <article className={`product-card group relative flex min-w-0 self-stretch flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-sm ${width === "scroller" ? "w-[min(82vw,320px)] shrink-0 snap-start lg:w-full lg:shrink" : "w-full"}`}>
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-white">
         <Link href={`/${locale}/product/${product.slug}`} aria-label={name} className="absolute inset-0">
           <Image
