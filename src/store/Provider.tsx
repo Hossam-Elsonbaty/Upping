@@ -3,7 +3,8 @@
 import { Provider } from "react-redux";
 import { useEffect, useState } from "react";
 import { makeStore, AppStore, RootState } from "./index";
-import { hydrateCart } from "./cartSlice";
+import { hydrateCart, type CartItem } from "./cartSlice";
+import { products } from "@/mocks/products";
 import { hydrateWishlist } from "./wishlistSlice";
 import { hydrateAuth } from "./authSlice";
 
@@ -12,7 +13,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const cart = JSON.parse(localStorage.getItem("upping-cart") || "[]");
+      const savedCart: CartItem[] = JSON.parse(localStorage.getItem("upping-cart") || "[]");
+      const cart = savedCart.map((item) => {
+        const image = products.find((product) => product.id === item.productId)?.images[0];
+        return image ? { ...item, image } : item;
+      });
       const wishlist = JSON.parse(localStorage.getItem("upping-wishlist") || "[]");
       const user = JSON.parse(localStorage.getItem("upping-user") || "null");
       store.dispatch(hydrateCart(cart));

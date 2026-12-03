@@ -12,7 +12,7 @@ describe("ReviewCarousel", () => {
           {
             name: "Sara",
             review: "Fast delivery and lovely packaging.",
-            image: "/images/lips.webp",
+            image: "/images/51.avif",
             productName: "Velvet Lip Tint",
             verifiedLabel: "Verified buyer",
           },
@@ -33,8 +33,8 @@ describe("ReviewCarousel", () => {
         label="Product reviews"
         cardsPerView={4}
         items={[
-          { name: "Sara", review: "Lovely product.", image: "/images/lips.webp", verifiedLabel: "Verified buyer" },
-          { name: "Nour", review: "Would buy again.", image: "/images/lips.webp", verifiedLabel: "Verified buyer" },
+          { name: "Sara", review: "Lovely product.", image: "/images/51.avif", verifiedLabel: "Verified buyer" },
+          { name: "Nour", review: "Would buy again.", image: "/images/51.avif", verifiedLabel: "Verified buyer" },
         ]}
       />,
     );
@@ -56,8 +56,8 @@ describe("ReviewCarousel", () => {
         locale="en"
         label="Product reviews"
         items={[
-          { name: "Sara", review: "Lovely product.", image: "/images/lips.webp", verifiedLabel: "Verified buyer" },
-          { name: "Nour", review: "Would buy again.", image: "/images/lips.webp", verifiedLabel: "Verified buyer" },
+          { name: "Sara", review: "Lovely product.", image: "/images/51.avif", verifiedLabel: "Verified buyer" },
+          { name: "Nour", review: "Would buy again.", image: "/images/51.avif", verifiedLabel: "Verified buyer" },
         ]}
       />,
     );

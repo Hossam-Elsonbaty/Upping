@@ -26,7 +26,6 @@ To run Playwright against the production server, run `npm run build`, set `$env:
 ## Implementation assumptions
 
 - The repository uses mock catalog, order, and auth data until a backend is connected.
-- Unsplash image URLs are demo assets and should be replaced with licensed store media.
 - The product card sale treatment uses `compareAtPrice`.
 - Checkout totals are display-only; a production server must recalculate prices, discounts, shipping, and totals.
 - Mock authentication is not real authentication. It does not issue or store tokens.
@@ -56,7 +55,7 @@ No UI kit or i18n library is used.
 
 ## Known limitations
 
-- **Mock data and images:** Catalog products, reviews, order status, and the optimized Unsplash demo images in `public/images` are placeholders. Replace them with licensed store media.
+- **Mock data and images:** Catalog products, reviews, order status, and the shared product imagery in `public/images` are mock storefront content.
 - **Home LCP target:** Mobile Lighthouse measured Home LCP at a 3.10 s median over three production runs with the hero image at quality 75, preloaded, and using responsive sizes (Lighthouse 12.8.2 with Edge Chromium). The target is below 2.5 s and remains unmet; no further image-quality reduction was made.
 - **Mock authentication:** Sign-in and sign-up use local demo functions in `src/lib/api/auth.ts`; no password or auth token is stored.
 - **Mock order placement:** Checkout shows a successful order locally only. It does not send an order or process payment.

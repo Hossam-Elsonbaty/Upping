@@ -32,12 +32,6 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
   const name = locale === "ar" ? product.name_ar : product.name_en;
   const description = locale === "ar" ? product.description_ar : product.description_en;
   const defaultSize = getDefaultSize(product);
-  const galleryImages = [
-    product.images[0],
-    ...products.filter((item) => item.category !== product.category).map((item) => item.images[0]),
-    ...products.filter((item) => item.category === product.category && item.id !== product.id).map((item) => item.images[0]),
-  ].slice(0, 4);
-  while (galleryImages.length < 4) galleryImages.push(product.images[0]);
   const isArabic = locale === "ar";
   const relatedProducts = products
     .filter((item) => item.slug !== product.slug)
@@ -57,7 +51,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
       }) }} />
       <div className="product-page container-shell">
       <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 md:gap-10">
-        <ProductGallery name={name} images={galleryImages} />
+        <ProductGallery name={name} images={product.images} />
         <section className="min-w-0 md:sticky md:top-24 md:self-start">
           <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">{isArabic ? "مكياج · نباتي · للاستخدام اليومي" : `${product.category} · Vegan${defaultSize ? ` · ${defaultSize.label_en}` : ""}`}</p>
           {product.badges[0] ? <span className="mb-2 inline-block rounded-full bg-blush px-3 py-1 text-xs font-bold text-primary">{product.badges[0]}</span> : null}

@@ -27,7 +27,7 @@ test("Home hero loads eagerly and React debugging is allowed only in development
   expect(scriptPolicy).toBeDefined();
   expect(scriptPolicy?.includes("'unsafe-eval'")).toBe(process.env.PLAYWRIGHT_PRODUCTION !== "1");
 
-  const hero = page.getByRole("img", { name: "Makeup and beauty collection" });
+  const hero = page.getByRole("img", { name: "Scalp and hair care collection" });
   await expect(hero).toHaveAttribute("loading", "eager");
   await hero.evaluate((image: HTMLImageElement) => image.decode());
   await expect(hero).toBeVisible();

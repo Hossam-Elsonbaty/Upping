@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import heroImage from "../../../public/images/makeup.webp";
+import heroImage from "../../../public/images/scalp-hair-set-fiberhance.webp";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { products } from "@/mocks/products";
@@ -51,7 +51,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       }) }} />
       <section className="container-shell py-2">
         <div className="relative isolate min-h-[410px] overflow-hidden rounded-2xl bg-blush md:min-h-[360px] lg:grid lg:min-h-[500px] lg:grid-cols-2 lg:items-center">
-          <Image src={heroImage} alt={locale === "ar" ? "مجموعة مكياج وأدوات جمال" : "Makeup and beauty collection"} fill loading="eager" fetchPriority="high" quality={75} sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 48px), (max-width: 1279px) calc((100vw - 64px) / 2), 608px" className="absolute inset-0 z-0 object-cover lg:relative lg:col-start-2 lg:h-full" />
+          <Image src={heroImage} alt={locale === "ar" ? "مجموعة العناية بفروة الرأس والشعر" : "Scalp and hair care collection"} fill loading="eager" fetchPriority="high" quality={75} sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 48px), (max-width: 1279px) calc((100vw - 64px) / 2), 608px" className="absolute inset-0 z-0 object-contain lg:relative lg:col-start-2 lg:h-full" />
           <div className="absolute inset-0 z-10 bg-gradient-to-t from-plum/80 via-plum/15 to-transparent lg:hidden" />
           <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-5 text-white lg:relative lg:col-start-1 lg:row-start-1 lg:inset-auto lg:px-12 lg:py-12 lg:text-plum">
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white lg:text-primary">{dictionary.home.eyebrow}</p>
