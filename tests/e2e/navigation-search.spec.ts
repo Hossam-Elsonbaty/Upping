@@ -100,7 +100,7 @@ test("keyboard selection opens the highlighted brand or product", async ({ page 
 for (const locale of ["en", "ar"] as const) {
   test(`mobile tabs own account and bag and open search in place (${locale})`, async ({ page }) => {
     const labels = locale === "en"
-      ? { tabs: "Main navigation", search: "Search", account: "Account", bag: "Bag", language: "Switch language", target: "عربي" }
+      ? { tabs: "Main navigation", search: "Search", account: "Account", bag: "Bag", language: "Switch language", target: "AR" }
       : { tabs: "التنقل الرئيسي", search: "بحث", account: "حسابي", bag: "الحقيبة", language: "تغيير اللغة", target: "EN" };
 
     await page.goto(`/${locale}`);

@@ -194,6 +194,7 @@ export function Navbar({ locale, dictionary, children }: { locale: Locale; dicti
           <button type="button" className="grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10 lg:hidden" aria-label={dictionary.search.open} aria-expanded={mobileSearchOpen} onClick={(event) => openMobileSearch(event.currentTarget)}>
             <Icon name="search" className="h-5 w-5" />
           </button>
+          
           <div className="relative hidden lg:block">
             <label className="flex h-11 w-52 items-center gap-2 rounded-full border border-border bg-white px-4 xl:w-60">
               <Icon name="search" className="h-4 w-4 shrink-0 text-muted" />
@@ -203,6 +204,7 @@ export function Navbar({ locale, dictionary, children }: { locale: Locale; dicti
             {renderSuggestions(false)}
           </div>
           <button type="button" onClick={switchLanguage} className="grid h-11 min-w-11 place-items-center rounded-full border border-border px-2 text-sm font-bold text-primary" aria-label={`${dictionary.common.language}: ${otherLocale === "ar" ? "AR" : "EN (English)"}`}><span lang={otherLocale}>{otherLocale === "ar" ? "AR" : "EN"}</span></button>
+          
           <Link href={accountHref} className="hidden h-11 w-11 place-items-center md:grid" aria-label={accountLabel}><Icon name="user" className="h-5 w-5" /></Link>
           <Link href={`/${locale}/wishlist`} className="relative hidden h-11 w-11 place-items-center lg:grid" aria-label={dictionary.nav.wishlist}>
             <Icon name="heart" className="h-5 w-5" />

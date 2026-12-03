@@ -13,6 +13,27 @@ const routes = [
   "/ar/checkout",
 ];
 
+test("Home hero loads eagerly and React debugging is allowed only in development", async ({ page }) => {
+  const warnings: string[] = [];
+  page.on("console", (message) => {
+    if (/eval\(\) is not supported|detected as the Largest Contentful Paint/i.test(message.text())) {
+      warnings.push(message.text());
+    }
+  });
+
+  const response = await page.goto("/en");
+  const scriptPolicy = response?.headers()["content-security-policy"]?.split(";")
+    .map((directive) => directive.trim()).find((directive) => directive.startsWith("script-src "));
+  expect(scriptPolicy).toBeDefined();
+  expect(scriptPolicy?.includes("'unsafe-eval'")).toBe(process.env.PLAYWRIGHT_PRODUCTION !== "1");
+
+  const hero = page.getByRole("img", { name: "Makeup and beauty collection" });
+  await expect(hero).toHaveAttribute("loading", "eager");
+  await hero.evaluate((image: HTMLImageElement) => image.decode());
+  await expect(hero).toBeVisible();
+  expect(warnings).toEqual([]);
+});
+
 test("locale and commerce routes do not emit hydration warnings", async ({ page }) => {
   const hydrationWarnings: string[] = [];
   page.on("console", (message) => {

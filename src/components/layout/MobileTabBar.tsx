@@ -35,8 +35,8 @@ export function MobileTabBar({ locale, dictionary, accountHref, cartCount, searc
         const isCart = tab.icon === "bag";
         const content = <>
           <span className="relative">
-            <Icon key={isCart ? cartCount : tab.icon} name={tab.icon} className={`h-5 w-5 ${isCart && cartCount > 0 ? "cart-icon-bump" : ""}`} />
-            {isCart && cartCount > 0 ? <span key={cartCount} aria-hidden="true" className="cart-count-pop absolute -end-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-0.5 text-xs text-white">{cartCount}</span> : null}
+            <Icon key={isCart ? `cart-icon-${cartCount}` : tab.icon} name={tab.icon} className={`h-5 w-5 ${isCart && cartCount > 0 ? "cart-icon-bump" : ""}`} />
+            {isCart && cartCount > 0 ? <span key={`cart-count-${cartCount}`} aria-hidden="true" className="cart-count-pop absolute -end-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-0.5 text-xs text-white">{cartCount}</span> : null}
           </span>
           <span className="max-w-full truncate">{tab.label}</span>
         </>;
