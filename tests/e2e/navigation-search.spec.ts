@@ -98,7 +98,7 @@ test("keyboard selection opens the highlighted brand or product", async ({ page 
 });
 
 for (const locale of ["en", "ar"] as const) {
-  test(`mobile tabs own account and bag and open search in place (${locale})`, async ({ page }) => {
+  test(`mobile tabs keep account and bag while search stays in the header (${locale})`, async ({ page }) => {
     const labels = locale === "en"
       ? { tabs: "Main navigation", search: "Search", account: "Account", bag: "Bag", language: "Switch language", target: "AR" }
       : { tabs: "التنقل الرئيسي", search: "بحث", account: "حسابي", bag: "الحقيبة", language: "تغيير اللغة", target: "EN" };
@@ -107,25 +107,24 @@ for (const locale of ["en", "ar"] as const) {
     const header = page.getByRole("banner");
     const tabs = page.getByRole("navigation", { name: labels.tabs });
     const bag = tabs.getByRole("link", { name: `${labels.bag}, 0` });
-    const searchTab = tabs.getByRole("button", { name: labels.search });
+    const searchButton = header.getByRole("button", { name: locale === "ar" ? "فتح البحث" : "Open search" });
 
+    await expect(tabs.getByRole("link")).toHaveCount(5);
+    await expect(tabs.getByText(labels.search, { exact: true })).toHaveCount(0);
     await expect(header.locator('a[href$="/cart"], a[href$="/sign-in"]').filter({ visible: true })).toHaveCount(0);
     await expect(tabs.getByRole("link", { name: labels.account })).toHaveAttribute("href", `/${locale}/sign-in`);
     await expect(bag).toBeVisible();
     await expect(header.getByRole("button", { name: new RegExp(labels.language) })).toHaveText(labels.target);
 
-    await searchTab.click();
+    await searchButton.click();
     const search = header.getByRole("combobox", { name: labels.search });
     await expect(search).toBeFocused();
-    await expect(searchTab).toHaveAttribute("aria-expanded", "true");
+    await expect(searchButton).toHaveAttribute("aria-expanded", "true");
     await expect(page).toHaveURL(`/${locale}`);
     await search.press("Escape");
-    await expect(searchTab).toBeFocused();
+    await expect(searchButton).toBeFocused();
 
     await bag.click();
-    await expect(page).toHaveURL(`/${locale}/cart`);
-    await searchTab.click();
-    await expect(search).toBeFocused();
     await expect(page).toHaveURL(`/${locale}/cart`);
   });
 }

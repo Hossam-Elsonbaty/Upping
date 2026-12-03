@@ -257,8 +257,6 @@ export function Navbar({ locale, dictionary, children }: { locale: Locale; dicti
       dictionary={dictionary}
       accountHref={accountHref}
       cartCount={count}
-      searchOpen={mobileSearchOpen}
-      onSearch={openMobileSearch}
     />
   </>);
 }
