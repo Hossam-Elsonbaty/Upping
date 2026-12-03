@@ -46,7 +46,7 @@ export function HeroCarousel({ slides, locale }: { slides: HeroSlide[]; locale: 
     <section
       data-own-motion
       aria-label={rtl ? "مختارات أوبينغ" : "Featured at Upping"}
-      className="relative mx-auto max-w-[1600px] overflow-hidden bg-blush"
+      className="relative w-full overflow-hidden bg-blush"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setInteracting(true)}
@@ -95,7 +95,7 @@ export function HeroCarousel({ slides, locale }: { slides: HeroSlide[]; locale: 
                 src={slide.image}
                 alt={slide.alt}
                 fill
-                sizes="(max-width: 767px) calc(100vw - 64px), 42vw"
+                sizes="(max-width: 767px) calc(100vw - 64px), (max-width: 1371px) 42vw, 576px"
                 loading={slideIndex === 0 ? "eager" : "lazy"}
                 fetchPriority={slideIndex === 0 ? "high" : undefined}
                 className={`object-contain ${slideIndex === index ? "home-hero-settle" : ""}`}

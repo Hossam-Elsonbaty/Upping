@@ -3,11 +3,19 @@ import { expect, test } from "@playwright/test";
 for (const locale of ["en", "ar"] as const) {
   test(`featured slides can be navigated in ${locale}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width: locale === "ar" ? 390 : 1280, height: 900 });
+    await page.setViewportSize({ width: locale === "ar" ? 390 : 1920, height: 900 });
     await page.goto(`/${locale}`);
 
     const rtl = locale === "ar";
     const hero = page.getByRole("region", { name: rtl ? "مختارات أوبينغ" : "Featured at Upping" });
+    await expect(hero).toBeVisible();
+    const width = await hero.evaluate((banner) => ({
+      start: banner.getBoundingClientRect().left,
+      end: banner.getBoundingClientRect().right,
+      viewport: document.documentElement.clientWidth,
+    }));
+    expect(width.start).toBe(0);
+    expect(width.end).toBe(width.viewport);
     const next = hero.getByRole("button", { name: rtl ? "الشريحة التالية" : "Next slide" });
     const dot = (index: number) => hero.getByRole("button", { name: rtl ? `عرض الشريحة ${index}` : `Go to slide ${index}` });
     await expect(dot(1)).toHaveAttribute("aria-current", "true");

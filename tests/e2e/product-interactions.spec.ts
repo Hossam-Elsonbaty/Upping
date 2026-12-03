@@ -1,5 +1,21 @@
 import { expect, test } from "@playwright/test";
 
+for (const locale of ["en", "ar"] as const) {
+  test(`sale badge and wishlist heart occupy opposite corners (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(`/${locale}/shop`);
+    const card = page.locator("article.product-card").first();
+    const badge = card.getByText("-25%", { exact: true }).locator("..");
+    const heart = card.getByRole("button", { name: locale === "ar" ? "إضافة إلى المفضلة" : "Add to wishlist" });
+    await expect(badge).toBeVisible();
+    await expect(heart).toBeVisible();
+    const [sale, wishlist] = await Promise.all([badge.boundingBox(), heart.boundingBox()]);
+    if (!sale || !wishlist) throw new Error("Expected both product card controls to have layout bounds");
+    if (locale === "ar") expect(wishlist.x + wishlist.width).toBeLessThan(sale.x);
+    else expect(sale.x + sale.width).toBeLessThan(wishlist.x);
+  });
+}
+
 test("product card actions animate and announce cart and wishlist updates", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en/shop");

@@ -91,7 +91,11 @@ export function ProductCardActions({ product, name, locale, dictionary }: Produc
 
   return (
     <>
-      {sale ? <bdi dir="ltr" className="absolute start-3 top-3 z-10 rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold text-white">-{sale}%</bdi> : null}
+      {sale ? (
+        <span className="absolute start-3 top-3 z-10 rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold text-white">
+          <bdi dir="ltr">-{sale}%</bdi>
+        </span>
+      ) : null}
       <button
         type="button"
         aria-label={saved ? dictionary.product.removeWishlist : dictionary.product.addWishlist}
