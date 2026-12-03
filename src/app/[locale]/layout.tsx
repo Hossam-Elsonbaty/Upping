@@ -5,6 +5,7 @@ import { StoreProvider } from "@/store/Provider";
 import { isLocale, locales, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { Navbar } from "@/components/layout/Navbar";
+import { StorefrontMotion } from "@/components/layout/StorefrontMotion";
 import { Footer } from "@/components/layout/Footer";
 import { localeAlternates } from "@/lib/i18n/metadata";
 import { getLocaleDocumentAttributes } from "@/lib/i18n/documentAttributes";
@@ -56,6 +57,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
                 <Footer locale={locale} dictionary={dictionary} />
               </Navbar>
               <WhatsAppButton locale={locale} dictionary={dictionary} />
+              <StorefrontMotion />
             </ToastProvider>
           </div>
         </StoreProvider>

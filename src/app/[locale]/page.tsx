@@ -1,6 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import heroImage from "../../../public/images/scalp-hair-set-fiberhance.webp";
+import hairSet from "../../../public/images/scalp-hair-set-fiberhance.webp";
+import skinCare from "../../../public/images/LTWHITEOCT0339.webp";
+import bodyCare from "../../../public/images/78.webp";
+import { HeroCarousel, type HeroSlide } from "@/components/home/HeroCarousel";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { products } from "@/mocks/products";
@@ -13,6 +16,36 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale: rawLocale } = await params;
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "ar";
   const dictionary = await getDictionary(locale);
+  const isArabic = locale === "ar";
+  const slides: HeroSlide[] = [
+    {
+      title: dictionary.home.heroTitle,
+      description: dictionary.home.heroText,
+      action: dictionary.home.shopNow,
+      href: `/${locale}/shop`,
+      image: hairSet,
+      alt: isArabic ? "مجموعة العناية بفروة الرأس والشعر" : "Scalp and hair care collection",
+      tone: "bg-gradient-to-br from-cream via-blush-light to-blush",
+    },
+    {
+      title: isArabic ? "عناية تناسب روتينك" : "Care for your daily routine",
+      description: isArabic ? "تصفحي اختيارات العناية بالبشرة من أوبينغ." : "Explore Upping’s skincare picks for every day.",
+      action: isArabic ? "تسوّقي العناية بالبشرة" : "Shop skincare",
+      href: `/${locale}/shop?category=Skincare`,
+      image: skinCare,
+      alt: isArabic ? "عبوة عناية بالبشرة خضراء" : "Green skincare bottle",
+      tone: "bg-gradient-to-br from-white via-cream to-[#e4eadc]",
+    },
+    {
+      title: isArabic ? "مختارات المتسوقات" : "Customer favorites",
+      description: isArabic ? "اكتشفي المنتجات المفضلة لدى متسوقات أوبينغ." : "Discover the products Upping shoppers keep coming back for.",
+      action: isArabic ? "تسوّقي الأكثر مبيعاً" : "Shop best sellers",
+      href: `/${locale}/best-sellers`,
+      image: bodyCare,
+      alt: isArabic ? "عبوة زبدة الجسم" : "Body butter jar",
+      tone: "bg-gradient-to-br from-cream via-[#fbecd9] to-blush",
+    },
+  ];
   const categories = [
     { slug: "Skincare", name: locale === "ar" ? "العناية بالبشرة" : "Skincare" },
     { slug: "Face", name: locale === "ar" ? "المكياج" : "Makeup" },
@@ -49,28 +82,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
         logo: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/icon.png`,
       }) }} />
-      <section className="container-shell py-2">
-        <div className="relative isolate min-h-[410px] overflow-hidden rounded-2xl bg-blush md:min-h-[360px] lg:grid lg:min-h-[500px] lg:grid-cols-2 lg:items-center">
-          <Image src={heroImage} alt={locale === "ar" ? "مجموعة العناية بفروة الرأس والشعر" : "Scalp and hair care collection"} fill loading="eager" fetchPriority="high" quality={75} sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 48px), (max-width: 1279px) calc((100vw - 64px) / 2), 608px" className="absolute inset-0 z-0 object-contain lg:relative lg:col-start-2 lg:h-full" />
-          <div className="absolute inset-0 z-10 bg-gradient-to-t from-plum/80 via-plum/15 to-transparent lg:hidden" />
-          <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-5 text-white lg:relative lg:col-start-1 lg:row-start-1 lg:inset-auto lg:px-12 lg:py-12 lg:text-plum">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white lg:text-primary">{dictionary.home.eyebrow}</p>
-            <h1 className="max-w-md text-[28px] font-bold leading-[1.08] lg:text-5xl">{dictionary.home.heroTitle}</h1>
-            <p className="mt-2 max-w-md text-xs leading-5 text-white/90 lg:mt-4 lg:text-sm lg:leading-7 lg:text-muted">{dictionary.home.heroText}</p>
-            <div className="mt-3 flex gap-2 lg:mt-6">
-              <Link href={`/${locale}/shop`} className="inline-flex min-h-9 items-center justify-center rounded-full bg-white px-4 text-xs font-bold text-primary lg:min-h-11 lg:px-5 lg:text-sm lg:bg-primary lg:text-white">{dictionary.home.shopNow}</Link>
-              <Link href={`/${locale}/shop`} className="inline-flex min-h-9 items-center justify-center rounded-full border border-white px-4 text-xs font-bold text-white lg:min-h-11 lg:px-5 lg:text-sm lg:border-primary lg:text-primary">{locale === "ar" ? "اكتشفي درجتك" : "Find my shade"}</Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <HeroCarousel slides={slides} locale={locale} />
 
       <section className="bg-blush-light py-10 md:py-14">
         <div className="container-shell">
           <div className="mb-4"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.categories}</h2><p className="mt-1 text-sm text-muted">{dictionary.home.categoriesSubtitle}</p></div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
             {categories.map((category) => <Link key={category.slug} href={`/${locale}/shop?category=${category.slug}`} className="group relative aspect-[1.25/1] overflow-hidden rounded-2xl bg-blush">
-              <Image src={category.image} alt="" fill sizes="(max-width:767px) 44vw, (max-width:1279px) 30vw, 23vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
+              <Image src={category.image} alt="" fill sizes="(max-width:767px) 44vw, (max-width:1279px) 30vw, 23vw" data-image-settle className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-plum/90 via-plum/15 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white">
                 <span className="min-w-0"><span className="block truncate text-base font-bold">{category.name}</span><span className="mt-0.5 block text-sm">{category.count} {locale === "ar" ? "منتجات" : "products"}</span></span>

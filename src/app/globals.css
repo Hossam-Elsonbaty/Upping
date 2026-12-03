@@ -161,6 +161,35 @@ body:has(.toast-viewport > *) .whatsapp-widget { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .home-hero-settle {
+    animation: home-hero-settle 7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  [data-motion-entered] {
+    animation: storefront-enter 500ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  [data-image-settle][data-motion-entered] {
+    animation: storefront-image-settle 950ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
+
+@keyframes home-hero-settle {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+@keyframes storefront-enter {
+  from { translate: 0 0.5rem; }
+  to { translate: none; }
+}
+
+@keyframes storefront-image-settle {
+  from { scale: 1.04; }
+  to { scale: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
   .product-card-image {
     transition: transform 250ms ease;
   }

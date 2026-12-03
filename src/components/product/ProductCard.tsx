@@ -32,6 +32,7 @@ export function ProductCard({ product, locale, dictionary, priority = false, wid
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined}
             sizes={sizes}
+            data-image-settle
             className="product-card-image"
           />
         </Link>
