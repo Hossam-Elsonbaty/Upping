@@ -1,8 +1,39 @@
 import { Icon } from "./Icon";
+import type { Locale } from "@/lib/i18n/config";
 
-export function Rating({ value, count, locale }: { value: number; count: number; locale: "ar"|"en" }) {
+interface RatingProps {
+  value: number;
+  count: number;
+  locale: Locale;
+  variant?: "default" | "card";
+}
+
+export function Rating({ value, count, locale, variant = "default" }: RatingProps) {
   const label = `${value} out of 5, ${count} reviews`;
-  return <div className="flex items-center gap-1 text-xs text-muted" aria-label={locale === "ar" ? `${value} من ٥، ${count} تقييم` : label}>
+  if (variant === "card") {
+    return (
+      <div
+        role="img"
+        className="flex items-center gap-2 text-xs text-muted"
+        aria-label={locale === "ar" ? `${value} من ٥، ${count} تقييم` : label}
+      >
+        <span className="flex items-center text-primary" aria-hidden="true">
+          {Array.from({ length: 5 }, (_, index) => (
+            <span key={index} className="relative h-3 w-3">
+              <Icon name="star" className="h-3 w-3" />
+              <span className="absolute inset-y-0 start-0 overflow-hidden" style={{ width: `${Math.min(1, Math.max(0, value - index)) * 100}%` }}>
+                <Icon name="star" className="absolute start-0 h-3 w-3 fill-current" />
+              </span>
+            </span>
+          ))}
+        </span>
+        <span className="h-4 border-s border-border" aria-hidden="true" />
+        <span aria-hidden="true">({count.toLocaleString(locale)})</span>
+      </div>
+    );
+  }
+
+  return <div role="img" className="flex items-center gap-1 text-xs text-muted" aria-label={locale === "ar" ? `${value} من ٥، ${count} تقييم` : label}>
     <Icon name="star" className="h-3.5 w-3.5 fill-primary text-primary" />
     <span className="font-semibold text-plum">{value.toFixed(1)}</span>
     <span>({count.toLocaleString(locale)})</span>

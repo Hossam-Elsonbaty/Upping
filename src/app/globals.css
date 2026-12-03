@@ -105,11 +105,15 @@ button, input, select, textarea { font-family: inherit; }
 @media (min-width: 768px) { .container-shell { padding-inline: 1.5rem; } }
 @media (min-width: 1024px) { .container-shell { padding-inline: 2rem; } }
 
+.product-section-shell { width: min(100%, 1440px); margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 768px) { .product-section-shell { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) { .product-section-shell { padding-inline: 2rem; } }
+
 .account-page.container-shell,
 .cart-page.container-shell,
 .checkout-page.container-shell { padding-inline: 1.5rem; }
 
-.product-page.container-shell { padding-inline: 2.125rem; }
+.product-page.container-shell { padding-inline: 1.125rem; }
 @media (min-width: 768px) { .product-page.container-shell { padding-inline: 1.5rem; } }
 
 .newsletter-submit { background: var(--cream); color: var(--burgundy-dark); }
@@ -149,6 +153,11 @@ body:has(.toast-viewport > *) .whatsapp-widget { display: none; }
   .product-card:hover .product-card-image {
     transform: scale(1.05);
   }
+}
+
+.product-card-image {
+  object-fit: contain;
+  padding: clamp(0.75rem, 3.5vw, 1.5rem);
 }
 
 @media (prefers-reduced-motion: no-preference) {

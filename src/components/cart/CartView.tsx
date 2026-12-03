@@ -53,15 +53,15 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
         <section>
           <ul className="space-y-2.5">
             {items.map((item) => (
-              <li key={`${item.productId}-${item.size}`} className="grid grid-cols-[68px_minmax(0,1fr)] gap-3 rounded-2xl border border-border bg-white p-2.5 sm:grid-cols-[72px_minmax(0,1fr)]">
+              <li key={`${item.productId}-${item.sizeId ?? item.size ?? ""}`} className="grid grid-cols-[68px_minmax(0,1fr)] gap-3 rounded-2xl border border-border bg-white p-2.5 sm:grid-cols-[72px_minmax(0,1fr)]">
                 <div className="relative aspect-square overflow-hidden rounded-xl bg-blush"><Image src={item.image} alt={item.name} fill unoptimized sizes="72px" className="object-cover" /></div>
                 <div className="min-w-0">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0"><h2 className="truncate text-xs font-bold">{item.name}</h2><p className="mt-1 text-[10px] text-primary">{item.size}</p></div>
-                    <button type="button" onClick={() => dispatch(removeItem(item.productId))} className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted hover:bg-blush" aria-label={`${dictionary.common.remove} ${item.name}`}><Icon name="close" className="h-3.5 w-3.5" /></button>
+                    <div className="min-w-0"><h2 className="truncate text-xs font-bold">{item.name}</h2>{item.size ? <p className="mt-1 text-[10px] text-primary">{item.size}</p> : null}</div>
+                    <button type="button" onClick={() => dispatch(removeItem({ productId: item.productId, sizeId: item.sizeId, size: item.size }))} className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted hover:bg-blush" aria-label={`${dictionary.common.remove} ${item.name}${item.size ? `, ${item.size}` : ""}`}><Icon name="close" className="h-3.5 w-3.5" /></button>
                   </div>
                   <div className="mt-1.5 flex items-end justify-between gap-2">
-                    <QuantityStepper compact value={item.quantity} onChange={(nextQuantity) => dispatch(setQuantity({ productId:item.productId, quantity:nextQuantity }))} label={item.name} />
+                    <QuantityStepper compact value={item.quantity} onChange={(nextQuantity) => dispatch(setQuantity({ productId:item.productId, sizeId:item.sizeId, size:item.size, quantity:nextQuantity }))} label={`${item.name}${item.size ? `, ${item.size}` : ""}`} />
                     <span className="text-xs font-bold"><Price value={item.price * item.quantity} locale={locale} /></span>
                   </div>
                 </div>

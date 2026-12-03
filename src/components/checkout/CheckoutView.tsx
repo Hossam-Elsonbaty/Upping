@@ -85,7 +85,7 @@ export function CheckoutView({ locale, dictionary }: { locale: Locale; dictionar
         <aside className="h-fit rounded-2xl border border-border bg-white p-4 lg:sticky lg:top-24">
           <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">{isArabic ? "ملخص الطلب" : "Order Summary"}</h2><span className="text-xs text-muted">{items.length} {isArabic ? "منتجات" : "items"}</span></div>
           {items.length > 0 ? <div role="group" className="mb-3 flex items-center gap-1 border-b border-border pb-3" aria-label={isArabic ? "المنتجات في الحقيبة" : "Items in bag"}>
-            {items.slice(0, 3).map((item) => <div key={item.productId} className="relative h-9 w-9 overflow-hidden rounded-lg bg-blush-light"><Image src={item.image} alt="" fill unoptimized sizes="36px" className="object-cover" /></div>)}
+            {items.slice(0, 3).map((item) => <div key={`${item.productId}-${item.sizeId ?? item.size ?? ""}`} className="relative h-9 w-9 overflow-hidden rounded-lg bg-blush-light"><Image src={item.image} alt="" fill unoptimized sizes="36px" className="object-cover" /></div>)}
             {items.length > 3 ? <span className="text-xs text-muted">+{items.length - 3} {isArabic ? "المزيد" : "more"}</span> : null}
           </div> : null}
           <dl className="space-y-2.5 text-xs">

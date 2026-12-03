@@ -7,6 +7,7 @@ import { products } from "@/mocks/products";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Icon } from "@/components/ui/Icon";
 import { NewsletterForm } from "@/components/home/NewsletterForm";
+import { ReviewCarousel } from "@/components/ui/ReviewCarousel";
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
@@ -26,8 +27,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const bestSellers = [...products].sort((a, b) => b.salesCount - a.salesCount);
   const newArrivals = [...products].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const reviews = locale === "ar"
-    ? [["نوران", "الطلب رائع والتغليف جميل جداً."], ["سارة", "ألوان جميلة وتوصيل سريع."], ["مريم", "الجودة أفضل مما توقعت."]]
-    : [["Nouran", "Beautiful products and thoughtful packaging."], ["Sara", "Lovely shades and fast delivery."], ["Mariam", "The quality was even better than I expected."]];
+    ? [
+        { name: "نوران", review: "الطلب رائع والتغليف جميل جداً.", image: products[0].images[0], productName: products[0].name_ar },
+        { name: "سارة", review: "ألوان جميلة وتوصيل سريع.", image: products[1].images[0], productName: products[1].name_ar },
+        { name: "مريم", review: "الجودة أفضل مما توقعت.", image: products[3].images[0], productName: products[3].name_ar },
+        { name: "مريم", review: "الجودة أفضل مما توقعت.", image: products[3].images[0], productName: products[3].name_ar },
+      ]
+    : [
+        { name: "Nouran", review: "Beautiful products and thoughtful packaging.", image: products[0].images[0], productName: products[0].name_en },
+        { name: "Sara", review: "Lovely shades and fast delivery.", image: products[1].images[0], productName: products[1].name_en },
+        { name: "Mariam", review: "The quality was even better than I expected.", image: products[3].images[0], productName: products[3].name_en },
+        { name: "Mariam", review: "The quality was even better than I expected.", image: products[3].images[0], productName: products[3].name_en },
+      ];
 
   return (
     <div>
@@ -54,59 +65,76 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      <section className="container-shell py-5">
-        <div className="mb-3"><h2 className="text-xl font-bold">{dictionary.home.categories}</h2><p className="mt-1 text-sm text-muted">{dictionary.home.categoriesSubtitle}</p></div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-          {categories.map((category) => <Link key={category.slug} href={`/${locale}/shop?category=${category.slug}`} className="group relative aspect-[1.25/1] overflow-hidden rounded-2xl bg-blush">
-            <Image src={category.image} alt="" fill sizes="(max-width:767px) 44vw, (max-width:1279px) 30vw, 23vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-t from-plum/90 via-plum/15 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white">
-              <span className="min-w-0"><span className="block truncate text-base font-bold">{category.name}</span><span className="mt-0.5 block text-sm">{category.count} {locale === "ar" ? "منتجات" : "products"}</span></span>
-              <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-primary"><Icon name="chevron" className="h-4 w-4" /></span>
-            </div>
-          </Link>)}
+      <section className="bg-blush-light py-10 md:py-14">
+        <div className="container-shell">
+          <div className="mb-4"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.categories}</h2><p className="mt-1 text-sm text-muted">{dictionary.home.categoriesSubtitle}</p></div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+            {categories.map((category) => <Link key={category.slug} href={`/${locale}/shop?category=${category.slug}`} className="group relative aspect-[1.25/1] overflow-hidden rounded-2xl bg-blush">
+              <Image src={category.image} alt="" fill sizes="(max-width:767px) 44vw, (max-width:1279px) 30vw, 23vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-plum/90 via-plum/15 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white">
+                <span className="min-w-0"><span className="block truncate text-base font-bold">{category.name}</span><span className="mt-0.5 block text-sm">{category.count} {locale === "ar" ? "منتجات" : "products"}</span></span>
+                <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-primary"><Icon name="chevron" className="h-4 w-4" /></span>
+              </div>
+            </Link>)}
+          </div>
         </div>
       </section>
 
-      <section className="container-shell py-5">
-        <div className="mb-3 flex items-end justify-between"><h2 className="text-base font-bold">{dictionary.home.bestSellers}</h2><Link href={`/${locale}/best-sellers`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 lg:grid-cols-4">
-          {bestSellers.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} locale={locale} compact />)}
+      <section className="bg-white py-10 md:py-14">
+        <div className="product-section-shell">
+          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.bestSellers}</h2><Link href={`/${locale}/best-sellers`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-3 xl:grid-cols-4">
+            {bestSellers.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} locale={locale} dictionary={dictionary} />)}
+          </div>
         </div>
       </section>
 
-      <section className="container-shell py-5">
-        <div className="mb-3 flex items-end justify-between"><h2 className="text-base font-bold">{dictionary.home.offers}</h2><Link href={`/${locale}/offers`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
-        <div className="flex min-w-0 snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible">
-          {offers.map((product) => <div key={product.id} className="w-[44vw] max-w-[190px] shrink-0 snap-start lg:w-auto lg:max-w-none"><ProductCard product={product} locale={locale} compact /></div>)}
+      <section className="bg-blush py-10 md:py-14">
+        <div className="product-section-shell">
+          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.offers}</h2><Link href={`/${locale}/offers`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
+          <div className="flex min-w-0 snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4">
+            {offers.map((product) => <ProductCard key={product.id} product={product} locale={locale} dictionary={dictionary} width="scroller" />)}
+          </div>
         </div>
       </section>
 
-      <section className="container-shell py-5">
-        <div className="mb-3 flex items-end justify-between"><h2 className="text-base font-bold">{dictionary.home.newArrivals}</h2><Link href={`/${locale}/shop?sort=newest`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
-        <div className="flex min-w-0 snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible">
-          {newArrivals.slice(0, 3).map((product) => <div key={product.id} className="w-[33vw] max-w-[150px] shrink-0 snap-start lg:w-auto lg:max-w-none"><ProductCard product={product} locale={locale} compact /></div>)}
+      <section className="bg-blush-light py-10 md:py-14">
+        <div className="product-section-shell">
+          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.newArrivals}</h2><Link href={`/${locale}/shop?sort=newest`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
+          <div className="flex min-w-0 snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4">
+            {newArrivals.slice(0, 3).map((product) => <ProductCard key={product.id} product={product} locale={locale} dictionary={dictionary} width="scroller" />)}
+          </div>
         </div>
       </section>
 
-      <section className="container-shell py-7">
-        <h2 className="mb-2 text-lg font-bold">{dictionary.home.reviews}</h2>
-        <div className="mb-3 flex items-center gap-2 text-xs text-muted"><span className="tracking-[0.12em] text-primary">☆☆☆☆☆</span><span>4.9 average · 1,284 reviews</span></div>
-        <div className="grid gap-3 md:grid-cols-3">
-          {reviews.map(([name, review]) => (
-            <blockquote key={name} className="rounded-2xl border border-border bg-white p-4"><div className="mb-2 text-xs tracking-[0.12em] text-primary">☆☆☆☆☆</div><p className="text-xs leading-5">{review}</p><footer className="mt-3 flex items-center gap-2 text-[10px] font-bold"><span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-blush text-primary">{name[0]}</span>{name}<span className="font-normal text-muted">Verified buyer</span></footer></blockquote>
-          ))}
+      <section className="bg-white py-10 md:py-14">
+        <div className="container-shell">
+          <h2 className="mb-3 text-2xl font-bold md:text-3xl">{dictionary.home.reviews}</h2>
+          <div className="mb-4 flex items-center gap-2 text-xs text-muted"><span className="tracking-[0.12em] text-primary">☆☆☆☆☆</span><span>4.9 average · 1,284 reviews</span></div>
+          <ReviewCarousel
+            locale={locale}
+            label={dictionary.home.reviews}
+            items={reviews.map((item) => ({
+              ...item,
+              verifiedLabel: locale === "ar" ? "تم التحقق من الشراء" : "Verified buyer",
+            }))}
+          />
         </div>
       </section>
-      <section className="container-shell py-10">
-        <div className="mb-3 flex items-end justify-between"><h2 className="text-base font-bold">{locale === "ar" ? "تسوّقي الإطلالة" : "Shop the look"}</h2><span className="text-[10px] text-primary">@upping.beauty</span></div>
-        <div className="grid grid-cols-3 gap-2 md:grid-cols-6">{categories.concat(categories.slice(0,2)).map((category,index) => <Link key={`${category.slug}-${index}`} href={`/${locale}/shop?category=${category.slug}`} className="relative aspect-square overflow-hidden rounded-xl bg-blush"><Image src={category.image} alt={category.name} fill sizes="(max-width:768px) 33vw, 16vw" className="object-cover" /></Link>)}</div>
+      <section className="bg-blush py-10 md:py-14">
+        <div className="container-shell">
+          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{locale === "ar" ? "تسوّقي الإطلالة" : "Shop the look"}</h2><span className="text-[10px] text-primary">@upping.beauty</span></div>
+          <div className="grid grid-cols-3 gap-2 md:grid-cols-6">{categories.concat(categories.slice(0,2)).map((category,index) => <Link key={`${category.slug}-${index}`} href={`/${locale}/shop?category=${category.slug}`} className="relative aspect-square overflow-hidden rounded-xl bg-blush-light"><Image src={category.image} alt={category.name} fill sizes="(max-width:768px) 33vw, 16vw" className="object-cover" /></Link>)}</div>
+        </div>
       </section>
-      <section className="container-shell py-2">
-        <section className="rounded-2xl bg-primary p-5 text-white md:flex md:items-center md:justify-between md:gap-8 md:p-7">
-          <div><h2 className="text-xl font-bold">{dictionary.home.subscribeTitle}</h2><p className="mt-1 max-w-xl text-sm leading-6 text-white/90">{dictionary.home.subscribeText}</p></div>
-          <NewsletterForm locale={locale} dictionary={dictionary} />
-        </section>
+      <section className="bg-blush-light py-10 md:py-14">
+        <div className="container-shell">
+          <div className="rounded-2xl bg-primary p-5 text-white md:flex md:items-center md:justify-between md:gap-8 md:p-7">
+            <div><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.subscribeTitle}</h2><p className="mt-1 max-w-xl text-sm leading-6 text-white/90">{dictionary.home.subscribeText}</p></div>
+            <NewsletterForm locale={locale} dictionary={dictionary} />
+          </div>
+        </div>
       </section>
     </div>
   );

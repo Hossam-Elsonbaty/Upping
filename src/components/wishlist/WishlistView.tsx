@@ -13,9 +13,9 @@ export function WishlistView({ locale, dictionary }: { locale: Locale; dictionar
   const ids = useSelector((state: RootState) => state.wishlist);
   const saved = products.filter((product) => ids.includes(product.id));
 
-  return <div className="container-shell py-8">
+  return <div className="product-section-shell py-8">
     <h1 className="mb-6 text-3xl font-bold">{dictionary.nav.wishlist}</h1>
-    {saved.length ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 lg:grid-cols-4">{saved.map((product) => <ProductCard key={product.id} product={product} locale={locale} />)}</div> :
+    {saved.length ? <><h2 className="sr-only">{dictionary.search.products}</h2><div className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-3 xl:grid-cols-4">{saved.map((product) => <ProductCard key={product.id} product={product} locale={locale} dictionary={dictionary} />)}</div></> :
       <div className="rounded-3xl border border-border bg-white py-16 text-center"><p className="text-muted">{locale === "ar" ? "قائمة مفضلاتك فارغة" : "Your wishlist is empty"}</p><Link href={`/${locale}/shop`} className="mt-5 inline-block"><Button>{dictionary.nav.shop}</Button></Link></div>}
   </div>;
 }

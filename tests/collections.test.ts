@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getCollectionProducts, getProducts } from "@/lib/api/products";
+import { products } from "@/mocks/products";
 
 describe("collection product ordering", () => {
   it("limits offers to discounted products ordered by discount percentage", () => {
@@ -16,7 +17,8 @@ describe("collection product ordering", () => {
       .toEqual([...bestSellers].map((product) => product.salesCount).sort((a, b) => b - a));
 
     const { items } = await getProducts({ sort: "newest" });
-    expect(items[0].createdAt).toBe("2025-01-24T00:00:00.000Z");
+    const newest = [...products].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    expect(items[0].id).toBe(newest[0].id);
     expect(Date.parse(items[0].createdAt)).toBeGreaterThan(Date.parse(items[1].createdAt));
   });
 

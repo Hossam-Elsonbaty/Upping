@@ -1,18 +1,44 @@
 import { describe, expect, it } from "vitest";
-import cartReducer, { addItem, removeItem, setPromoCode, setQuantity, selectCartCount, selectCartTotals } from "@/store/cartSlice";
+import cartReducer, { addItem, hydrateCart, removeItem, setPromoCode, setQuantity, selectCartCount, selectCartTotals } from "@/store/cartSlice";
 
 const item = { productId:"1", slug:"lip", name:"Lip Tint", price:600, image:"lip.jpg", quantity:1, size:"3.5 ml" };
 
 describe("cart reducer and selectors", () => {
   it("adds, caps quantities at three, and removes items", () => {
     let state = cartReducer(undefined, addItem(item));
-    state = cartReducer(state, setQuantity({ productId:"1", quantity:3 }));
+    state = cartReducer(state, setQuantity({ productId:"1", size:item.size, quantity:3 }));
     state = cartReducer(state, addItem({ ...item, quantity:3 }));
     expect(state.items[0].quantity).toBe(3);
     expect(selectCartCount({ cart: state })).toBe(3);
-    state = cartReducer(state, removeItem("1"));
+    state = cartReducer(state, removeItem({ productId:"1", size:item.size }));
     expect(state.items).toHaveLength(0);
     expect(selectCartCount({ cart: state })).toBe(0);
+  });
+
+  it("keeps and removes separate size variants independently", () => {
+    let state = cartReducer(undefined, addItem({ ...item, size:"3.5 ml", sizeId:"small" }));
+    state = cartReducer(state, addItem({ ...item, size:"Full size", sizeId:"large", price:720 }));
+    state = cartReducer(state, setQuantity({ productId:"1", sizeId:"large", size:"Full size", quantity:2 }));
+    expect(state.items).toMatchObject([
+      { sizeId:"small", quantity:1, price:600 },
+      { sizeId:"large", quantity:2, price:720 },
+    ]);
+
+    state = cartReducer(state, removeItem({ productId:"1", sizeId:"small", size:"3.5 ml" }));
+    expect(state.items).toMatchObject([{ sizeId:"large", quantity:2 }]);
+  });
+
+  it("preserves cart actions dispatched before persisted cart hydration", () => {
+    let state = cartReducer(undefined, addItem({ ...item, size:"3.5 ml", sizeId:"small" }));
+    state = cartReducer(state, hydrateCart([
+      { ...item, size:"3.5 ml", sizeId:"small", quantity:2 },
+      { ...item, size:"Full size", sizeId:"large", price:720, quantity:1 },
+    ]));
+
+    expect(state.items).toMatchObject([
+      { sizeId:"small", quantity:3 },
+      { sizeId:"large", quantity:1, price:720 },
+    ]);
   });
 
   it("calculates UPPING10 discount and free shipping threshold", () => {

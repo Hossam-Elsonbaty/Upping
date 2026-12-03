@@ -62,7 +62,7 @@ export function CollectionPage({
   nextSearch.set("page", String(nextPage));
 
   return (
-    <div className="container-shell py-5">
+    <div className="product-section-shell py-5">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "ItemList",
@@ -82,13 +82,14 @@ export function CollectionPage({
         <p className="mt-1 text-sm text-muted">{subtitle}</p>
       </header>
       <section aria-label={title}>
+        <h2 className="sr-only">{title}</h2>
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-xs text-muted" role="status">{sorted.length} {dictionary.collection.productCount}</p>
           <CollectionSort locale={locale} collection={collection} sort={activeSort} dictionary={dictionary} />
         </div>
         {visible.length ? (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 xl:grid-cols-4">
-            {visible.map((product, index) => <ProductCard key={product.id} product={product} locale={locale} priority={index < 2} />)}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-3 xl:grid-cols-4">
+            {visible.map((product, index) => <ProductCard key={product.id} product={product} locale={locale} dictionary={dictionary} priority={index < 2} />)}
           </div>
         ) : (
           <p className="rounded-2xl border border-border bg-white px-4 py-12 text-center text-sm text-muted">{dictionary.collection.empty}</p>

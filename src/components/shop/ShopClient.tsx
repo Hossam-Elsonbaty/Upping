@@ -1,20 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { FREE_SHIPPING_THRESHOLD, PRICE_FILTER_MAX, PRICE_FILTER_MIN, type Locale } from "@/lib/i18n/config";
-import type { Product } from "@/types/product";
-import { matchesProductSearch, normalizeSearchText } from "@/lib/api/products";
 import { formatCurrency } from "@/lib/i18n/format";
-import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Icon } from "@/components/ui/Icon";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 import { ShopDropdown } from "@/components/shop/ShopDropdown";
 import { Price } from "@/components/ui/Price";
-import { BUNDLES_KITS_CATEGORY, getCategoryLabel, SHOP_CATEGORIES } from "@/lib/products/categories";
+import { getCategoryLabel, SHOP_CATEGORIES } from "@/lib/products/categories";
 
 const categories = SHOP_CATEGORIES;
 const skinTypes = ["Dry", "Oily", "Combination", "Sensitive"] as const;
@@ -22,10 +19,17 @@ const brands = [
   "Upping Studio", "Velour", "Bloomlab", "Aura Atelier", "Rosewater Lab",
   "Mallow Beauty", "Lumière", "Soft Ritual", "Kindred Skin", "Petal & Co.", "Sunday Muse",
 ] as const;
-const pageSize = 6;
 type ShopSearchParams = Record<string, string | string[] | undefined>;
 
-export function ShopClient({ locale, products, dictionary, searchParams }: { locale: Locale; products: Product[]; dictionary: Dictionary; searchParams: ShopSearchParams }) {
+export function ShopClient({ locale, dictionary, searchParams, prices, total, hasMore, children }: {
+  locale: Locale;
+  dictionary: Dictionary;
+  searchParams: ShopSearchParams;
+  prices: number[];
+  total: number;
+  hasMore: boolean;
+  children: ReactNode;
+}) {
   const router = useRouter();
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(searchParams)) {
@@ -104,35 +108,8 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
   const skinType = params.get("skinType") || "";
   const min = Number(params.get("minPrice") || PRICE_FILTER_MIN);
   const max = Number(params.get("maxPrice") || PRICE_FILTER_MAX);
-  const normalizedSearch = normalizeSearchText(search);
   const activeFilterCount = Number(Boolean(category)) + Number(Boolean(skinType)) + Number(selectedBrands.length > 0) + Number(min > PRICE_FILTER_MIN || max < PRICE_FILTER_MAX);
-  const filtered = products.filter((product) =>
-    (!category || (category === BUNDLES_KITS_CATEGORY
-      ? product.collections?.includes(BUNDLES_KITS_CATEGORY)
-      : product.category === category)) &&
-    (!skinType || product.skinTypes.includes(skinType as Product["skinTypes"][number])) &&
-    (!selectedBrands.length || selectedBrands.includes(product.brand)) &&
-    product.price >= min && product.price <= max &&
-    (!normalizedSearch || matchesProductSearch(product, normalizedSearch)),
-  );
-  const sorted = [...filtered].sort((a, b) => {
-    if (sort === "price-low") return a.price - b.price;
-    if (sort === "price-high") return b.price - a.price;
-    if (sort === "rating") return b.rating - a.rating;
-    if (sort === "offers") return Number(Boolean(b.compareAtPrice)) - Number(Boolean(a.compareAtPrice));
-    if (sort === "newest" || sort === "new") return Date.parse(b.createdAt) - Date.parse(a.createdAt);
-    return 0;
-  });
-  const visibleProducts = sorted.slice(0, page * pageSize);
-  const previewCount = products.filter((product) =>
-    (!category || (category === BUNDLES_KITS_CATEGORY
-      ? product.collections?.includes(BUNDLES_KITS_CATEGORY)
-      : product.category === category)) &&
-    (!skinType || product.skinTypes.includes(skinType as Product["skinTypes"][number])) &&
-    (!selectedBrands.length || selectedBrands.includes(product.brand)) &&
-    product.price >= Number(minPrice) && product.price <= Number(maxPrice) &&
-    (!normalizedSearch || matchesProductSearch(product, normalizedSearch)),
-  ).length;
+  const previewCount = prices.filter((price) => price >= Number(minPrice) && price <= Number(maxPrice)).length;
 
   const categoryLabel = (name: typeof categories[number]) => getCategoryLabel(name, locale);
   const skinLabel = (name: typeof skinTypes[number]) => locale === "ar"
@@ -187,7 +164,7 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
   );
 
   return (
-    <div className="container-shell py-4">
+    <div className="product-section-shell py-4">
       <h1 className="sr-only">{dictionary.shop.title}</h1>
 
       <label className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4">
@@ -248,7 +225,7 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
 
       <section className="mt-5">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-xs text-muted">{sorted.length} {locale === "ar" ? "منتجاً" : "products"}</p>
+          <p className="text-xs text-muted">{total} {locale === "ar" ? "منتجاً" : "products"}</p>
           <ShopDropdown label={dictionary.shop.sort} value={sortOptions.find((option) => option.value === sort)?.label} open={activeDropdown === "sort"} onOpenChange={(open) => updateDropdown("sort", open)} listbox panelLabel={dictionary.shop.sort}>
             {sortOptions.map((option) => (
               <button key={option.value || "featured"} type="button" role="option" aria-selected={sort === option.value} tabIndex={-1} onClick={() => { updateParam("sort", option.value); setActiveDropdown(null); }} className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-start text-sm hover:bg-blush focus-visible:bg-blush">
@@ -257,10 +234,11 @@ export function ShopClient({ locale, products, dictionary, searchParams }: { loc
             ))}
           </ShopDropdown>
         </div>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 xl:grid-cols-4">
-          {visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} locale={locale} priority={index < 2} />)}
+        <h2 className="sr-only">{dictionary.search.products}</h2>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-3 xl:grid-cols-4">
+          {children}
         </div>
-        {visibleProducts.length < sorted.length ? <div className="mt-6 text-center"><Link href={`/${locale}/shop?${loadMoreParams}`} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary bg-transparent px-5 text-sm font-semibold text-primary transition hover:bg-blush-light md:w-auto">{dictionary.shop.loadMore}</Link></div> : null}
+        {hasMore ? <div className="mt-6 text-center"><Link href={`/${locale}/shop?${loadMoreParams}`} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary bg-transparent px-5 text-sm font-semibold text-primary transition hover:bg-blush-light md:w-auto">{dictionary.shop.loadMore}</Link></div> : null}
         <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-blush-light px-3 py-3 text-center text-[9px] leading-4 text-plum sm:text-[10px]">
           <div className="flex items-center justify-center gap-1"><Icon name="truck" className="h-4 w-4 shrink-0 text-primary" /><span>{locale === "ar" ? <>شحن مجاني فوق <Price value={FREE_SHIPPING_THRESHOLD} locale={locale} /></> : <>Free shipping<br />over <Price value={FREE_SHIPPING_THRESHOLD} locale={locale} /></>}</span></div>
           <div className="flex items-center justify-center gap-1"><Icon name="leaf" className="h-4 w-4 shrink-0 text-primary" /><span>{locale === "ar" ? "تركيبات خالية من القسوة" : <>Cruelty-free<br />formulas</>}</span></div>

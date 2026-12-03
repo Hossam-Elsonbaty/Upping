@@ -2,28 +2,50 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/types/product";
 import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/getDictionary";
 import { Rating } from "@/components/ui/Rating";
-import { PriceTag } from "@/components/ui/PriceTag";
 import { ProductCardActions } from "./ProductCardActions";
 
-export function ProductCard({ product, locale, priority = false, compact = false }: { product: Product; locale: Locale; priority?: boolean; compact?: boolean }) {
-  const name = locale === "ar" ? product.name_ar : product.name_en;
-  const sale = product.compareAtPrice ? Math.round((1 - product.price / product.compareAtPrice) * 100) : null;
+interface ProductCardProps {
+  product: Product;
+  locale: Locale;
+  dictionary: Dictionary;
+  priority?: boolean;
+  width?: "grid" | "scroller";
+}
 
-  return <article className="product-card group min-w-0">
-    <div className={`relative overflow-hidden rounded-2xl bg-blush ${compact ? "aspect-[1.08/1]" : "aspect-[0.9/1]"}`}>
-      <Link href={`/${locale}/product/${product.slug}`} aria-label={name} className="absolute inset-0">
-        <Image src={product.images[0]} alt={name} fill priority={priority} fetchPriority={priority ? "high" : "auto"} sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" className="product-card-image object-cover" />
-      </Link>
-      <div className="absolute start-2 top-2 flex flex-col items-start gap-1">
-        {sale ? <span className="rounded-full bg-primary px-2 py-1 text-[9px] font-bold text-white">-{sale}%</span> : null}
+export function ProductCard({ product, locale, dictionary, priority = false, width = "grid" }: ProductCardProps) {
+  const name = locale === "ar" ? product.name_ar : product.name_en;
+  const tagline = locale === "ar" ? product.tagline_ar : product.tagline_en;
+  const sizes = width === "scroller"
+    ? "(max-width: 390px) 82vw, (max-width: 1023px) 320px, (max-width: 1279px) 33vw, 25vw"
+    : "(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw";
+
+  return (
+    <article className={`product-card group relative flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-sm ${width === "scroller" ? "w-[min(82vw,320px)] shrink-0 snap-start lg:w-full lg:shrink" : "w-full"}`}>
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-white">
+        <Link href={`/${locale}/product/${product.slug}`} aria-label={name} className="absolute inset-0">
+          <Image
+            src={product.images[0]}
+            alt={name}
+            fill
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
+            sizes={sizes}
+            className="product-card-image"
+          />
+        </Link>
       </div>
-      <ProductCardActions product={product} name={name} locale={locale} />
-    </div>
-    <div className={`${compact ? "pt-2" : "pt-2.5"}`}>
-      <Link href={`/${locale}/product/${product.slug}`} className="block text-xs font-semibold leading-snug text-plum">{name}</Link>
-      <Rating value={product.rating} count={product.reviewCount} locale={locale} />
-      <div className="mt-1 text-xs"><PriceTag price={product.price} compareAtPrice={product.compareAtPrice} locale={locale} /></div>
-    </div>
-  </article>;
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        {tagline ? <p className="mb-1 truncate text-[10px] font-semibold text-primary">{tagline}</p> : null}
+        <h3 className="line-clamp-2 min-h-10 text-sm font-bold leading-5 text-plum">
+          <Link href={`/${locale}/product/${product.slug}`} className="hover:text-primary">{name}</Link>
+        </h3>
+        <div className="mt-2">
+          <Rating value={product.rating} count={product.reviewCount} locale={locale} variant="card" />
+        </div>
+      </div>
+      <ProductCardActions product={product} name={name} locale={locale} dictionary={dictionary} />
+    </article>
+  );
 }

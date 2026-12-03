@@ -44,7 +44,7 @@ for (const locale of ["en", "ar"] as const) {
     await capture("home-whatsapp-tabs", false);
 
     await page.goto(`/${locale}/shop`);
-    const addToBag = page.getByRole("button", { name: locale === "en" ? "Add Velvet Lip Tint to bag" : /أضيفي .* إلى الحقيبة/ }).first();
+    const addToBag = page.getByRole("button", { name: locale === "en" ? "Add Velvet Lip Tint, 3.5 ml, EGP 540 to bag" : /أضيفي .* إلى الحقيبة/ }).first();
     await addToBag.click();
     const toast = page.getByRole("status").filter({ hasText: locale === "en" ? "Added to bag" : "تمت الإضافة إلى الحقيبة" });
     await expect(toast).toBeVisible();

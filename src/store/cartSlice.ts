@@ -1,23 +1,40 @@
 import { createSelector, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "@/lib/i18n/config";
 
-export interface CartItem { productId: string; slug: string; name: string; price: number; image: string; quantity: number; size: string }
+export interface CartItem { productId: string; slug: string; name: string; price: number; image: string; quantity: number; size?: string; sizeId?: string }
+export interface CartLineReference { productId: string; sizeId?: string; size?: string }
 interface CartState { items: CartItem[]; promoCode: string }
 const initialState: CartState = { items: [], promoCode: "" };
+
+function sameVariant(item: CartItem, reference: CartLineReference) {
+  if (item.productId !== reference.productId) return false;
+  if (item.sizeId && reference.sizeId) return item.sizeId === reference.sizeId;
+  return item.size === reference.size;
+}
 
 export const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
-    hydrateCart: (_state, action: PayloadAction<CartItem[]>) => ({ items: action.payload, promoCode: "" }),
+    hydrateCart: (state, action: PayloadAction<CartItem[]>) => {
+      const items = action.payload.map((item) => ({ ...item }));
+      for (const pendingItem of state.items) {
+        const hydratedItem = items.find((item) => sameVariant(item, pendingItem));
+        if (hydratedItem) hydratedItem.quantity = Math.min(3, hydratedItem.quantity + pendingItem.quantity);
+        else items.push(pendingItem);
+      }
+      return { items, promoCode: state.promoCode };
+    },
     addItem: (state, action: PayloadAction<CartItem>) => {
-      const existing = state.items.find((item) => item.productId === action.payload.productId && item.size === action.payload.size);
+      const existing = state.items.find((item) => sameVariant(item, action.payload));
       if (existing) existing.quantity = Math.min(3, existing.quantity + action.payload.quantity);
       else state.items.push({ ...action.payload, quantity: Math.min(3, action.payload.quantity) });
     },
-    removeItem: (state, action: PayloadAction<string>) => { state.items = state.items.filter((item) => item.productId !== action.payload); },
-    setQuantity: (state, action: PayloadAction<{ productId: string; quantity: number }>) => {
-      const item = state.items.find((entry) => entry.productId === action.payload.productId);
+    removeItem: (state, action: PayloadAction<CartLineReference>) => {
+      state.items = state.items.filter((item) => !sameVariant(item, action.payload));
+    },
+    setQuantity: (state, action: PayloadAction<CartLineReference & { quantity: number }>) => {
+      const item = state.items.find((entry) => sameVariant(entry, action.payload));
       if (item) item.quantity = Math.min(3, Math.max(1, action.payload.quantity));
     },
     setPromoCode: (state, action: PayloadAction<string>) => { state.promoCode = action.payload.toUpperCase(); },

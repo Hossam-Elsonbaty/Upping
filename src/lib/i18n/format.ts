@@ -4,13 +4,21 @@ import englishMessages from "@/messages/en.json";
 import arabicMessages from "@/messages/ar.json";
 
 export function formatCurrency(value: number, locale: Locale) {
-  const number = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", {
+  const number = formatAmount(value, locale);
+  const label = getCurrencyLabel(locale);
+  return locale === "ar" ? `${number} ${label}` : `${label} ${number}`;
+}
+
+export function getCurrencyLabel(locale: Locale) {
+  return locale === "ar" ? arabicMessages.currency.label : englishMessages.currency.label;
+}
+
+export function formatAmount(value: number, locale: Locale) {
+  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", {
     style: "decimal",
     numberingSystem: PRICE_NUMBERING_SYSTEM,
     maximumFractionDigits: 0,
   }).format(value);
-  const label = locale === "ar" ? arabicMessages.currency.label : englishMessages.currency.label;
-  return locale === "ar" ? `${number} ${label}` : `${label} ${number}`;
 }
 
 export function formatDate(value: string | Date, locale: Locale) {

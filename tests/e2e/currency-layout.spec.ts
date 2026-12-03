@@ -17,8 +17,9 @@ for (const locale of ["en", "ar"] as const) {
 
     await page.goto(`/${locale}/shop`);
     const firstProductCard = page.locator("main article").first();
-    await expect(firstProductCard.getByText(locale === "ar" ? /540\s*ج\.م/ : /EGP\s*540/).first()).toBeVisible();
-    await expect(firstProductCard.locator("bdi").first()).toHaveAttribute("dir", "auto");
+    const cardPrice = firstProductCard.getByText(locale === "ar" ? "540 ج.م" : "EGP 540", { exact: true });
+    await expect(cardPrice).toHaveAttribute("dir", "auto");
+    await expect(firstProductCard.getByText("540", { exact: true })).toBeVisible();
     const cardWidths = await firstProductCard.evaluate((card) => ({
       width: card.clientWidth,
       contentWidth: card.scrollWidth,

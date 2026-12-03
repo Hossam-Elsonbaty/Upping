@@ -1,4 +1,13 @@
 export type Badge = "BESTSELLER";
+export interface ProductSize {
+  id: string;
+  label_en: string;
+  label_ar: string;
+  price: number;
+  compareAtPrice?: number;
+  inStock: boolean;
+}
+
 export type Brand =
   | "Upping Studio"
   | "Velour"
@@ -19,6 +28,8 @@ export interface Product {
   name_ar: string;
   description_en: string;
   description_ar: string;
+  tagline_en?: string;
+  tagline_ar?: string;
   price: number;
   compareAtPrice?: number;
   rating: number;
@@ -28,10 +39,15 @@ export interface Product {
   collections?: ("bundles-kits")[];
   brand: Brand;
   skinTypes: ("Dry" | "Oily" | "Combination" | "Sensitive")[];
-  sizes: string[];
+  sizes: ProductSize[];
+  defaultSizeId?: string;
   badges: Badge[];
   inStock: boolean;
   ingredients: string[];
   createdAt: string;
   salesCount: number;
+}
+
+export function getDefaultSize(product: Product): ProductSize | undefined {
+  return product.sizes.find((size) => size.id === product.defaultSizeId) ?? product.sizes[0];
 }
