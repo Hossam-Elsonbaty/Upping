@@ -212,7 +212,7 @@ export function Navbar({ locale, dictionary, children }: { locale: Locale; dicti
           </Link>
           <Link href={`/${locale}/cart`} className="relative hidden h-11 w-11 place-items-center md:grid" aria-label={`${dictionary.nav.bag}, ${count}`}>
             <Icon key={`cart-icon-${count}`} name="bag" className={`h-5 w-5 ${count > 0 ? "cart-icon-bump" : ""}`} />
-            {count > 0 ? <span key={`cart-count-${count}`} className="cart-count-pop absolute end-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-white" aria-live="polite">{count}</span> : null}
+            {count > 0 ? <span style={{ fontSize: '10px', justifyContent: 'center', alignItems: 'center' }} key={`cart-count-${count}`} className="cart-count-pop absolute end-0 top-0 grid h-5 min-w-5  rounded-full bg-primary px-1 text-white" aria-live="polite">{count}</span> : null}
           </Link>
         </div>
         {mobileSearchOpen ? (
