@@ -35,11 +35,11 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
   }
 
   return (
-    <AuthGate locale={locale}><div className="account-page container-shell mx-auto max-w-md px-5 py-5">
+    <AuthGate locale={locale}><div className="account-page container-shell mx-auto max-w-lg px-2 py-5">
       <header className="mb-4 flex items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">{isArabic ? "حسابك" : "Account"}</p>
-          <h1 className="mt-1 max-w-[190px] text-[24px] font-bold leading-[1.08]">{isArabic ? "صباح الخير، أمارا" : "Good morning, Amara"}</h1>
+          <h1 className="mt-1 max-w-[350px] text-[24px] font-bold leading-[1.08]">{isArabic ? "صباح الخير، أمارا" : "Good morning, Amara"}</h1>
           <p className="mt-2 text-[11px] text-muted">{isArabic ? "مسجلة الدخول · amara.lewis@email.com" : "Signed in · amara.lewis@email.com"}</p>
         </div>
         <div aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-primary text-base font-bold text-white">AL</div>
