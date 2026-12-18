@@ -1,4 +1,3 @@
-import { validateLaunchEnvironment } from "./src/launch-env";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
