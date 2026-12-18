@@ -2,7 +2,7 @@
 
 ## Verification
 
-The restored production build and TypeScript passed. A production build with NEXT_PUBLIC_MOCK_MODE=1 failed with the expected clear error. The local production smoke previously passed Home, Shop, Cart, Checkout, Account and Sign in, security header presence, private-page noindex, API proxy and browser console checks. The final build smoke result is recorded below.
+The restored production build and TypeScript passed. A production build with NEXT_PUBLIC_MOCK_MODE=1 failed with the expected clear error. The final restored production build passed local smoke on port 3212. Checks passed Home, Shop, Cart, Checkout, Account and Sign in, security header presence, private-page noindex, API proxy and browser console checks. The final build smoke result is recorded below.
 
 ## Remaining launch blockers
 
