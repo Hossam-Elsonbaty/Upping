@@ -12,6 +12,7 @@
 | NODE_ENV | Runtime mode | Required, set by Next | production | None |
 | NEXT_DIST_DIR | Build output directory | Optional | .next | None |
 | VERCEL | Trusted ingress handling | Optional, managed by Vercel | 1 | None |
+| SMOKE_BROWSER_CHANNEL | Browser smoke executable channel | Optional | msedge | None |
 | SMOKE_BASE_URL | Smoke test fallback | Optional | https://shop.example.com | None |
 
 Public variables are embedded during the build. Set them before building. Use distinct random secrets in deployment. Configure the Turnstile secret key on the backend and the matching public site key here. Configure backend CORS to allow the storefront and dashboard origins.
@@ -20,7 +21,7 @@ Public variables are embedded during the build. Set them before building. Use di
 
 Choose a Vercel function region close to the API host and verify latency from that region. Configure the dashboard on a separate domain with its own noindex and security headers.
 
-Run `npm run smoke -- --base-url=https://shop.example.com` with Playwright Chromium installed. The smoke command is read-only. Order creation and cancellation require a dedicated customer and backend-supported cancellation.
+Run `npm run smoke -- --base-url=https://shop.example.com` with Microsoft Edge installed or the selected Playwright browser channel installed. The smoke command is read-only. Order creation and cancellation require a dedicated customer and backend-supported cancellation.
 
 ## Backend and dashboard handoff
 
