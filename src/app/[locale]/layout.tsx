@@ -33,6 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale: rawLocale } = await params;
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "ar";
   return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
     title: { default: "Upping", template: "%s | Upping" },
     description: locale === "ar" ? "متجر جمال بجماليات مختارة كل يوم." : "A beauty store for every day.",
     alternates: localeAlternates(locale, ""),
