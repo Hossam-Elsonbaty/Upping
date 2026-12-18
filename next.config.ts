@@ -1,6 +1,9 @@
+import { validateLaunchEnvironment } from "./launch-env.mjs";
 import { validateLaunchEnvironment } from "./src/launch-env";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
+
+validateLaunchEnvironment();
 
 const nextConfig = (phase: string): NextConfig => ({
   images: {
