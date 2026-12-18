@@ -1,3 +1,4 @@
+import { validateLaunchEnvironment } from "./src/launch-env";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
@@ -33,4 +34,7 @@ const nextConfig = (phase: string): NextConfig => ({
   },
 });
 
-export default nextConfig;
+export default function configure(phase: string) {
+  validateLaunchEnvironment(phase);
+  return nextConfig(phase);
+}
