@@ -1,8 +1,7 @@
+import { validateProductionMode } from "./launch-guards.mjs";
 export function validateLaunchEnvironment(env = process.env) {
   if (env.NODE_ENV !== "production") return;
-  if (env.NEXT_PUBLIC_MOCK_MODE && env.NEXT_PUBLIC_MOCK_MODE !== "0") {
-    throw new Error("NEXT_PUBLIC_MOCK_MODE must be 0 in production");
-  }
+  validateProductionMode(env);
   const required = ["API_URL", "NEXT_PUBLIC_SITE_URL", "MEDIA_URL", "PROXY_SHARED_SECRET", "REVALIDATE_SECRET", "NEXT_PUBLIC_TURNSTILE_SITE_KEY"];
   const missing = required.filter((name) => !env[name]?.trim());
   if (missing.length) throw new Error("Missing production environment variables: " + missing.join(", "));
