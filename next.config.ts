@@ -35,7 +35,4 @@ const nextConfig = (phase: string): NextConfig => ({
   },
 });
 
-export default function configure(phase: string) {
-  validateLaunchEnvironment(phase);
-  return nextConfig(phase);
-}
+export default nextConfig;
