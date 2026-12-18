@@ -5,6 +5,7 @@ import { useDispatch } from "react-redux";
 import type { Product } from "@/types/product";
 import { getDefaultSize } from "@/types/product";
 import type { Locale } from "@/lib/i18n/config";
+import { mockMode } from "@/lib/api/client";
 import { addItem } from "@/store/cartSlice";
 import { useToast } from "@/components/ui/ToastViewport";
 import { Button } from "@/components/ui/Button";
@@ -24,7 +25,7 @@ export function ProductActions({ product, locale, dictionary }: { product: Produ
   const price = selectedSize?.price ?? product.price;
   const compareAtPrice = selectedSize ? selectedSize.compareAtPrice : product.compareAtPrice;
   const inStock = product.inStock && (selectedSize?.inStock ?? true);
-  const savings = compareAtPrice && compareAtPrice > price
+  const savings = !mockMode ? (selectedSize?.discountPercent ?? product.discountPercent) : compareAtPrice && compareAtPrice > price
     ? Math.round((1 - price / compareAtPrice) * 100)
     : null;
 
@@ -32,13 +33,15 @@ export function ProductActions({ product, locale, dictionary }: { product: Produ
     if (!inStock) return;
     dispatch(addItem({
       productId: product.id,
+      ...(mockMode ? {
       slug: product.slug,
       name,
       price,
       image: product.images[0],
-      quantity,
       size: selectedSize ? (locale === "ar" ? selectedSize.label_ar : selectedSize.label_en) : undefined,
       sizeId: selectedSize?.id,
+      } : { variantId: selectedSize?.id }),
+      quantity,
     }));
     showToast("bag-added");
   };
@@ -88,8 +91,8 @@ export function ProductActions({ product, locale, dictionary }: { product: Produ
         <div className="fixed inset-x-0 bottom-16 z-40 border-t border-border bg-cream/95 px-4 py-3 shadow-[0_-8px_24px_rgba(50,34,42,0.08)] backdrop-blur min-[375px]:px-[34px] md:hidden">
           <div className="flex items-center justify-between gap-4">
             <div className="shrink-0">
-              <span className="block text-xs uppercase tracking-[0.14em] text-muted">{locale === "ar" ? "الإجمالي" : "Total"}</span>
-              <span className="text-base font-bold"><Price value={price * quantity} locale={locale} /></span>
+              <span className="block text-xs uppercase tracking-[0.14em] text-muted">{mockMode ? (locale === "ar" ? "الإجمالي" : "Total") : (locale === "ar" ? "سعر الوحدة" : "Unit price")}</span>
+              <span className="text-base font-bold"><Price value={mockMode ? price * quantity : price} locale={locale} /></span>
             </div>
             <Button className="min-w-0 flex-1 gap-2 min-[375px]:w-[184px] min-[375px]:flex-none" onClick={add} disabled={!inStock}>
               <Icon name="bag" className="h-4 w-4" />{dictionary.product.add}

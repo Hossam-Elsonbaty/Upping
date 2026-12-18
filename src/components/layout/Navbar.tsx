@@ -3,17 +3,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useSelector } from "react-redux";
 import type { Locale } from "@/lib/i18n/config";
 import type { RootState } from "@/store";
-import { searchCatalog } from "@/lib/api/products";
+import { suggest } from "@/lib/api/discovery";
+import { mockMode } from "@/lib/api/client";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { Icon } from "@/components/ui/Icon";
 import { Price } from "@/components/ui/Price";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 
-type SearchChoice = { id: string; kind: "brand" | "product"; value: string; href: string };
+type SearchChoice = { id: string; kind: "brand" | "category" | "product"; value: string; href: string };
 
 export function Navbar({ locale, dictionary, children }: { locale: Locale; dictionary: Dictionary; children?: ReactNode }) {
   const pathname = usePathname();
@@ -54,13 +55,30 @@ export function Navbar({ locale, dictionary, children }: { locale: Locale; dicti
   }, [searchPanelOpen]);
 
   const settledQuery = searchText.trim() === debouncedQuery ? debouncedQuery : "";
-  const results = useMemo(() => searchCatalog(settledQuery), [settledQuery]);
+  const [suggestions, setSuggestions] = useState<{ query: string; results: Awaited<ReturnType<typeof suggest>> }>();
+  useEffect(() => {
+    if (!settledQuery) return;
+    const controller = new AbortController();
+    suggest(settledQuery, controller.signal).then((results) => {
+      if (!controller.signal.aborted) setSuggestions({ query: settledQuery, results });
+    }).catch(() => {
+      if (!controller.signal.aborted) setSuggestions({ query: settledQuery, results: { brands: [], products: [], categories: [] } });
+    });
+    return () => controller.abort();
+  }, [settledQuery]);
+  const results = suggestions && suggestions.query === settledQuery ? suggestions.results : { brands: [], products: [], categories: [] };
   const choices: SearchChoice[] = [
     ...results.brands.map((brand) => ({
-      id: `brand-${brand.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      id: `brand-${encodeURIComponent(brand.slug)}`,
       kind: "brand" as const,
-      value: brand,
-      href: `/${locale}/shop?q=${encodeURIComponent(brand)}`,
+      value: brand.name[locale],
+      href: `/${locale}/shop?${mockMode ? "q" : "brand"}=${encodeURIComponent(brand.slug)}`,
+    })),
+    ...results.categories.map((category) => ({
+      id: `category-${encodeURIComponent(category.slug)}`,
+      kind: "category" as const,
+      value: category.name[locale],
+      href: `/${locale}/shop?category=${encodeURIComponent(category.slug)}`,
     })),
     ...results.products.map((product) => ({
       id: `product-${product.id}`,
@@ -135,18 +153,28 @@ export function Navbar({ locale, dictionary, children }: { locale: Locale; dicti
               <p className="px-2 py-1 text-xs font-bold uppercase tracking-wide text-muted">{dictionary.search.brands}</p>
               {results.brands.map((brand, index) => {
                 const choice = choices[index];
-                return <button id={`${id}-${choice.id}`} key={brand} type="button" role="option" aria-selected={activeChoice === index} onClick={() => navigateToSearch(brand)} className={`block min-h-11 w-full rounded-xl px-3 py-2 text-start text-sm hover:bg-blush-light focus-visible:bg-blush-light ${activeChoice === index ? "bg-blush-light" : ""}`}>{brand}</button>;
+                return <button id={`${id}-${choice.id}`} key={brand.slug} type="button" role="option" aria-selected={activeChoice === index} onClick={() => { closeSearch(); router.push(choice.href); }} className={`block min-h-11 w-full rounded-xl px-3 py-2 text-start text-sm hover:bg-blush-light focus-visible:bg-blush-light ${activeChoice === index ? "bg-blush-light" : ""}`}>{brand.name[locale]}</button>;
               })}
             </div>
           ) : null}
+          {results.categories.length > 0 && <div role="group" aria-label={dictionary.home.categories} className="mb-2">
+            <p className="px-2 py-1 text-xs font-bold uppercase tracking-wide text-muted">{dictionary.home.categories}</p>
+            {results.categories.map((category, index) => {
+              const choiceIndex = results.brands.length + index;
+              const choice = choices[choiceIndex];
+              return <button id={`${id}-${choice.id}`} key={category.slug} type="button" role="option"
+                aria-selected={activeChoice === choiceIndex} onClick={() => { closeSearch(); router.push(choice.href); }}
+                className={`block min-h-11 w-full rounded-xl px-3 py-2 text-start text-sm hover:bg-blush-light focus-visible:bg-blush-light ${activeChoice === choiceIndex ? "bg-blush-light" : ""}`}>{category.name[locale]}</button>;
+            })}
+          </div>}
           {results.products.length ? (
             <div role="group" aria-label={dictionary.search.products}>
               <p className="px-2 py-1 text-xs font-bold uppercase tracking-wide text-muted">{dictionary.search.products}</p>
               {results.products.map((product, index) => {
-                const choiceIndex = results.brands.length + index;
+                const choiceIndex = results.brands.length + results.categories.length + index;
                 const name = locale === "ar" ? product.name_ar : product.name_en;
                 return <Link id={`${id}-product-${product.id}`} key={product.id} href={`/${locale}/product/${product.slug}`} role="option" aria-selected={activeChoice === choiceIndex} onClick={closeSearch} className={`flex min-h-14 items-center gap-3 rounded-xl p-2 hover:bg-blush-light focus-visible:bg-blush-light ${activeChoice === choiceIndex ? "bg-blush-light" : ""}`}>
-                  <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-blush"><Image src={product.images[0]} alt="" fill sizes="44px" className="object-cover" /></span>
+                  <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-blush">{product.images[0] && <Image src={product.images[0]} alt="" fill sizes="44px" unoptimized={product.images[0].startsWith("/api/")} className="object-cover" />}</span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{name}</span><span className="block truncate text-xs text-muted">{product.brand}</span></span>
                   <span className="shrink-0 text-xs font-semibold"><Price value={product.price} locale={locale} /></span>
                 </Link>;
@@ -180,7 +208,7 @@ export function Navbar({ locale, dictionary, children }: { locale: Locale; dicti
         <button type="button" onClick={() => menuRef.current?.showModal()} className="grid h-11 w-11 place-items-center max-[374px]:h-10 max-[374px]:w-10 lg:hidden" aria-label={dictionary.common.menu}><Icon name="menu" className="h-5 w-5" /></button>
         <Link href={rootPath} className="shrink-0 text-xl font-bold tracking-[0.16em] text-primary">UPPING</Link>
         <nav className="hidden flex-1 items-center justify-center gap-7 text-sm font-semibold lg:flex" aria-label="Primary">
-          <Link href={`${rootPath}/shop`} aria-current={shopActive ? "page" : undefined} className={shopActive ? "text-primary underline decoration-2 underline-offset-8" : "hover:text-primary"}>{dictionary.nav.shop}</Link>
+          <Link prefetch={homePage ? false : undefined} href={`${rootPath}/shop`} aria-current={shopActive ? "page" : undefined} className={shopActive ? "text-primary underline decoration-2 underline-offset-8" : "hover:text-primary"}>{dictionary.nav.shop}</Link>
           <div className="relative">
             <button type="button" aria-expanded={collectionsOpen} aria-haspopup="true" aria-current={collectionsActive ? "page" : undefined} onClick={() => setCollectionsOpen((open) => !open)} className={`inline-flex min-h-11 items-center gap-1 ${collectionsActive ? "text-primary underline decoration-2 underline-offset-8" : "hover:text-primary"}`}>
               {dictionary.nav.collections}<Icon name="chevron" className={`h-3 w-3 transition-transform ${collectionsOpen ? "-rotate-90" : "rotate-90"}`} />
@@ -205,12 +233,12 @@ export function Navbar({ locale, dictionary, children }: { locale: Locale; dicti
           </div>
           <button type="button" onClick={switchLanguage} className="grid h-11 min-w-11 place-items-center rounded-full border border-border px-2 text-sm font-bold text-primary" aria-label={`${dictionary.common.language}: ${otherLocale === "ar" ? "AR" : "EN (English)"}`}><span lang={otherLocale}>{otherLocale === "ar" ? "AR" : "EN"}</span></button>
           
-          <Link href={accountHref} className="hidden h-11 w-11 place-items-center md:grid" aria-label={accountLabel}><Icon name="user" className="h-5 w-5" /></Link>
-          <Link href={`/${locale}/wishlist`} className="relative hidden h-11 w-11 place-items-center lg:grid" aria-label={dictionary.nav.wishlist}>
+          <Link prefetch={homePage ? false : undefined} href={accountHref} className="hidden h-11 w-11 place-items-center md:grid" aria-label={accountLabel}><Icon name="user" className="h-5 w-5" /></Link>
+          <Link prefetch={homePage ? false : undefined} href={`/${locale}/wishlist`} className="relative hidden h-11 w-11 place-items-center lg:grid" aria-label={dictionary.nav.wishlist}>
             <Icon name="heart" className="h-5 w-5" />
             {wishlistCount > 0 ? <span className="absolute end-1 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-white">{wishlistCount}</span> : null}
           </Link>
-          <Link href={`/${locale}/cart`} className="relative hidden h-11 w-11 place-items-center md:grid" aria-label={`${dictionary.nav.bag}, ${count}`}>
+          <Link prefetch={homePage ? false : undefined} href={`/${locale}/cart`} className="relative hidden h-11 w-11 place-items-center md:grid" aria-label={`${dictionary.nav.bag}, ${count}`}>
             <Icon key={`cart-icon-${count}`} name="bag" className={`h-5 w-5 ${count > 0 ? "cart-icon-bump" : ""}`} />
             {count > 0 ? <span style={{ fontSize: '10px', justifyContent: 'center', alignItems: 'center' }} key={`cart-count-${count}`} className="cart-count-pop absolute end-0 top-0 grid h-5 min-w-5  rounded-full bg-primary px-1 text-white" aria-live="polite">{count}</span> : null}
           </Link>

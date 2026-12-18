@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { CURRENCY, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { getProduct } from "@/lib/api/products";
+import { getProduct, getRelated, getReviews } from "@/lib/api/products";
+import { mockMode } from "@/lib/api/client";
+import { StoreReviews } from "@/components/product/StoreReviews";
 import { Rating } from "@/components/ui/Rating";
 import { ProductActions } from "@/components/product/ProductActions";
 import { ProductGallery } from "@/components/product/ProductGallery";
@@ -33,10 +35,11 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
   const description = locale === "ar" ? product.description_ar : product.description_en;
   const defaultSize = getDefaultSize(product);
   const isArabic = locale === "ar";
-  const relatedProducts = products
+  const reviewPage = mockMode ? null : await getReviews(slug);
+  const relatedProducts = mockMode ? products
     .filter((item) => item.slug !== product.slug)
     .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category) || b.salesCount - a.salesCount)
-    .slice(0, 4);
+    .slice(0, 4) : (await getRelated(slug)).slice(0, 4);
 
   return (
     <div className="py-2 pb-28 md:py-8 md:pb-8">
@@ -48,12 +51,12 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
         image: product.images.map((image) => new URL(image, process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").toString()),
         offers: { "@type":"Offer", priceCurrency:CURRENCY, price:defaultSize?.price ?? product.price, availability:(defaultSize?.inStock ?? product.inStock) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
         aggregateRating: { "@type":"AggregateRating", ratingValue:product.rating, reviewCount:product.reviewCount },
-      }) }} />
+      }).replace(/</g, "\\u003c") }} />
       <div className="product-page container-shell">
       <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 md:gap-10">
         <ProductGallery name={name} images={product.images} />
         <section className="min-w-0 md:sticky md:top-24 md:self-start">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">{isArabic ? "مكياج · نباتي · للاستخدام اليومي" : `${product.category} · Vegan${defaultSize ? ` · ${defaultSize.label_en}` : ""}`}</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">{product.categoryName?.[locale] ?? (isArabic ? "مكياج" : product.category)}</p>
           {product.badges[0] ? <span className="mb-2 inline-block rounded-full bg-blush px-3 py-1 text-xs font-bold text-primary">{product.badges[0]}</span> : null}
           <h1 className="text-[26px] font-bold leading-tight md:text-3xl">{name}</h1>
           <div className="mt-2"><Rating value={product.rating} count={product.reviewCount} locale={locale} /></div>
@@ -61,15 +64,13 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
           <div className="mt-4"><ProductActions product={product} locale={locale} dictionary={dictionary} /></div>
 
           <section className="mt-5 rounded-2xl border border-border bg-white p-4">
-            <div className="flex items-center justify-between"><h2 className="text-sm font-bold">{dictionary.product.ingredients}</h2><button type="button" className="text-xs font-semibold text-primary">{isArabic ? "القائمة كاملة" : "Full list"} ›</button></div>
-            <p className="mt-3 text-xs leading-5 text-muted">{isArabic ? "مزيج ناعم من الزيوت النباتية المغذية. خالٍ من العطور ومصمم ليمنح البشرة إحساساً مريحاً." : "A cushiony blend of nourishing plant oils that keeps the finish comfortable. Fragrance-free and formulated without drying alcohols."}</p>
-            <ul className="mt-3 flex flex-wrap gap-1.5">{product.ingredients.map((ingredient) => <li key={ingredient} className="rounded-full bg-blush-light px-2.5 py-1.5 text-xs">{ingredient}</li>)}</ul>
-            <p className="mt-3 text-xs text-muted">{isArabic ? "نباتي وخالٍ من القسوة، ومختبر من أطباء الجلد." : "Vegan, cruelty-free and dermatologist tested."}</p>
+            <h2 className="text-sm font-bold">{dictionary.product.ingredients}</h2>
+            <ul className="mt-3 flex flex-wrap gap-1.5">{(isArabic ? product.ingredientsAr ?? product.ingredients : product.ingredients).map((ingredient) => <li key={ingredient} className="rounded-full bg-blush-light px-2.5 py-1.5 text-xs">{ingredient}</li>)}</ul>
           </section>
 
         </section>
       </div>
-      <section className="mt-8 min-w-0 md:mt-10">
+      {reviewPage ? <StoreReviews slug={slug} reviews={reviewPage} locale={locale} dictionary={dictionary} /> : <section className="mt-8 min-w-0 md:mt-10">
         <div className="mb-3 flex items-center justify-between"><h2 className="text-base font-bold">{dictionary.product.reviews} <span className="rounded-full bg-blush px-2 py-0.5 text-xs">{product.reviewCount.toLocaleString(locale)}</span></h2><button type="button" className="text-xs font-semibold text-primary">{isArabic ? "عرض الكل" : "See all"} ›</button></div>
         <div className="grid grid-cols-[84px_1fr] items-center gap-3 rounded-2xl border border-border bg-white p-3 md:max-w-2xl">
           <div><p className="text-3xl font-bold leading-none">{product.rating.toFixed(1)}</p><p className="mt-1 text-xs tracking-wide text-primary">☆☆☆☆☆</p><p className="text-xs text-muted">{product.reviewCount.toLocaleString(locale)} {isArabic ? "تقييم" : "reviews"}</p></div>
@@ -116,7 +117,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
             ]}
           />
         </div>
-      </section>
+      </section>}
       </div>
       <RelatedProducts products={relatedProducts} locale={locale} dictionary={dictionary} />
     </div>

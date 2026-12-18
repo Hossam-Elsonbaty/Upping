@@ -9,6 +9,9 @@ describe("currency formatting", () => {
 
     expect(formatCurrency(1200, "en")).toBe("EGP 1,200");
     expect(formatCurrency(1200, "ar")).toBe("1,200 ج.م");
+    expect(formatCurrency(1200.5, "en")).toBe("EGP 1,200.50");
+    expect(formatCurrency(1200.5, "ar")).toBe("1,200.50 ج.م");
+    expect(formatCurrency(99.99, "en")).toBe("EGP 99.99");
     expect(formatCurrency(1200, "en")).not.toMatch(/[\u0660-\u0669]/);
     expect(formatCurrency(1200, "ar")).not.toMatch(/[\u0660-\u0669]/);
   });

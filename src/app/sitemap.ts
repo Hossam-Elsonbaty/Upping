@@ -1,8 +1,14 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/lib/i18n/config";
-import { products } from "@/mocks/products";
+import { getProducts } from "@/lib/api/products";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const first = await getProducts({ page: 1, limit: 48 });
+  const rest = await Promise.all(Array.from({ length: Math.max(0, first.pages - 1) }, (_, index) =>
+    getProducts({ page: index + 2, limit: 48 })));
+  const products = [first, ...rest].flatMap((page) => page.items);
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const routes = ["", "/shop", "/offers", "/best-sellers", "/sign-in", "/sign-up", "/account", "/wishlist", "/cart", "/checkout"];
   const entries: MetadataRoute.Sitemap = [];

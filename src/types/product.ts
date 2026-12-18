@@ -6,20 +6,10 @@ export interface ProductSize {
   price: number;
   compareAtPrice?: number;
   inStock: boolean;
+  discountPercent?: number;
 }
 
-export type Brand =
-  | "Upping Studio"
-  | "Velour"
-  | "Bloomlab"
-  | "Aura Atelier"
-  | "Rosewater Lab"
-  | "Mallow Beauty"
-  | "Lumière"
-  | "Soft Ritual"
-  | "Kindred Skin"
-  | "Petal & Co."
-  | "Sunday Muse";
+export type Brand = string;
 
 export interface Product {
   id: string;
@@ -35,15 +25,20 @@ export interface Product {
   rating: number;
   reviewCount: number;
   images: string[];
-  category: "Lips" | "Face" | "Eyes" | "Skincare";
+  category: string;
+  categoryName?: { en: string; ar: string };
   collections?: ("bundles-kits")[];
-  brand: Brand;
-  skinTypes: ("Dry" | "Oily" | "Combination" | "Sensitive")[];
+  brand: string;
+  brandAr?: string;
+  skinTypes: string[];
   sizes: ProductSize[];
   defaultSizeId?: string;
   badges: Badge[];
   inStock: boolean;
   ingredients: string[];
+  ingredientsAr?: string[];
+  maxPerOrder?: number;
+  discountPercent?: number;
   createdAt: string;
   salesCount: number;
 }

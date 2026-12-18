@@ -11,10 +11,11 @@ interface ProductCardProps {
   locale: Locale;
   dictionary: Dictionary;
   priority?: boolean;
+  prefetch?: boolean;
   width?: "grid" | "scroller";
 }
 
-export function ProductCard({ product, locale, dictionary, priority = false, width = "grid" }: ProductCardProps) {
+export function ProductCard({ product, locale, dictionary, priority = false, prefetch, width = "grid" }: ProductCardProps) {
   const name = locale === "ar" ? product.name_ar : product.name_en;
   const tagline = locale === "ar" ? product.tagline_ar : product.tagline_en;
   const sizes = width === "scroller"
@@ -24,23 +25,24 @@ export function ProductCard({ product, locale, dictionary, priority = false, wid
   return (
     <article className={`product-card group relative flex min-w-0 self-stretch flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-sm ${width === "scroller" ? "w-[min(82vw,320px)] shrink-0 snap-start lg:w-full lg:shrink" : "w-full"}`}>
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-white">
-        <Link href={`/${locale}/product/${product.slug}`} aria-label={name} className="absolute inset-0">
-          <Image
+        <Link prefetch={prefetch} href={`/${locale}/product/${product.slug}`} aria-label={name} className="absolute inset-0">
+          {product.images[0] && <Image
             src={product.images[0]}
             alt={name}
+            unoptimized={product.images[0].startsWith("/api/")}
             fill
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined}
             sizes={sizes}
             data-image-settle
             className="product-card-image"
-          />
+          />}
         </Link>
       </div>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         {tagline ? <p className="mb-1 truncate text-[10px] font-semibold text-primary">{tagline}</p> : null}
         <h3 className="line-clamp-2 min-h-10 text-sm font-bold leading-5 text-plum">
-          <Link href={`/${locale}/product/${product.slug}`} className="hover:text-primary">{name}</Link>
+          <Link prefetch={prefetch} href={`/${locale}/product/${product.slug}`} className="hover:text-primary">{name}</Link>
         </h3>
         <div className="mt-2">
           <Rating value={product.rating} count={product.reviewCount} locale={locale} variant="card" />

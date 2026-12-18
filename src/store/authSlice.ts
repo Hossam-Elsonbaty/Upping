@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-export interface DemoUser { name: string; email: string }
+export interface DemoUser { name: string; email: string; id?: string; phone?: string; emailVerified?: boolean }
 interface AuthState { user: DemoUser | null; hydrated: boolean }
 
 const authSlice = createSlice({

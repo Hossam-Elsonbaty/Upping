@@ -11,6 +11,9 @@ import { localeAlternates } from "@/lib/i18n/metadata";
 import { getLocaleDocumentAttributes } from "@/lib/i18n/documentAttributes";
 import { ToastProvider } from "@/components/ui/ToastViewport";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
+import { getAnnouncements, getCategories, getConfig, getServerSession } from "@/lib/api/products";
+import { mockMode } from "@/lib/api/client";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -43,21 +46,25 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "ar";
-  const dictionary = await getDictionary(locale);
+  const [dictionary, config, announcements, user, categories] = await Promise.all([
+    getDictionary(locale), getConfig(), mockMode ? [] : getAnnouncements(), mockMode ? null : getServerSession(),
+    mockMode ? undefined : getCategories(),
+  ]);
   const documentAttributes = getLocaleDocumentAttributes(locale);
 
   return (
     <html {...documentAttributes} data-scroll-behavior="smooth" className={`${inter.variable} ${arabic.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <StoreProvider>
+        <StoreProvider initialUser={user}>
           <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={locale === "ar" ? "font-arabic" : "font-latin"}>
             <ToastProvider locale={locale} dictionary={dictionary}>
               <a href="#main-content" className="fixed start-4 top-3 z-[100] -translate-y-20 rounded-full bg-primary px-4 py-3 text-white focus:translate-y-0">Skip to content</a>
+              <AnnouncementBar items={announcements} locale={locale} />
               <Navbar locale={locale} dictionary={dictionary}>
                 <main id="main-content" tabIndex={-1} className="min-h-[70vh] pb-20 md:pb-0">{children}</main>
-                <Footer locale={locale} dictionary={dictionary} />
+                <Footer locale={locale} dictionary={dictionary} categories={categories} />
               </Navbar>
-              <WhatsAppButton locale={locale} dictionary={dictionary} />
+              <WhatsAppButton locale={locale} dictionary={dictionary} number={config.whatsAppNumber} />
               <StorefrontMotion />
             </ToastProvider>
           </div>

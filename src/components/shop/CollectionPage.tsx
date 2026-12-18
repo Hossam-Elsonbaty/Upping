@@ -1,19 +1,20 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
-import { getCollectionProducts, type CollectionKind } from "@/lib/api/products";
+import { getCollectionProducts, getProducts, type CollectionKind } from "@/lib/api/products";
 import { products } from "@/mocks/products";
+import { mockMode } from "@/lib/api/client";
+import type { Product } from "@/types/product";
 import { ProductCard } from "@/components/product/ProductCard";
 import { CollectionSort } from "@/components/shop/CollectionSort";
 
 const pageSize = 6;
 
-function getSortedProducts(collection: CollectionKind, sort: string) {
-  const items = getCollectionProducts(collection, products);
+function getSortedProducts(items: Product[], sort: string) {
   return items.sort((a, b) => {
     if (sort === "discount") {
-      const discountA = a.compareAtPrice ? 1 - a.price / a.compareAtPrice : 0;
-      const discountB = b.compareAtPrice ? 1 - b.price / b.compareAtPrice : 0;
+      const discountA = a.discountPercent ?? (a.compareAtPrice ? (1 - a.price / a.compareAtPrice) * 100 : 0);
+      const discountB = b.discountPercent ?? (b.compareAtPrice ? (1 - b.price / b.compareAtPrice) * 100 : 0);
       return discountB - discountA;
     }
     if (sort === "sales") return b.salesCount - a.salesCount;
@@ -31,7 +32,7 @@ export function getCollectionCopy(collection: CollectionKind, dictionary: Dictio
     : { title: dictionary.collection.bestSellersTitle, description: dictionary.collection.bestSellersDescription, subtitle: dictionary.collection.bestSellersSubtitle };
 }
 
-export function CollectionPage({
+export async function CollectionPage({
   locale,
   collection,
   page,
@@ -47,7 +48,15 @@ export function CollectionPage({
   const defaultSort = collection === "offers" ? "discount" : "sales";
   const activeSort = sort || defaultSort;
   const { title, subtitle } = getCollectionCopy(collection, dictionary);
-  const sorted = getSortedProducts(collection, activeSort);
+  let items: Product[];
+  if (mockMode) items = getCollectionProducts(collection, products);
+  else {
+    const first = await getProducts({ collection, page: 1, limit: 48 });
+    const remaining = await Promise.all(Array.from({ length: Math.max(0, first.pages - 1) }, (_, index) =>
+      getProducts({ collection, page: index + 2, limit: 48 })));
+    items = [first, ...remaining].flatMap((result) => result.items);
+  }
+  const sorted = activeSort === defaultSort ? items : getSortedProducts(items, activeSort);
   const visible = sorted.slice(0, page * pageSize);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const itemList = sorted.map((product, index) => ({
@@ -69,7 +78,7 @@ export function CollectionPage({
         itemListOrder: "https://schema.org/ItemListOrderDescending",
         numberOfItems: sorted.length,
         itemListElement: itemList,
-      }) }} />
+      }).replace(/</g, "\\u003c") }} />
       <nav aria-label={locale === "ar" ? "مسار التنقل" : "Breadcrumb"} className="mb-4 text-xs text-muted">
         <ol className="flex items-center gap-2">
           <li><Link href={`/${locale}`} className="hover:text-primary">{dictionary.collection.home}</Link></li>

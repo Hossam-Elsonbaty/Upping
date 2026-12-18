@@ -1,12 +1,13 @@
 import Link from "next/link";
+import type { StoreSchema } from "@/lib/api/client";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 
-export function Footer({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
+export function Footer({ locale, dictionary, categories }: { locale: Locale; dictionary: Dictionary; categories?: StoreSchema<"StoreTaxonomy">[] }) {
   const isArabic = locale === "ar";
-  const shopLinks = isArabic
+  const shopLinks = categories?.map((row) => [row.name[locale], row.slug]) ?? (isArabic
     ? [["العناية بالبشرة", "Skincare"], ["المكياج", "Face"], ["الشعر", "Eyes"], ["العطور", "Lips"]]
-    : [["Skincare", "Skincare"], ["Makeup", "Face"], ["Hair", "Eyes"], ["Fragrance", "Lips"]];
+    : [["Skincare", "Skincare"], ["Makeup", "Face"], ["Hair", "Eyes"], ["Fragrance", "Lips"]]);
   const helpLinks = isArabic
     ? [["الشحن", "shipping"], ["الإرجاع", "returns"], ["تواصل معنا", "contact"], ["الأسئلة الشائعة", "faq"]]
     : [["Shipping", "shipping"], ["Returns", "returns"], ["Contact", "contact"], ["FAQ", "faq"]];
@@ -32,7 +33,7 @@ export function Footer({ locale, dictionary }: { locale: Locale; dictionary: Dic
           <section>
             <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.14em]">{dictionary.footer.shop}</h2>
             <ul className="space-y-1">
-              {shopLinks.map(([label, category]) => <li key={category}><Link className="text-xs text-muted" href={`/${locale}/shop?category=${category}`}>{label}</Link></li>)}
+              {shopLinks.map(([label, category]) => <li key={category}><Link className="text-xs text-muted" href={`/${locale}/shop?category=${encodeURIComponent(category)}`}>{label}</Link></li>)}
             </ul>
           </section>
           <section>
@@ -44,7 +45,10 @@ export function Footer({ locale, dictionary }: { locale: Locale; dictionary: Dic
           <section>
             <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.14em]">{dictionary.footer.help}</h2>
             <ul className="space-y-1">
-              {helpLinks.map(([label, section]) => <li key={section}><Link className="text-xs text-muted" href={`/${locale}/account?section=support`}>{label}</Link></li>)}
+              {categories ? <>
+                <li><Link className="text-xs text-muted" href={`/${locale}/track-order`}>{isArabic ? "تتبع الطلب" : "Track order"}</Link></li>
+                <li><a className="text-xs text-muted" href="mailto:hello@upping.com">{isArabic ? "تواصل معنا" : "Contact"}</a></li>
+              </> : helpLinks.map(([label, section]) => <li key={section}><Link className="text-xs text-muted" href={`/${locale}/account?section=support`}>{label}</Link></li>)}
             </ul>
           </section>
         </div>
@@ -52,7 +56,7 @@ export function Footer({ locale, dictionary }: { locale: Locale; dictionary: Dic
         <section className="border-b border-border py-4">
           <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.14em]">{isArabic ? "دفع آمن" : "Secure payment"}</h2>
           <ul className="flex flex-wrap gap-1.5 text-xs font-semibold text-muted">
-            {["VISA", "MC", "AMEX", "PAYPAL"].map((method) => <li key={method} className="rounded border border-border bg-white px-2 py-1">{method}</li>)}
+            {(categories ? [dictionary.checkout.cod] : ["VISA", "MC", "AMEX", "PAYPAL"]).map((method) => <li key={method} className="rounded border border-border bg-white px-2 py-1">{method}</li>)}
           </ul>
         </section>
 

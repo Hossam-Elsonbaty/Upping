@@ -54,7 +54,7 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
           <ul className="space-y-2.5">
             {items.map((item) => (
               <li key={`${item.productId}-${item.sizeId ?? item.size ?? ""}`} className="grid grid-cols-[68px_minmax(0,1fr)] gap-3 rounded-2xl border border-border bg-white p-2.5 sm:grid-cols-[72px_minmax(0,1fr)]">
-                <div className="relative aspect-square overflow-hidden rounded-xl bg-blush"><Image src={item.image} alt={item.name} fill unoptimized sizes="72px" className="object-cover" /></div>
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-blush"><Image src={item.image || "/favicon.ico"} alt={item.name ?? ""} fill unoptimized sizes="72px" className="object-cover" /></div>
                 <div className="min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0"><h2 className="truncate text-xs font-bold">{item.name}</h2>{item.size ? <p className="mt-1 text-[10px] text-primary">{item.size}</p> : null}</div>
@@ -62,7 +62,7 @@ export function CartView({ locale, dictionary }: { locale: Locale; dictionary: D
                   </div>
                   <div className="mt-1.5 flex items-end justify-between gap-2">
                     <QuantityStepper compact value={item.quantity} onChange={(nextQuantity) => dispatch(setQuantity({ productId:item.productId, sizeId:item.sizeId, size:item.size, quantity:nextQuantity }))} label={`${item.name}${item.size ? `, ${item.size}` : ""}`} />
-                    <span className="text-xs font-bold"><Price value={item.price * item.quantity} locale={locale} /></span>
+                    <span className="text-xs font-bold"><Price value={(item.price ?? 0) * item.quantity} locale={locale} /></span>
                   </div>
                 </div>
               </li>

@@ -4,6 +4,8 @@ import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { formatDate } from "@/lib/i18n/format";
 import { products } from "@/mocks/products";
+import { mockMode } from "@/lib/api/client";
+import { StoreAccount } from "@/components/account/StoreAccount";
 import { Icon } from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import { localeAlternates } from "@/lib/i18n/metadata";
@@ -23,6 +25,13 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
   const query = await searchParams;
   const section = typeof query.section === "string" ? query.section : "orders";
   const isArabic = locale === "ar";
+  if (!mockMode) {
+    const page = Number(query.page);
+    return <StoreAccount locale={locale} dictionary={dictionary}
+      section={["profile", "addresses"].includes(section) ? section : "orders"}
+      orderNumber={typeof query.order === "string" ? query.order : undefined}
+      page={Number.isSafeInteger(page) && page > 0 ? page : 1} />;
+  }
   const savedProducts = products.slice(0, 3);
   const historyProducts = [products[0], products[3], products[1]];
   const trackingSteps = isArabic

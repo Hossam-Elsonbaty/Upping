@@ -15,6 +15,7 @@ type MobileTabBarProps = {
 
 export function MobileTabBar({ locale, dictionary, accountHref, cartCount }: MobileTabBarProps) {
   const pathname = usePathname();
+  const home = pathname === `/${locale}`;
   if (pathname === `/${locale}/checkout`) return null;
 
   const tabs = [
@@ -30,7 +31,7 @@ export function MobileTabBar({ locale, dictionary, accountHref, cartCount }: Mob
       {tabs.map((tab) => {
         const className = `flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] ${tab.active ? "font-bold text-primary" : "text-muted"}`;
         const isCart = tab.icon === "bag";
-        return <Link key={tab.label} href={tab.href} aria-current={tab.active ? "page" : undefined} aria-label={isCart ? `${tab.label}, ${cartCount}` : undefined} className={className}>
+        return <Link prefetch={home ? false : undefined} key={tab.label} href={tab.href} aria-current={tab.active ? "page" : undefined} aria-label={isCart ? `${tab.label}, ${cartCount}` : undefined} className={className}>
           <span className="relative">
             <Icon key={isCart ? `cart-icon-${cartCount}` : tab.icon} name={tab.icon} className={`h-5 w-5 ${isCart && cartCount > 0 ? "cart-icon-bump" : ""}`} />
             {isCart && cartCount > 0 ? <span style={{ fontSize: '10px', justifyContent: 'center', alignItems: 'center' }} key={`cart-count-${cartCount}`} aria-hidden="true" className="cart-count-pop absolute -end-2 -top-1 grid h-4 w-4  rounded-full bg-primary px-0.5  text-white">{cartCount}</span> : null}

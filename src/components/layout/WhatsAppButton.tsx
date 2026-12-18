@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { products } from "@/mocks/products";
-import { WHATSAPP_NUMBER, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
+import { mockMode } from "@/lib/api/client";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 
 const subscribeToOrigin = (callback: () => void) => {
@@ -13,11 +14,11 @@ const subscribeToOrigin = (callback: () => void) => {
 const getBrowserOrigin = () => window.location.origin;
 const getServerOrigin = () => "http://localhost:3000";
 
-export function WhatsAppButton({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
+export function WhatsAppButton({ locale, dictionary, number }: { locale: Locale; dictionary: Dictionary; number: string }) {
   const pathname = usePathname();
   const origin = useSyncExternalStore(subscribeToOrigin, getBrowserOrigin, getServerOrigin);
   const productSlug = pathname.startsWith(`/${locale}/product/`) ? pathname.split("/").at(-1) : undefined;
-  const product = products.find((item) => item.slug === productSlug);
+  const product = mockMode ? products.find((item) => item.slug === productSlug) : undefined;
 
   if (pathname === `/${locale}/checkout`) return null;
 
@@ -25,13 +26,13 @@ export function WhatsAppButton({ locale, dictionary }: { locale: Locale; diction
     ? "مرحباً Upping، أحتاج مساعدة بخصوص طلب أو منتج."
     : "Hello Upping, I need help with my order or a product.";
   const productPageUrl = new URL(pathname, origin).toString();
-  const productMessage = product
-    ? `${message}\n${locale === "ar" ? product.name_ar : product.name_en}\n${productPageUrl}`
+  const productMessage = productSlug
+    ? [message, product && (locale === "ar" ? product.name_ar : product.name_en), productPageUrl].filter(Boolean).join("\n")
     : message;
-  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(productMessage)}`;
+  const href = `https://wa.me/${number}?text=${encodeURIComponent(productMessage)}`;
 
   return (
-    <div role="region" aria-label={dictionary.whatsapp.label} className={`whatsapp-widget ${product ? "product-whatsapp bottom-44 md:bottom-4" : "bottom-20 md:bottom-4"} fixed start-4 z-[60]`}>
+    <div role="region" aria-label={dictionary.whatsapp.label} className={`whatsapp-widget ${productSlug ? "product-whatsapp bottom-44 md:bottom-4" : "bottom-20 md:bottom-4"} fixed start-4 z-[60]`}>
       <a
         href={href}
         target="_blank"

@@ -3,24 +3,35 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useStore } from "react-redux";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 import { signIn } from "@/store/authSlice";
 import { mockLogin, mockRegister } from "@/lib/api/auth";
+import { mockMode, StoreError } from "@/lib/api/client";
+import { storeErrorMessage } from "@/lib/api/errors";
+import { login, register } from "@/lib/api/store";
+import { syncWishlist } from "@/store/Provider";
+import { hydrateWishlist } from "@/store/wishlistSlice";
+import type { AppStore } from "@/store";
 import { isValidEmail, isValidPhone } from "@/lib/utils/validators";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { startOtpCooldown } from "@/lib/otp-state";
+import { Turnstile, useTurnstile } from "./Turnstile";
 import { Icon } from "@/components/ui/Icon";
 
 export function AuthCard({ locale, dictionary, mode }: { locale: Locale; dictionary: Dictionary; mode: "sign-in"|"sign-up" }) {
   const dispatch = useDispatch();
   const router = useRouter();
+  const store = useStore.withTypes<AppStore>()();
+  const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [errors, setErrors] = useState<Record<string,string>>({});
   const [submitError, setSubmitError] = useState("");
   const isSignUp = mode === "sign-up";
+  const challenge = useTurnstile();
 
   const validate = (data: FormData) => {
     const next: Record<string,string> = {};
@@ -43,6 +54,7 @@ export function AuthCard({ locale, dictionary, mode }: { locale: Locale; diction
     <div className="container-shell flex min-h-[70vh] items-center justify-center py-12">
       <form noValidate className="w-full max-w-[440px] rounded-3xl border border-border bg-white p-6 shadow-sm sm:p-8" onSubmit={async (event) => {
         event.preventDefault();
+        if (!challenge.ready || pending) return;
         setSubmitError("");
         const data = new FormData(event.currentTarget);
         const next = validate(data);
@@ -52,9 +64,30 @@ export function AuthCard({ locale, dictionary, mode }: { locale: Locale; diction
           return;
         }
         const credentials = { name:String(data.get("name") || ""), email:String(data.get("email") || "").trim(), phone:String(data.get("phone") || ""), password:String(data.get("password") || "") };
-        const result = isSignUp ? await mockRegister(credentials) : await mockLogin(credentials);
-        dispatch(signIn(result.user));
-        router.push(`/${locale}/account`);
+        setPending(true);
+        try {
+          if (mockMode) {
+            const result = isSignUp ? await mockRegister(credentials) : await mockLogin(credentials);
+            dispatch(signIn(result.user));
+          } else {
+            const user = isSignUp
+              ? await register({ ...credentials, locale, newsletter: false }, challenge.token)
+              : await login({ email: credentials.email, password: credentials.password }, challenge.token);
+            if (isSignUp) startOtpCooldown("verification", user.email);
+            const guestIds = store.getState().wishlist;
+            dispatch(signIn(user));
+            try {
+              dispatch(hydrateWishlist(await syncWishlist(guestIds)));
+            } catch {
+              // Keep the persisted guest list available for a retry on reload.
+            }
+          }
+          router.push(`/${locale}/${isSignUp && !mockMode ? "verify-email" : "account"}`);
+        } catch (error) {
+          if (error instanceof StoreError && error.status === 401) {
+            setSubmitError(locale === "ar" ? "تحققي من البريد الإلكتروني وكلمة المرور." : "Check your email and password.");
+          } else setSubmitError(storeErrorMessage(error, locale));
+        } finally { challenge.reset(); setPending(false); }
       }}>
         <h1 className="mb-6 text-center text-3xl font-bold">{isSignUp ? dictionary.auth.signUp : dictionary.auth.signIn}</h1>
         {submitError ? <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{submitError}</p> : null}
@@ -70,9 +103,10 @@ export function AuthCard({ locale, dictionary, mode }: { locale: Locale; diction
             <div className="relative"><Input id="confirm" name="confirm" label={dictionary.auth.confirm} type={showConfirm ? "text" : "password"} autoComplete="new-password" error={errors.confirm} /><button type="button" onClick={() => setShowConfirm((value) => !value)} className="absolute end-3 top-[38px] grid h-9 w-9 place-items-center" aria-label="Toggle confirm password"><Icon name={showConfirm ? "close" : "eye"} className="h-4 w-4" /></button></div>
             <label className="flex min-h-11 items-start gap-3 text-sm"><input type="checkbox" name="terms" aria-describedby={errors.terms ? "terms-error" : undefined} className="mt-1" /><span>{dictionary.auth.terms}</span></label>
             {errors.terms ? <p id="terms-error" role="alert" className="text-xs text-red-700">{errors.terms}</p> : null}
-          </> : <div className="text-end"><Link href={`/${locale}/sign-in`} className="text-sm text-primary underline">{dictionary.auth.forgot}</Link></div>}
+          </> : <div className="text-end"><Link href={`/${locale}/${mockMode ? "sign-in" : "forgot-password"}`} className="text-sm text-primary underline">{dictionary.auth.forgot}</Link></div>}
         </div>
-        <Button type="submit" className="mt-6 w-full">{isSignUp ? dictionary.auth.signUp : dictionary.auth.signIn}</Button>
+        {challenge.enabled && <div className="mt-4"><Turnstile action={isSignUp ? "register" : "login"} locale={locale} challenge={challenge} /></div>}
+        <Button type="submit" disabled={pending || !challenge.ready} className="mt-6 w-full">{isSignUp ? dictionary.auth.signUp : dictionary.auth.signIn}</Button>
         <p className="mt-5 text-center text-sm text-muted">{isSignUp ? dictionary.auth.haveAccount : dictionary.auth.newHere} <Link href={`/${locale}/${isSignUp ? "sign-in" : "sign-up"}`} className="font-bold text-primary underline">{isSignUp ? dictionary.auth.signIn : dictionary.auth.signUp}</Link></p>
       </form>
     </div>

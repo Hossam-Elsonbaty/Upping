@@ -4,13 +4,23 @@ import Link from "next/link";
 import { useSelector } from "react-redux";
 import type { Locale } from "@/lib/i18n/config";
 import type { RootState } from "@/store";
-import { products } from "@/mocks/products";
+import { useEffect, useState } from "react";
+import { lookupProducts } from "@/lib/api/discovery";
+import type { Product } from "@/types/product";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/Button";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 
 export function WishlistView({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
   const ids = useSelector((state: RootState) => state.wishlist);
+  const [products, setProducts] = useState<Product[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    lookupProducts(ids, controller.signal).then((result) => {
+      if (!controller.signal.aborted) setProducts(result);
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [ids]);
   const saved = products.filter((product) => ids.includes(product.id));
 
   return <div className="product-section-shell py-8">

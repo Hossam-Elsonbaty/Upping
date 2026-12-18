@@ -10,7 +10,7 @@ export interface ReviewCarouselItem {
   review: string;
   image: string;
   productName?: string;
-  verifiedLabel: string;
+  verifiedLabel?: string;
   timeLabel?: string;
 }
 
@@ -74,6 +74,7 @@ export function ReviewCarousel({
               <div className="relative aspect-square overflow-hidden rounded-xl bg-blush">
                 <Image
                   src={item.image}
+                  unoptimized={item.image.startsWith("/api/")}
                   alt={item.productName ? `${item.productName} product used in this review` : `${item.name} reviewed product`}
                   fill
                   sizes="(max-width: 767px) 112px, 132px"
@@ -91,7 +92,7 @@ export function ReviewCarousel({
               <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blush text-xs font-bold text-primary">{item.name[0]}</span>
               <span className="min-w-0 text-xs font-bold">
                 <span className="block truncate">{item.name}</span>
-                <span className="mt-0.5 block font-normal text-muted">◉ {item.verifiedLabel}</span>
+                {item.verifiedLabel && <span className="mt-0.5 block font-normal text-muted">◉ {item.verifiedLabel}</span>}
               </span>
             </footer>
           </article>

@@ -29,6 +29,7 @@ async function audit(page: Page, label: string) {
 
 for (const locale of ["en", "ar"] as const) {
   test(`axe storefront and error states (${locale})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`/${locale}`);
     await audit(page, `${locale} home`);
 

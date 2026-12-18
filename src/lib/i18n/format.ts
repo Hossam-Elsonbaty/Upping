@@ -14,10 +14,12 @@ export function getCurrencyLabel(locale: Locale) {
 }
 
 export function formatAmount(value: number, locale: Locale) {
+  const fractionDigits = Number.isInteger(value) ? 0 : 2;
   return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", {
     style: "decimal",
     numberingSystem: PRICE_NUMBERING_SYSTEM,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(value);
 }
 

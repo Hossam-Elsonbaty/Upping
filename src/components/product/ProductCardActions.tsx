@@ -8,6 +8,8 @@ import { getDefaultSize } from "@/types/product";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/getDictionary";
 import type { RootState } from "@/store";
+import { mockMode } from "@/lib/api/client";
+import { setWishlistItem } from "@/lib/api/store";
 import { addItem } from "@/store/cartSlice";
 import { useToast } from "@/components/ui/ToastViewport";
 import { toggleWishlist } from "@/store/wishlistSlice";
@@ -29,6 +31,9 @@ function interpolate(template: string, values: Record<string, string>) {
 export function ProductCardActions({ product, name, locale, dictionary }: ProductCardActionsProps) {
   const dispatch = useDispatch();
   const showToast = useToast();
+  const user = useSelector((state: RootState) => state.auth.user);
+  const [wishlistPending, setWishlistPending] = useState(false);
+  const [wishlistError, setWishlistError] = useState(false);
   const saved = useSelector((state: RootState) => state.wishlist.includes(product.id));
   const [selectedSizeId, setSelectedSizeId] = useState(() => getDefaultSize(product)?.id ?? "");
   const [justAdded, setJustAdded] = useState(false);
@@ -39,7 +44,7 @@ export function ProductCardActions({ product, name, locale, dictionary }: Produc
   const selectedSize = product.sizes.find((size) => size.id === selectedSizeId);
   const price = selectedSize?.price ?? product.price;
   const compareAtPrice = selectedSize ? selectedSize.compareAtPrice : product.compareAtPrice;
-  const sale = compareAtPrice && compareAtPrice > price
+  const sale = !mockMode ? (selectedSize?.discountPercent ?? product.discountPercent) : compareAtPrice && compareAtPrice > price
     ? Math.round((1 - price / compareAtPrice) * 100)
     : null;
   const inStock = product.inStock && (selectedSize?.inStock ?? true);
@@ -53,13 +58,15 @@ export function ProductCardActions({ product, name, locale, dictionary }: Produc
     if (!inStock) return;
     dispatch(addItem({
       productId: product.id,
+      ...(mockMode ? {
       slug: product.slug,
       name,
       price,
       image: product.images[0],
-      quantity: 1,
       size: selectedSize ? (locale === "ar" ? selectedSize.label_ar : selectedSize.label_en) : undefined,
       sizeId: selectedSize?.id,
+      } : { variantId: selectedSize?.id }),
+      quantity: 1,
     }));
     showToast("bag-added");
     setJustAdded(true);
@@ -67,7 +74,14 @@ export function ProductCardActions({ product, name, locale, dictionary }: Produc
     addTimer.current = window.setTimeout(() => setJustAdded(false), 900);
   };
 
-  const toggleSaved = () => {
+  const toggleSaved = async () => {
+    setWishlistError(false);
+    if (!mockMode && user) {
+      setWishlistPending(true);
+      try { await setWishlistItem(product.id, !saved); }
+      catch { setWishlistError(true); return; }
+      finally { setWishlistPending(false); }
+    }
     dispatch(toggleWishlist(product.id));
     showToast(saved ? "wishlist-removed" : "wishlist-added");
     if (!saved) {
@@ -100,11 +114,13 @@ export function ProductCardActions({ product, name, locale, dictionary }: Produc
         type="button"
         aria-label={saved ? dictionary.product.removeWishlist : dictionary.product.addWishlist}
         onClick={toggleSaved}
+        disabled={wishlistPending}
         className={`absolute end-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-primary shadow-sm transition hover:bg-white ${saved ? "!bg-primary text-white" : ""}`}
       >
         <Icon name="heart" className={`h-4 w-4 ${heartPopped ? "heart-pop" : ""}`} fill={saved ? "currentColor" : "none"} />
       </button>
       <div className="mt-auto px-3 pb-3 sm:px-4 sm:pb-4">
+        {wishlistError && <p role="alert" className="text-xs text-red-700">{locale === "ar" ? "تعذر تحديث المفضلة" : "Could not update wishlist"}</p>}
         {product.sizes.length > 0 && <div className="flex min-h-11 items-center border-t border-border py-2">
           {product.sizes.length > 1 ? (
             <fieldset className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
