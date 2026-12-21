@@ -1,25 +1,31 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
+import { unstable_cache } from "next/cache";
 import { locales } from "@/lib/i18n/config";
 import { getProducts } from "@/lib/api/products";
 
-export const dynamic = "force-dynamic";
+const getSitemapSlugs = unstable_cache(async () => {
+  const first = await getProducts({ page: 1, limit: 48 });
+  const slugs = first.items.map((product) => product.slug);
+  for (let page = 2; page <= first.pages; page += 8) {
+    const batch = await Promise.all(Array.from({ length: Math.min(8, first.pages - page + 1) }, (_, index) =>
+      getProducts({ page: page + index, limit: 48 })));
+    slugs.push(...batch.flatMap((result) => result.items.map((product) => product.slug)));
+  }
+  return slugs;
+}, ["store-sitemap-slugs"], { tags: ["products"], revalidate: 3600 });
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const first = await getProducts({ page: 1, limit: 48 });
-  const rest = await Promise.all(Array.from({ length: Math.max(0, first.pages - 1) }, (_, index) =>
-    getProducts({ page: index + 2, limit: 48 })));
-  const products = [first, ...rest].flatMap((page) => page.items);
+  await connection();
+  const slugs = await getSitemapSlugs();
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const routes = ["", "/shop", "/offers", "/best-sellers", "/sign-in", "/sign-up", "/account", "/wishlist", "/cart", "/checkout"];
   const entries: MetadataRoute.Sitemap = [];
   for (const locale of locales) {
-    for (const route of routes) {
-      if (!["/cart", "/checkout", "/account", "/wishlist", "/sign-in", "/sign-up"].includes(route)) {
-        entries.push({ url: `${base}/${locale}${route}`, changeFrequency: "weekly", priority: route === "" ? 1 : 0.8 });
-      }
+    for (const route of ["", "/shop", "/offers", "/best-sellers"]) {
+      entries.push({ url: base + "/" + locale + route, changeFrequency: "weekly" });
     }
-    for (const product of products) {
-      entries.push({ url: `${base}/${locale}/product/${product.slug}`, changeFrequency: "monthly", priority: 0.7 });
+    for (const slug of slugs) {
+      entries.push({ url: base + "/" + locale + "/product/" + slug, changeFrequency: "monthly" });
     }
   }
   return entries;

@@ -111,6 +111,8 @@ export function ShopClient({ locale, dictionary, searchParams, prices, filters, 
     dialogRef.current?.close();
   };
   const openFilters = () => dialogRef.current?.showModal();
+  const previousParams = new URLSearchParams(paramsString);
+  previousParams.set('page', String(Math.max(1, page - 1)));
   const loadMoreParams = new URLSearchParams(paramsString);
   loadMoreParams.set("page", String(page + 1));
 
@@ -248,7 +250,8 @@ export function ShopClient({ locale, dictionary, searchParams, prices, filters, 
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 lg:grid-cols-3 xl:grid-cols-4">
           {children}
         </div>
-        {hasMore ? <div className="mt-6 text-center [overflow-anchor:none]"><Link href={`/${locale}/shop?${loadMoreParams}`} scroll={false} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary bg-transparent px-5 text-sm font-semibold text-primary transition hover:bg-blush-light md:w-auto">{dictionary.shop.loadMore}</Link></div> : null}
+        {page > 1 && <Link href={"/" + locale + "/shop?" + previousParams} className="mt-4 inline-block text-primary">{locale === "ar" ? "الصفحة السابقة" : "Previous page"}</Link>}
+        {hasMore ? <div className="mt-6 text-center [overflow-anchor:none]"><Link href={`/${locale}/shop?${loadMoreParams}`} scroll={false} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary bg-transparent px-5 text-sm font-semibold text-primary transition hover:bg-blush-light md:w-auto">{locale === "ar" ? "الصفحة التالية" : "Next page"}</Link></div> : null}
         <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-blush-light px-3 py-3 text-center text-[9px] leading-4 text-plum sm:text-[10px]">
           <div className="flex items-center justify-center gap-1"><Icon name="truck" className="h-4 w-4 shrink-0 text-primary" /><span>{locale === "ar" ? <>شحن مجاني فوق <Price value={threshold} locale={locale} /></> : <>Free shipping<br />over <Price value={threshold} locale={locale} /></>}</span></div>
           <div className="flex items-center justify-center gap-1"><Icon name="leaf" className="h-4 w-4 shrink-0 text-primary" /><span>{locale === "ar" ? "تركيبات خالية من القسوة" : <>Cruelty-free<br />formulas</>}</span></div>

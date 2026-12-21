@@ -103,7 +103,7 @@ export function ReviewCarousel({
           <button type="button" aria-label={isArabic ? "المراجعة السابقة" : "Previous review"} onClick={() => scrollToReview(active - 1)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-white text-primary">
             <Icon name="chevron" className={`h-4 w-4 ${isArabic ? "" : "rotate-180"}`} />
           </button>
-          <div className="flex gap-1.5" aria-label={isArabic ? "اختيار مراجعة" : "Choose review"}>
+          <div role="group" className="flex gap-1.5" aria-label={isArabic ? "اختيار مراجعة" : "Choose review"}>
             {items.map((item, index) => (
               <button
                 key={`${item.name}-dot-${index}`}

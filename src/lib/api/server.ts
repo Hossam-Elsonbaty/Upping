@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { privacyFindings } from "./privacy.mjs";
 import { readStoreResponse, storePrefix } from "./client";
 
 export async function customerCookie() {
@@ -13,8 +14,13 @@ export async function serverStore<T>(path: string, tags?: string[]) {
     const session = await customerCookie();
     if (session) headers.set("Cookie", `${session.name}=${session.value}`);
   }
-  return readStoreResponse<T>(await fetch(new URL(storePrefix + path, origin), {
+  const response = await fetch(new URL(storePrefix + path, origin), {
     headers,
     ...(tags ? { next: { tags, revalidate: 60 } } : { cache: "no-store" }),
-  }));
+  });
+  if (process.env.STORE_PRIVACY_AUDIT === "1" && response.ok) {
+    const findings = privacyFindings(await response.clone().json());
+    if (findings.length) throw new Error("Private fields in " + path + ": " + findings.slice(0, 3).join(", "));
+  }
+  return readStoreResponse<T>(response);
 }

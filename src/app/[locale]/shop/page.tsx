@@ -34,14 +34,12 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
   const minPrice = readPrice(query.minPrice);
   const maxPrice = readPrice(query.maxPrice);
   const request = { category, brands, sort, query: search, skinType };
-  const first = await getProducts({ ...request, minPrice, maxPrice, page: 1, limit: 6 });
-  const rest = await Promise.all(Array.from({ length: Math.min(page, first.pages) - 1 }, (_, index) =>
-    getProducts({ ...request, minPrice, maxPrice, page: index + 2, limit: 6 })));
-  const visible = [first, ...rest].flatMap((result) => result.items);
+  const first = await getProducts({ ...request, minPrice, maxPrice, page, limit: 24 });
+  const visible = first.items;
   const prices = mockMode ? (await getProducts(request)).items.map((product) => product.price) : [];
   return (
-    <ShopClient locale={locale} dictionary={dictionary} searchParams={query} prices={prices} filters={filters} threshold={config.freeShippingThreshold} total={first.total} hasMore={visible.length < first.total}>
-      {visible.map((product, index) => <ProductCard key={product.id} product={product} locale={locale} dictionary={dictionary} priority={index < 2} />)}
+    <ShopClient locale={locale} dictionary={dictionary} searchParams={query} prices={prices} filters={filters} threshold={config.freeShippingThreshold} total={first.total} hasMore={page < first.pages}>
+      {visible.map((product, index) => <ProductCard prefetch={false} key={product.id} product={product} locale={locale} dictionary={dictionary} priority={index < 2} />)}
     </ShopClient>
   );
 }

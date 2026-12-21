@@ -98,6 +98,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
         logo: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/icon.png`,
       }) }} />
+      {!mockMode && !banners.length && <h1 className="sr-only">Upping</h1>}
       {mockMode ? <HeroCarousel slides={slides} locale={locale} /> : <BannerCarousel banners={banners} locale={locale} />}
 
       <section className="bg-blush-light py-10 md:py-14">
@@ -159,7 +160,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="bg-blush py-10 md:py-14">
         <div className="container-shell">
           <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{locale === "ar" ? "تسوّقي الإطلالة" : "Shop the look"}</h2><span className="text-[10px] text-primary">@upping.beauty</span></div>
-          <div className="grid grid-cols-3 gap-2 md:grid-cols-6">{categories.concat(categories.slice(0,2)).map((category,index) => <Link prefetch={false} key={`${category.slug}-${index}`} href={`/${locale}/shop?category=${category.slug}`} className="relative aspect-square overflow-hidden rounded-xl bg-blush-light">{category.image && <Image src={category.image} unoptimized={category.image.startsWith("/api/")} alt={category.name} fill sizes="(max-width:768px) 33vw, 16vw" className="object-cover" /> }</Link>)}</div>
+          <div className="grid grid-cols-3 gap-2 md:grid-cols-6">{categories.concat(categories.slice(0,2)).map((category,index) => <Link prefetch={false} key={`${category.slug}-${index}`} aria-label={category.name} href={`/${locale}/shop?category=${category.slug}`} className="relative aspect-square overflow-hidden rounded-xl bg-blush-light">{category.image && <Image src={category.image} unoptimized={category.image.startsWith("/api/")} alt={category.name} fill sizes="(max-width:768px) 33vw, 16vw" className="object-cover" /> }</Link>)}</div>
         </div>
       </section>
       <section className="bg-blush-light py-10 md:py-14">
