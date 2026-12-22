@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!product) return {};
   return {
     title: locale === "ar" ? product.name_ar : product.name_en,
-    description: locale === "ar" ? product.description_ar : product.description_en,
+    description: (locale === "ar" ? product.description_ar : product.description_en)?.trim()
+|| (locale === "ar" ? ("تسوق " + product.name_ar + " من أوبينغ.") : ("Shop " + product.name_en + " at Upping.")),
     alternates: localeAlternates(locale, `product/${slug}`),
   };
 }

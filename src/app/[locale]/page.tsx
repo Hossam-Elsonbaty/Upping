@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import hairSet from "../../../public/images/scalp-hair-set-fiberhance.webp";
@@ -49,8 +50,29 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       tone: "bg-gradient-to-br from-cream via-[#fbecd9] to-blush",
     },
   ] : [];
-  const [banners, taxonomies, best, deals, arrivals] = mockMode ? [[], [], null, null, null] : await Promise.all([
-    getBanners(), getCategories(), getProducts({ collection: "best-sellers", limit: 4 }),
+  const banners = mockMode ? [] : await getBanners();
+
+  return (
+    <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context":"https://schema.org",
+        "@type":"Organization",
+        name:"Upping",
+        url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+        logo: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/icon.png`,
+      }) }} />
+      {!mockMode && !banners.length && <h1 className="sr-only">Upping</h1>}
+      {mockMode ? <HeroCarousel slides={slides} locale={locale} /> : <BannerCarousel banners={banners} locale={locale} />}
+
+      <Suspense fallback={null}><HomeSections locale={locale} dictionary={dictionary} hasBanners={banners.length > 0} /></Suspense>
+    </div>
+  );
+}
+
+async function HomeSections({ locale, dictionary, hasBanners }: { locale: Locale; dictionary: Awaited<ReturnType<typeof getDictionary>>; hasBanners: boolean }) {
+  const isArabic = locale === "ar";
+  const [taxonomies, best, deals, arrivals] = mockMode ? [[], null, null, null] : await Promise.all([
+    getCategories(), getProducts({ collection: "best-sellers", limit: 4 }),
     getProducts({ collection: "offers", limit: 8 }), getProducts({ sort: "newest", limit: 3 }),
   ]);
   const products = mockMode ? mockProducts : [];
@@ -69,13 +91,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     .sort((a, b) => (1 - b.price / (b.compareAtPrice || b.price)) - (1 - a.price / (a.compareAtPrice || a.price)));
   const bestSellers = best?.items ?? [...products].sort((a, b) => b.salesCount - a.salesCount);
   const newArrivals = arrivals?.items ?? [...products].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  const liveReviews = mockMode ? [] : (await Promise.all(bestSellers.map(async (product) =>
-    (await getReviews(product.slug)).items.slice(0, 1).map((review) => ({
-      name: review.authorName, review: review.body, image: product.images[0],
-      productName: locale === "ar" ? product.name_ar : product.name_en,
-      verifiedLabel: review.verifiedBuyer ? (isArabic ? "تم التحقق من الشراء" : "Verified buyer") : undefined,
-    }))))).flat();
-  const reviews = !mockMode ? liveReviews : locale === "ar"
+
+  const reviews = !mockMode ? [] : locale === "ar"
     ? [
         { name: "نوران", review: "الطلب رائع والتغليف جميل جداً.", image: products[0].images[0], productName: products[0].name_ar },
         { name: "سارة", review: "ألوان جميلة وتوصيل سريع.", image: products[1].images[0], productName: products[1].name_ar },
@@ -88,19 +105,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         { name: "Mariam", review: "The quality was even better than I expected.", image: products[3].images[0], productName: products[3].name_en },
         { name: "Mariam", review: "The quality was even better than I expected.", image: products[3].images[0], productName: products[3].name_en },
       ];
-
   return (
-    <div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-        "@context":"https://schema.org",
-        "@type":"Organization",
-        name:"Upping",
-        url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-        logo: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/icon.png`,
-      }) }} />
-      {!mockMode && !banners.length && <h1 className="sr-only">Upping</h1>}
-      {mockMode ? <HeroCarousel slides={slides} locale={locale} /> : <BannerCarousel banners={banners} locale={locale} />}
-
+    <>
       <section className="bg-blush-light py-10 md:py-14">
         <div className="container-shell">
           <div className="mb-4"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.categories}</h2><p className="mt-1 text-sm text-muted">{dictionary.home.categoriesSubtitle}</p></div>
@@ -121,7 +127,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="product-section-shell">
           <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.bestSellers}</h2><Link prefetch={false} href={`/${locale}/best-sellers`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-3 xl:grid-cols-4">
-            {bestSellers.slice(0, 4).map((product) => <ProductCard prefetch={false} key={product.id} product={product} locale={locale} dictionary={dictionary} />)}
+            {bestSellers.slice(0, 4).map((product, index) => <ProductCard priority={!hasBanners && index === 0} prefetch={false} key={product.id} product={product} locale={locale} dictionary={dictionary} />)}
           </div>
         </div>
       </section>
@@ -147,14 +153,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="bg-white py-10 md:py-14">
         <div className="container-shell">
           <h2 className="mb-3 text-2xl font-bold md:text-3xl">{dictionary.home.reviews}</h2>
-          <ReviewCarousel
+          {mockMode ? (<ReviewCarousel
             locale={locale}
             label={dictionary.home.reviews}
             items={reviews.map((item) => ({
               ...item,
-              verifiedLabel: mockMode ? (isArabic ? "تم التحقق من الشراء" : "Verified buyer") : ("verifiedLabel" in item ? item.verifiedLabel : undefined),
+              verifiedLabel: isArabic ? "تم التحقق من الشراء" : "Verified buyer",
             }))}
-          />
+          />) : (
+<Suspense fallback={null}><LiveHomeReviews products={bestSellers} locale={locale} label={dictionary.home.reviews} /></Suspense>
+)}
         </div>
       </section>
       <section className="bg-blush py-10 md:py-14">
@@ -171,6 +179,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
+}
+
+
+async function LiveHomeReviews({ products, locale, label }: { products: ReturnType<typeof import("@/lib/api/product-model").toProduct>[]; locale: Locale; label: string }) {
+const items = (await Promise.all(products.map(async (product) =>
+(await getReviews(product.slug)).items.slice(0, 1).map((review) => ({
+name: review.authorName, review: review.body, image: product.images[0],
+productName: locale === "ar" ? product.name_ar : product.name_en,
+verifiedLabel: review.verifiedBuyer ? (locale === "ar" ? "تم التحقق من الشراء" : "Verified buyer") : undefined,
+}))))).flat();
+return <ReviewCarousel locale={locale} label={label} items={items} />;
 }
