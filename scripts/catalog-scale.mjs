@@ -14,7 +14,7 @@ async function json(path, options) {
   return response.json();
 }
 const first = await json("/products?limit=24");
-const product = first.items[0];
+const product = (await json("/products?category=scale-test&limit=1")).items[0];
 if (!product) throw new Error("Empty catalog");
 const routes = { Home: "/en", Shop: "/en/shop", Product: "/en/product/" + product.slug, Search: "/en/shop?q=scale" };
 let results = { total: first.total, product: product.slug, latency: {}, lighthouse: {}, accessibility: [], navigation: [] };
@@ -60,7 +60,7 @@ try {
   }
   const page = await browser.newPage();
   for (let i = 0; i < 5; i++) {
-    await page.goto(base + "/en/shop");
+    await page.goto(base + "/en/shop?category=scale-test");
     const link = page.locator('a[href*="/product/"]').first();
     const start = performance.now();
     await link.click();

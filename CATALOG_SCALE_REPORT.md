@@ -1,65 +1,70 @@
 # Catalog scale verification
 
-The documented Development command `dotnet run --project Upping.Api -- --seed-large 5000` completed and created 5,000 synthetic published products. No backend or dashboard source files were edited.
+## Result
 
-## Production storefront
+Passed locally against backend commit `c14958b` and a fresh isolated PostgreSQL 17 database. The documented seed created 5,000 synthetic products alongside 24 demo products. The public API exposed 4,654 synthetic products and 24 demo products. The remaining 346 synthetic products were unpublished or lacked a website price.
 
-The production build, TypeScript, lint and all 30 existing unit tests passed. Unit tests require `NEXT_PUBLIC_MOCK_MODE=1`. The production build succeeded. Product routes and the sitemap are dynamic and no product pages were pre-rendered. The sitemap contains 10,008 URLs, below the 50,000 URL limit, so it remains a single sitemap. Slugs are cached, and catalog invalidation clears that cache. Sitemap fetching uses bounded concurrency.
+The backend pull was already up to date. The existing backend working tree contained a modified `.github/workflows/ci.yml` before verification. It was left untouched. No backend or dashboard source files were edited.
 
-Shop pagination now requests one 24-item page at a time. Shop product links avoid eager prefetch. The revalidation endpoint accepts the backend's `catalog` and `content` tags and maps them to storefront cache tags. An authorized simulated callback returned 200 and an invalid secret returned 401.
+## Visibility and privacy
+
+- `node scripts/catalog-visibility.mjs` checked all 4,678 public products across 98 pages. Every public product had a finite price and appeared in the 9,364-URL sitemap.
+- `node scripts/catalog-live-fixtures.mjs` checked the Owner grid against the sitemap, the scale category and filter counts against the public total of 4,654, and three unpublished plus three unpriced direct URLs. Both API and storefront returned 404 for those samples. Search and suggestions omitted them.
+- The generated OpenAPI response allowlist permits public SKU. Cost, tier prices, stock quantities, import data and unknown fields fail the scan. The full catalog, browser responses, audited server fetches and live checkout responses passed.
+- `npm run test:privacy` passed 10 tests.
+
+## Checkout and prices
+
+The stocked quote returned 200. A guest order succeeded and was cancelled with restocking. An out-of-stock quote returned 409 `OUT_OF_STOCK`. The browser verified a sale price of EGP 116.80 in JSON-LD and a selected multi-variant price of EGP 119 in the cart quote. Cart and checkout totals both matched the API at EGP 139.
+
+The Owner changed one price and then three prices using the admin bulk endpoint. Previously cached Product, Shop and Search pages and the cart quote showed the new prices. The single update was observed in 835 ms. The three bulk observations completed by 1,221 ms. The test explicitly ran the backend job immediately after each change. A deployed one-minute cron can add scheduling delay, so a strict end-to-end 60-second guarantee remains unproven.
+
+Local server-side fetch tracing recorded 6 API requests for the single change and 14 for the three-product change across the visited pages. A repeat visit made zero server-side API requests. These counts exclude browser proxy requests, the admin calls and the job request. Vercel usage was not measured.
 
 ## Mobile Lighthouse
 
-Production build, median of three runs per route. Results use a local API and local browser, with warm caches during repeated runs.
+Production build, mobile preset, median of three runs per page. Product used a synthetic product. Caches were warm during repeated runs.
 
 | Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Home | 94 | 100 | 100 | 100 | 2,077 ms | 0 | 264 ms |
-| Shop | 97 | 100 | 100 | 100 | 1,071 ms | 0 | 208 ms |
-| Product | 97 | 100 | 100 | 92 | 934 ms | 0 | 183 ms |
-| Search | 96 | 100 | 100 | 100 | 1,071 ms | 0 | 222 ms |
+| Home | 97 | 100 | 100 | 100 | 1,077 ms | 0 | 202 ms |
+| Shop | 94 | 100 | 100 | 100 | 1,075 ms | 0 | 284 ms |
+| Product | 99 | 100 | 100 | 100 | 944 ms | 0 | 121 ms |
+| Search | 95 | 100 | 100 | 100 | 1,071 ms | 0 | 264 ms |
 
-Axe found zero violations across 16 checks covering four pages at 360, 390, 768 and 1280 px. All 16 overflow checks passed. Home category links and review controls needed accessibility fixes.
+The previous no-banner reproduction identified a lazy product-card image as LCP. The first card now receives priority when banners are absent. On the new seed the eager banner image was LCP. A diagnostic showed roughly 118 ms TTFB, 100 ms resource delay, 36 ms resource transfer and 1,059 ms render delay. Home now streams its tagged catalog sections and reviews independently of the hero. The different seed and database limit direct comparison with the earlier 2,077 ms run.
 
-## Latency
+Product's previous 92 SEO score failed `meta-description` because seeded descriptions were empty. Metadata now uses a localized product-name fallback. Product SEO scored 100.
 
-Direct local HTTPS API, five sequential samples per endpoint. These timings include response body parsing.
+Axe and overflow checks passed at 360, 390, 768 and 1280 px for four English routes, 16 checks each. Arabic RTL passed eight additional checks at 390 and 1280 px.
+
+## API and navigation latency
+
+Five sequential direct HTTPS API requests, including JSON parsing.
 
 | Endpoint | Median | Maximum |
 | --- | ---: | ---: |
-| Products, page 1 | 883 ms | 1,499 ms |
-| Products, page 200 | 901 ms | 1,436 ms |
-| Search suggestions | 2,496 ms | 6,692 ms |
-| Filters | 2,423 ms | 3,663 ms |
-| Categories | 255 ms | 257 ms |
+| Products page 1 | 5 ms | 6 ms |
+| Products page 200 | 5 ms | 32 ms |
+| Search suggestions | 2 ms | 50 ms |
+| Filters | 2 ms | 45 ms |
+| Categories | 1 ms | 2 ms |
 
-Shop-to-product click-to-heading timings were 584, 1,115, 1,080, 1,043 and 1,055 ms. Median 1,055 ms.
+Page 200 is beyond this catalog's final page. A separate populated page 90 check measured 4 ms median, 95 ms maximum. Shop-to-product click-to-heading median was 1,064 ms across five samples.
 
-## Visibility, prices and privacy
+## Remaining backend improvements
 
-An unknown product returned 404 from the API and storefront. The first product appeared in the sitemap and its JSON-LD price matched the selected API variant at EGP 101. The formatter was unchanged.
+No functional API change was needed for the tested flows. For production efficiency and a strict freshness target, request:
 
-The seed contains no in-stock products. A quote for the sample returned 409 `OUT_OF_STOCK`, so successful cart and checkout totals could not be verified. The seed does not provide unpublished or missing-website-price fixtures, so those exact 404 cases remain unverified.
+- Confirm job dispatch and retry latency in deployment. Immediate post-commit delivery or a shorter dispatch interval would leave headroom within 60 seconds.
+- Separate review and visibility/slug invalidation from price changes. Current product invalidation also refreshes reviews and related data. Visibility and slug changes need their own reliable signal before sitemap caches can be independent.
+- Offer a compact paginated sitemap response if the catalog grows. The current cold sitemap uses 98 list pages and is cached.
 
-The privacy scan failed. Public product responses contain `variants[].sku`. An audited server instance with `STORE_PRIVACY_AUDIT=1` rejected a product response with the same finding. The normal storefront does not enable this diagnostic failure mode.
+## Verification
 
-No actual bulk price mutation was made. The authenticated callback was tested, but the one-minute freshness guarantee after a real price change remains unverified. The backend's scheduled delivery and retry configuration also need verification in deployment.
+The production build, TypeScript, lint, generated-contract check, 30 mock-mode unit tests and 10 privacy unit tests passed. Browser checks used the local production build and an isolated API. No full rebuild occurred between price changes and observations.
 
-## Backend API changes requested
+`npm run audit:catalog` runs the browser and Lighthouse suite. `npm run audit:catalog-privacy` scans browser responses. Set `STORE_PRIVACY_AUDIT=1` on a separate server for server-side checks. `scripts/catalog-live-fixtures.mjs` requires an isolated local database, `ALLOW_LOCAL_SCALE_MUTATIONS=1`, `OWNER_PASSWORD`, `API_URL`, `STOREFRONT_URL` and the optional trace file. It creates and cancels a test order and changes fixture prices. `scripts/catalog-cart-ui.mjs` checks sale and variant pricing in the browser.
 
-- Remove SKU and other internal inventory or pricing fields from public store DTOs, including variants and suggestions.
-- Apply the active website-list price predicate consistently to publication, detail, lookup, search, category counts and filters. Return 404 when no eligible website price exists.
-- Move suggestion limits, filter aggregates, price filtering and related-product limits into database queries. The inspected implementation materializes catalog data before limiting several of these responses.
-- Provide a compact paginated sitemap endpoint returning slugs and modification timestamps. Separate price invalidation from visibility and content invalidation to avoid regenerating sitemap data on price-only changes.
-- Provide isolated development fixtures for stocked, unpublished, unpriced and offline products, plus an authorized bulk-price test path and reliable post-commit revalidation delivery.
-
-## Reproduction
-
-Run the production storefront with a development API and its matching revalidation secret. Set `STOREFRONT_URL` and `API_URL` to the local origins. Trust the development certificate using `NODE_EXTRA_CA_CERTS`.
-
-- `npm run audit:catalog` runs latency, axe, overflow, navigation and mobile Lighthouse checks.
-- `npm run audit:catalog-privacy` scans public JSON and currently exits with an error on SKU exposure. Set `STORE_PRIVACY_AUDIT=1` on a separate local production instance to check server fetches.
-- `npm run audit:catalog-contract` checks price, sitemap, missing products, quote and callback. Set `REVALIDATE_SECRET` to the local server's secret. The quote check currently fails with the unstocked seed.
-
-Raw measurements are in [test-results/catalog-scale/results.json](test-results/catalog-scale/results.json).
+Raw Lighthouse and accessibility results are in the ignored `test-results/catalog-scale/results.json`.
 
