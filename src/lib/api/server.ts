@@ -18,8 +18,8 @@ export async function serverStore<T>(path: string, tags?: string[]) {
     headers,
     ...(tags ? { next: { tags, revalidate: 60 } } : { cache: "no-store" }),
   });
-  if (process.env.STORE_PRIVACY_AUDIT === "1" && response.ok) {
-    const findings = privacyFindings(await response.clone().json());
+  if (process.env.STORE_PRIVACY_AUDIT === "1" && response.headers.get("content-type")?.includes("json")) {
+    const findings = privacyFindings(await response.clone().json(), path, 'GET', response.status);
     if (findings.length) throw new Error("Private fields in " + path + ": " + findings.slice(0, 3).join(", "));
   }
   return readStoreResponse<T>(response);

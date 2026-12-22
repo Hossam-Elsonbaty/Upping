@@ -1,0 +1,1852 @@
+{
+  "paths": {
+    "/api/store/v1/products": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/PagedOfStoreProduct"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/sitemap/products": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/SitemapProducts"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/products/{slug}": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/StoreProduct"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/products/{slug}/related": {
+      "GET": {
+        "200": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreProduct"
+          }
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/products/{slug}/reviews": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/ReviewPage"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      },
+      "POST": {
+        "201": {
+          "$ref": "#/components/schemas/PendingReview"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/products/lookup": {
+      "POST": {
+        "200": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreProduct"
+          }
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/categories": {
+      "GET": {
+        "200": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreTaxonomy"
+          }
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/brands": {
+      "GET": {
+        "200": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreTaxonomy"
+          }
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/filters": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/FilterResponse"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/search/suggest": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/SuggestionResponse"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/config": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/ConfigRow"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/banners": {
+      "GET": {
+        "200": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreBanner"
+          }
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/announcements": {
+      "GET": {
+        "200": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreAnnouncement"
+          }
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/media/{id}/file": {
+      "GET": {
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/media/{id}/thumbnail": {
+      "GET": {
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/objects/{key}": {
+      "GET": {
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/assets/{name}.webp": {
+      "GET": {
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/newsletter": {
+      "POST": {
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/checkout/quote": {
+      "POST": {
+        "200": {
+          "$ref": "#/components/schemas/CheckoutQuote"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/orders": {
+      "POST": {
+        "201": {
+          "$ref": "#/components/schemas/OrderView"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/orders/tracking": {
+      "GET": {
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/orders/track": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/GuestTracking"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/reviews/{id}/helpful": {
+      "POST": {
+        "200": {
+          "$ref": "#/components/schemas/HelpfulView"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/auth/register": {
+      "POST": {
+        "201": {
+          "$ref": "#/components/schemas/CustomerView"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/auth/login": {
+      "POST": {
+        "200": {
+          "$ref": "#/components/schemas/CustomerView"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/auth/logout": {
+      "POST": {
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/auth/me": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/CustomerView"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/auth/forgot-password": {
+      "POST": {
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/auth/reset-password": {
+      "POST": {
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/auth/request-email-code": {
+      "POST": {
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/auth/verify-email": {
+      "POST": {
+        "200": {
+          "$ref": "#/components/schemas/CustomerView"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/me": {
+      "PATCH": {
+        "200": {
+          "$ref": "#/components/schemas/CustomerView"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/me/change-password": {
+      "POST": {
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/me/addresses": {
+      "GET": {
+        "200": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/AddressView"
+          }
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      },
+      "POST": {
+        "201": {
+          "$ref": "#/components/schemas/AddressView"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/me/addresses/{id}": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/AddressView"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      },
+      "PATCH": {
+        "200": {
+          "$ref": "#/components/schemas/AddressView"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      },
+      "DELETE": {
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/me/wishlist": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/WishlistView"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      },
+      "PUT": {
+        "200": {
+          "$ref": "#/components/schemas/WishlistView"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/me/wishlist/{productId}": {
+      "POST": {
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      },
+      "DELETE": {
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/me/orders": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/PagedOfOrderSummary"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
+    "/api/store/v1/me/orders/{orderNumber}": {
+      "GET": {
+        "200": {
+          "$ref": "#/components/schemas/OrderView"
+        },
+        "401": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    }
+  },
+  "schemas": {
+    "PagedOfStoreProduct": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreProduct"
+          }
+        },
+        "page": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "integer"
+        }
+      }
+    },
+    "StoreProduct": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "tagline": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "description": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "category": {
+          "$ref": "#/components/schemas/StoreTaxonomy"
+        },
+        "brand": {
+          "$ref": "#/components/schemas/StoreTaxonomy"
+        },
+        "skinTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "maxPerOrder": {
+          "type": "integer"
+        },
+        "image": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ProductImageInput"
+          }
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Bilingual"
+          }
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreVariant"
+          }
+        },
+        "price": {
+          "type": "number"
+        },
+        "priceFrom": {
+          "type": "number"
+        },
+        "compareAtPrice": {
+          "type": [
+            "null",
+            "number"
+          ]
+        },
+        "discountPercent": {
+          "type": "integer"
+        },
+        "inStock": {
+          "type": "boolean"
+        },
+        "ratingAverage": {
+          "type": "number"
+        },
+        "ratingCount": {
+          "type": "integer"
+        },
+        "salesCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "ratingBreakdown": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "Bilingual": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string"
+        },
+        "ar": {
+          "type": "string"
+        }
+      }
+    },
+    "StoreTaxonomy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "image": {
+          "type": "string"
+        },
+        "productCount": {
+          "type": "integer"
+        }
+      }
+    },
+    "ProductImageInput": {
+      "type": "object",
+      "properties": {
+        "mediaId": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "thumbnailUrl": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "alt": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "sortOrder": {
+          "type": "integer"
+        }
+      }
+    },
+    "StoreVariant": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "price": {
+          "type": "number"
+        },
+        "compareAtPrice": {
+          "type": [
+            "null",
+            "number"
+          ]
+        },
+        "discountPercent": {
+          "type": "integer"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "inStock": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ErrorEnvelope": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "fields": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "reason": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "SitemapProducts": {
+      "type": "object",
+      "properties": {
+        "slugs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      }
+    },
+    "ReviewPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ReviewRow"
+          }
+        },
+        "page": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "integer"
+        },
+        "breakdown": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "ReviewRow": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "authorName": {
+          "type": "string"
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "verifiedBuyer": {
+          "type": "boolean"
+        },
+        "helpfulCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      }
+    },
+    "PendingReview": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "verifiedBuyer": {
+          "type": "boolean"
+        }
+      }
+    },
+    "FilterResponse": {
+      "type": "object",
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreTaxonomy"
+          }
+        },
+        "brands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreTaxonomy"
+          }
+        },
+        "skinTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "minPrice": {
+          "type": "number"
+        },
+        "maxPrice": {
+          "type": "number"
+        }
+      }
+    },
+    "SuggestionResponse": {
+      "type": "object",
+      "properties": {
+        "products": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreProduct"
+          }
+        },
+        "brands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreTaxonomy"
+          }
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/StoreTaxonomy"
+          }
+        }
+      }
+    },
+    "ConfigRow": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string"
+        },
+        "shippingFee": {
+          "type": "number"
+        },
+        "freeShippingThreshold": {
+          "type": "number"
+        },
+        "maxQuantity": {
+          "type": "integer"
+        },
+        "deliveryMinDays": {
+          "type": "integer"
+        },
+        "deliveryMaxDays": {
+          "type": "integer"
+        },
+        "vatRate": {
+          "type": "number"
+        },
+        "whatsAppNumber": {
+          "type": "string"
+        }
+      }
+    },
+    "StoreBanner": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "subtitle": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "ctaLabel": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "alt": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "linkType": {
+          "type": "string"
+        },
+        "linkTarget": {
+          "type": "string"
+        },
+        "imageDesktopUrl": {
+          "type": "string"
+        },
+        "imageMobileUrl": {
+          "type": "string"
+        },
+        "sortOrder": {
+          "type": "integer"
+        }
+      }
+    },
+    "StoreAnnouncement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "link": {
+          "type": "string"
+        }
+      }
+    },
+    "CheckoutQuote": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/QuoteLine"
+          }
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discount": {
+          "type": "number"
+        },
+        "shipping": {
+          "type": "number"
+        },
+        "vatAmount": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "promo": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/components/schemas/AppliedPromo"
+            }
+          ]
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "QuoteLine": {
+      "type": "object",
+      "properties": {
+        "variantId": {
+          "type": "string"
+        },
+        "productId": {
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "label": {
+          "$ref": "#/components/schemas/Bilingual"
+        },
+        "image": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "compareAtPrice": {
+          "type": [
+            "null",
+            "number"
+          ]
+        },
+        "lineTotal": {
+          "type": "number"
+        }
+      }
+    },
+    "AppliedPromo": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "discount": {
+          "type": "number"
+        }
+      }
+    },
+    "OrderView": {
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "placedAt": {
+          "type": "string"
+        },
+        "contact": {
+          "$ref": "#/components/schemas/CheckoutContact"
+        },
+        "address": {
+          "$ref": "#/components/schemas/AddressFields"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "paymentMethod": {
+          "type": "string"
+        },
+        "paymentStatus": {
+          "type": "string"
+        },
+        "deliveryMethod": {
+          "type": "string"
+        },
+        "estimatedFrom": {
+          "type": "string"
+        },
+        "estimatedTo": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/QuoteLine"
+          }
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discount": {
+          "type": "number"
+        },
+        "shipping": {
+          "type": "number"
+        },
+        "vatAmount": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "promo": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/components/schemas/AppliedPromo"
+            }
+          ]
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/OrderHistoryRow"
+          }
+        }
+      }
+    },
+    "CheckoutContact": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        }
+      }
+    },
+    "AddressFields": {
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "governorate": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "street": {
+          "type": "string"
+        },
+        "building": {
+          "type": "string"
+        },
+        "apartment": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "notes": {
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      }
+    },
+    "OrderHistoryRow": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        }
+      }
+    },
+    "GuestTracking": {
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "placedAt": {
+          "type": "string"
+        },
+        "deliveryMethod": {
+          "type": "string"
+        },
+        "estimatedFrom": {
+          "type": "string"
+        },
+        "estimatedTo": {
+          "type": "string"
+        },
+        "carrier": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "trackingNumber": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "trackingUrl": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/OrderHistoryRow"
+          }
+        }
+      }
+    },
+    "HelpfulView": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "helpfulCount": {
+          "type": "integer"
+        }
+      }
+    },
+    "CustomerView": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "newsletter": {
+          "type": "boolean"
+        },
+        "emailVerified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AddressView": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "governorate": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "street": {
+          "type": "string"
+        },
+        "building": {
+          "type": "string"
+        },
+        "apartment": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        }
+      }
+    },
+    "WishlistView": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "PagedOfOrderSummary": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/OrderSummary"
+          }
+        },
+        "page": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "integer"
+        }
+      }
+    },
+    "OrderSummary": {
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "placedAt": {
+          "type": "string"
+        },
+        "total": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

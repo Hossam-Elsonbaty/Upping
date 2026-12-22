@@ -10,12 +10,13 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
-    "api:generate": "openapi-typescript ../UppingBackend/openapi/store.json -o src/lib/api/store.generated.ts",
-    "api:check": "openapi-typescript ../UppingBackend/openapi/store.json -o src/lib/api/store.generated.ts --check",
+    "api:generate": "openapi-typescript ../UppingBackend/openapi/store.json -o src/lib/api/store.generated.ts && node scripts/generate-store-privacy-schema.mjs",
+    "api:check": "openapi-typescript ../UppingBackend/openapi/store.json -o src/lib/api/store.generated.ts --check && node scripts/generate-store-privacy-schema.mjs --check",
     "smoke": "node scripts/smoke.mjs",
     "audit:catalog": "node scripts/catalog-scale.mjs",
     "audit:catalog-privacy": "node scripts/catalog-privacy.mjs",
-    "audit:catalog-contract": "node scripts/catalog-contract.mjs"
+    "audit:catalog-contract": "node scripts/catalog-contract.mjs",
+    "test:privacy": "node --test scripts/catalog-privacy.test.mjs"
   },
   "dependencies": {
     "@reduxjs/toolkit": "2.11.0",

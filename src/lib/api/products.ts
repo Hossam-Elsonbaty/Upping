@@ -5,6 +5,10 @@ import * as mock from "./mock-products";
 import { SHIPPING_FEE, FREE_SHIPPING_THRESHOLD, WHATSAPP_NUMBER } from "@/lib/i18n/config";
 import type { paths } from "./store.generated";
 
+function hasStorePrice(product: StoreSchema<"StoreProduct">) {
+  return typeof product.price === "number" && Number.isFinite(product.price);
+}
+
 export type CollectionKind = mock.CollectionKind;
 export { getCollectionProducts, matchesProductSearch, normalizeSearchText, searchCatalog } from "./mock-products";
 
@@ -30,14 +34,15 @@ export async function getProducts(params: ProductParams = {}) {
     "/products" + queryString({ ...filters, q: query, brand: brands?.join(","), sort: sort && (sorts[sort] ?? sort) }),
     ["products", "categories", "offers"],
   );
-  return { ...result, items: result.items.map(toProduct) };
+  return { ...result, items: result.items.filter(hasStorePrice).map(toProduct) };
 }
 
 export async function getProduct(slug: string) {
   if (mockMode) return mock.getProduct(slug);
   try {
-    return toProduct(await serverStore<StoreSchema<"StoreProduct">>(
-      `/products/${encodeURIComponent(slug)}`, ["products", "offers"]));
+    const product = await serverStore<StoreSchema<"StoreProduct">>(
+      `/products/${encodeURIComponent(slug)}`, ["products", "offers"]);
+    return hasStorePrice(product) ? toProduct(product) : null;
   } catch (error) {
     if (error instanceof StoreError && error.status === 404) return null;
     throw error;
@@ -46,7 +51,7 @@ export async function getProduct(slug: string) {
 
 export const getRelated = async (slug: string) =>
   (await serverStore<StoreSchema<"StoreProduct">[]>(`/products/${encodeURIComponent(slug)}/related`,
-    ["products", "categories", "offers"])).map(toProduct);
+    ["products", "categories", "offers"])).filter(hasStorePrice).map(toProduct);
 
 export const getReviews = (slug: string) =>
   serverStore<StoreSchema<"ReviewPage">>(`/products/${encodeURIComponent(slug)}/reviews`, ["products"]);

@@ -12,7 +12,7 @@ page.on("response", (response) => {
     const type = response.headers()["content-type"] || "";
     if (!type.includes("json")) return;
     const body = await response.json().catch(() => null);
-    for (const path of privacyFindings(body)) findings.add(new URL(response.url()).pathname + " " + path);
+    for (const path of privacyFindings(body, response.url(), response.request().method(), response.status())) findings.add(new URL(response.url()).pathname + " " + path);
   })());
 });
 try {
@@ -21,14 +21,14 @@ try {
   const sample = (await sampleResponse.json()).items[0];
   if (!sample) throw new Error("Empty catalog");
   for (const route of ["/en", "/en/shop", "/en/shop?q=scale", "/en/product/" + sample.slug]) {
-    await page.goto(base + route);
+    await page.goto(base + route, { waitUntil: 'domcontentloaded', timeout: 90000 });
   }
   const response = await page.request.get(base + "/api/store/v1/products?limit=48");
   if (!response.ok()) throw new Error("Catalog request failed: " + response.status());
-  for (const path of privacyFindings(await response.json())) findings.add("/products " + path);
+  for (const path of privacyFindings(await response.json(), '/products', 'GET', response.status())) findings.add("/products " + path);
   const suggest = await page.request.get(base + "/api/store/v1/search/suggest?q=synthetic");
   if (!suggest.ok()) throw new Error("Suggest request failed: " + suggest.status());
-  for (const path of privacyFindings(await suggest.json())) findings.add("/search/suggest " + path);
+  for (const path of privacyFindings(await suggest.json(), '/search/suggest', 'GET', suggest.status())) findings.add("/search/suggest " + path);
   await Promise.all(pending);
   if (findings.size) {
     console.error("Private fields in public responses:", [...findings].slice(0, 12));

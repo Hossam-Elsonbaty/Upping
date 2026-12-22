@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/store/v1/sitemap/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List sitemap
+         * @description Required permission: none. Example request: GET /api/store/v1/sitemap/products. Returns visible product slugs in ID order. Pass nextCursor to continue; limit defaults to 1000 and is at most 2000.
+         */
+        get: operations["storeGetSitemapProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/store/v1/products/{slug}": {
         parameters: {
             query?: never;
@@ -1204,6 +1224,11 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        SitemapProducts: {
+            slugs: string[];
+            /** Format: uuid */
+            nextCursor: null | string;
+        };
         StoreAnnouncement: {
             /** Format: uuid */
             id: string;
@@ -1306,8 +1331,6 @@ export interface components {
             /** Format: int32 */
             discountPercent: number;
             isDefault: boolean;
-            /** Format: int32 */
-            stock: number;
             inStock: boolean;
         };
         SubscribeInput: {
@@ -1450,7 +1473,6 @@ export interface operations {
                      *               "compareAtPrice": 525,
                      *               "discountPercent": 1,
                      *               "isDefault": true,
-                     *               "stock": 1,
                      *               "inStock": true
                      *             }
                      *           ],
@@ -1473,6 +1495,93 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["PagedOfStoreProduct"];
+                };
+            };
+            /** @description VALIDATION_ERROR */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "VALIDATION_ERROR",
+                     *         "message": "Check the submitted values.",
+                     *         "fields": {
+                     *           "email": "INVALID"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "RATE_LIMITED",
+                     *         "message": "Try again later."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description INTERNAL_ERROR */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "The request could not be completed."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    storeGetSitemapProducts: {
+        parameters: {
+            query?: {
+                /** @example 01955a19-1781-7301-b368-6ee3610853f8 */
+                cursor?: string;
+                /** @example 24 */
+                limit?: null | number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "slugs": [
+                     *         "sample"
+                     *       ],
+                     *       "nextCursor": "01955a19-1781-7301-b368-6ee3610853f8"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SitemapProducts"];
                 };
             };
             /** @description VALIDATION_ERROR */
@@ -1620,7 +1729,6 @@ export interface operations {
                      *           "compareAtPrice": 525,
                      *           "discountPercent": 1,
                      *           "isDefault": true,
-                     *           "stock": 1,
                      *           "inStock": true
                      *         }
                      *       ],
@@ -1802,7 +1910,6 @@ export interface operations {
                      *             "compareAtPrice": 525,
                      *             "discountPercent": 1,
                      *             "isDefault": true,
-                     *             "stock": 1,
                      *             "inStock": true
                      *           }
                      *         ],
@@ -2279,7 +2386,6 @@ export interface operations {
                      *             "compareAtPrice": 525,
                      *             "discountPercent": 1,
                      *             "isDefault": true,
-                     *             "stock": 1,
                      *             "inStock": true
                      *           }
                      *         ],
@@ -2780,7 +2886,6 @@ export interface operations {
                      *               "compareAtPrice": 525,
                      *               "discountPercent": 1,
                      *               "isDefault": true,
-                     *               "stock": 1,
                      *               "inStock": true
                      *             }
                      *           ],
