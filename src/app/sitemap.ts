@@ -2,18 +2,26 @@ import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { unstable_cache } from "next/cache";
 import { locales } from "@/lib/i18n/config";
-import { getProducts } from "@/lib/api/products";
+import { mockMode, queryString, type StoreSchema } from "@/lib/api/client";
+import { serverStore } from "@/lib/api/server";
+import { products } from "@/mocks/products";
 
 const getSitemapSlugs = unstable_cache(async () => {
-  const first = await getProducts({ page: 1, limit: 48 });
-  const slugs = first.items.map((product) => product.slug);
-  for (let page = 2; page <= first.pages; page += 8) {
-    const batch = await Promise.all(Array.from({ length: Math.min(8, first.pages - page + 1) }, (_, index) =>
-      getProducts({ page: page + index, limit: 48 })));
-    slugs.push(...batch.flatMap((result) => result.items.map((product) => product.slug)));
-  }
+  if (mockMode) return products.map((product) => product.slug);
+  const slugs: string[] = [];
+  const cursors = new Set<string>();
+  let cursor: string | undefined;
+  do {
+    const page: StoreSchema<"SitemapProducts"> = await serverStore(
+      "/sitemap/products" + queryString({ limit: 2000, cursor }), ["sitemap"]);
+    slugs.push(...page.slugs);
+    if (!page.nextCursor) break;
+    if (cursors.has(page.nextCursor)) throw new Error("Repeated sitemap cursor");
+    cursors.add(page.nextCursor);
+    cursor = page.nextCursor;
+  } while (cursor);
   return slugs;
-}, ["store-sitemap-slugs"], { tags: ["products"], revalidate: 3600 });
+}, ["store-sitemap-slugs-v2"], { tags: ["sitemap"], revalidate: 3600 });
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();

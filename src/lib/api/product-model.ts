@@ -1,5 +1,6 @@
 import type { StoreSchema } from "./client";
 import type { Product } from "@/types/product";
+import { isPublicBrand } from "./brands";
 
 export function toProduct(row: StoreSchema<"StoreProduct">): Product {
   const images = row.images.flatMap((image) => image.url ? [image.url] : []);
@@ -8,7 +9,8 @@ export function toProduct(row: StoreSchema<"StoreProduct">): Product {
     name_en: row.name.en, name_ar: row.name.ar,
     description_en: row.description.en, description_ar: row.description.ar,
     tagline_en: row.tagline.en, tagline_ar: row.tagline.ar,
-    brand: row.brand.name.en, brandAr: row.brand.name.ar,
+    brand: isPublicBrand(row.brand) ? row.brand.name.en : "",
+    brandAr: isPublicBrand(row.brand) ? row.brand.name.ar : "",
     category: row.category.slug, categoryName: row.category.name,
     skinTypes: row.skinTypes, ingredients: row.ingredients.map((item) => item.en),
     ingredientsAr: row.ingredients.map((item) => item.ar),

@@ -4,6 +4,8 @@ import { toProduct } from "./product-model";
 import * as mock from "./mock-products";
 import { SHIPPING_FEE, FREE_SHIPPING_THRESHOLD, WHATSAPP_NUMBER } from "@/lib/i18n/config";
 import type { paths } from "./store.generated";
+import { isProductSlug } from "./cache-tags";
+import { isPublicBrand } from "./brands";
 
 function hasStorePrice(product: StoreSchema<"StoreProduct">) {
   return typeof product.price === "number" && Number.isFinite(product.price);
@@ -32,16 +34,17 @@ export async function getProducts(params: ProductParams = {}) {
   const sorts: Record<string, string> = { "price-low": "price_asc", "price-high": "price_desc", rating: "top_rated" };
   const result = await serverStore<StoreSchema<"PagedOfStoreProduct">>(
     "/products" + queryString({ ...filters, q: query, brand: brands?.join(","), sort: sort && (sorts[sort] ?? sort) }),
-    ["products", "categories", "offers"],
+    ["catalog"],
   );
   return { ...result, items: result.items.filter(hasStorePrice).map(toProduct) };
 }
 
 export async function getProduct(slug: string) {
   if (mockMode) return mock.getProduct(slug);
+  if (!isProductSlug(slug)) return null;
   try {
     const product = await serverStore<StoreSchema<"StoreProduct">>(
-      `/products/${encodeURIComponent(slug)}`, ["products", "offers"]);
+      `/products/${encodeURIComponent(slug)}`, ["product:" + slug, "catalog:details"]);
     return hasStorePrice(product) ? toProduct(product) : null;
   } catch (error) {
     if (error instanceof StoreError && error.status === 404) return null;
@@ -49,15 +52,22 @@ export async function getProduct(slug: string) {
   }
 }
 
-export const getRelated = async (slug: string) =>
-  (await serverStore<StoreSchema<"StoreProduct">[]>(`/products/${encodeURIComponent(slug)}/related`,
-    ["products", "categories", "offers"])).filter(hasStorePrice).map(toProduct);
+export async function getRelated(slug: string) {
+  const related = await serverStore<StoreSchema<"StoreProduct">[]>(`/products/${encodeURIComponent(slug)}/related`,
+    ["product:" + slug, "catalog:details"]);
+  // Resolve cards through their own product cache so a price change updates every place it is displayed.
+  const products = await Promise.all(related.filter(hasStorePrice).slice(0, 4).map((item) => getProduct(item.slug)));
+  return products.flatMap((product) => product ? [product] : []);
+}
 
 export const getReviews = (slug: string) =>
-  serverStore<StoreSchema<"ReviewPage">>(`/products/${encodeURIComponent(slug)}/reviews`, ["products"]);
-export const getCategories = () => serverStore<StoreSchema<"StoreTaxonomy">[]>("/categories", ["categories"]);
-export const getBrands = () => serverStore<StoreSchema<"StoreTaxonomy">[]>("/brands", ["categories"]);
-export const getFilters = () => serverStore<StoreSchema<"FilterResponse">>("/filters", ["categories", "products", "offers"]);
+  serverStore<StoreSchema<"ReviewPage">>(`/products/${encodeURIComponent(slug)}/reviews`, ["reviews:" + slug]);
+export const getCategories = () => serverStore<StoreSchema<"StoreTaxonomy">[]>("/categories", ["catalog"]);
+export const getBrands = async () => (await serverStore<StoreSchema<"StoreTaxonomy">[]>("/brands", ["catalog"])).filter(isPublicBrand);
+export const getFilters = async () => {
+  const filters = await serverStore<StoreSchema<"FilterResponse">>("/filters", ["catalog"]);
+  return { ...filters, brands: filters.brands.filter(isPublicBrand) };
+};
 export const getBanners = () => serverStore<StoreSchema<"StoreBanner">[]>("/banners", ["banners"]);
 export const getAnnouncements = () => serverStore<StoreSchema<"StoreAnnouncement">[]>("/announcements", ["announcements"]);
 export async function getServerSession() {

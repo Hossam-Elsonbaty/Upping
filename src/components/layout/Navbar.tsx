@@ -175,7 +175,7 @@ export function Navbar({ locale, dictionary, children }: { locale: Locale; dicti
                 const name = locale === "ar" ? product.name_ar : product.name_en;
                 return <Link id={`${id}-product-${product.id}`} key={product.id} href={`/${locale}/product/${product.slug}`} role="option" aria-selected={activeChoice === choiceIndex} onClick={closeSearch} className={`flex min-h-14 items-center gap-3 rounded-xl p-2 hover:bg-blush-light focus-visible:bg-blush-light ${activeChoice === choiceIndex ? "bg-blush-light" : ""}`}>
                   <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-blush">{product.images[0] && <Image src={product.images[0]} alt="" fill sizes="44px" unoptimized={product.images[0].startsWith("/api/")} className="object-cover" />}</span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{name}</span><span className="block truncate text-xs text-muted">{product.brand}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{name}</span>{product.brand && <span className="block truncate text-xs text-muted">{locale === "ar" ? product.brandAr : product.brand}</span>}</span>
                   <span className="shrink-0 text-xs font-semibold"><Price value={product.price} locale={locale} /></span>
                 </Link>;
               })}

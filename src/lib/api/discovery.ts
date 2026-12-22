@@ -1,5 +1,6 @@
 import { mockMode, queryString, storeRequest, type StoreSchema } from "./client";
 import { toProduct } from "./product-model";
+import { isPublicBrand } from "./brands";
 
 export async function lookupProducts(ids: string[], signal?: AbortSignal) {
   if (mockMode) {
@@ -22,5 +23,5 @@ export async function suggest(query: string, signal?: AbortSignal) {
     return { products: results.products, categories: [], brands: results.brands.map((name) => ({ slug: name, name: { en: name, ar: name } })) };
   }
   const result = await storeRequest<StoreSchema<"SuggestionResponse">>(`/search/suggest${queryString({ q: query })}`, { signal });
-  return { products: result.products.map(toProduct), brands: result.brands, categories: result.categories };
+  return { products: result.products.map(toProduct), brands: result.brands.filter(isPublicBrand), categories: result.categories };
 }
