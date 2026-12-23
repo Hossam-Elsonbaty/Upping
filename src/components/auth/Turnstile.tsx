@@ -55,7 +55,7 @@ function DeferredWidget({ action, locale, challenge, sitekey }: TurnstileProps &
     };
   }, [activated]);
 
-  return <div ref={slot} className="min-h-[140px] min-w-0">
+  return <div ref={slot} className="min-h-[65px] min-w-0">
     {activated && <Suspense fallback={null}>
       <TurnstileWidget key={`${action}-${locale}-${challenge.generation}`} sitekey={sitekey}
         action={action} locale={locale} onToken={challenge.setToken} />
