@@ -1,6 +1,10 @@
+import { isStagingEnvironment } from "@/lib/app-env";
 import { NextResponse, type NextRequest } from "next/server";
 
 export function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/sitemap.xml") {
+    return isStagingEnvironment() ? new NextResponse(null, { status: 404 }) : NextResponse.next();
+  }
   const headers = new Headers(request.headers);
   headers.delete("x-upping-proxy-secret");
   // Vercel replaces this header at ingress. Strip it for local/self-hosted runs.
@@ -14,4 +18,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 
-export const config = { matcher: "/api/store/v1/:path*" };
+export const config = { matcher: ["/api/store/v1/:path*", "/sitemap.xml"] };

@@ -24,13 +24,14 @@ Set `NEXT_PUBLIC_MOCK_MODE=1` for an offline development session with the origin
 | --- | --- |
 | `API_URL` | Backend HTTPS origin. Next.js uses it for server fetches and the same-origin storefront rewrite. Set it at build and runtime. |
 | `NEXT_PUBLIC_SITE_URL` | Storefront origin used by canonical URLs and structured data. |
+| `NEXT_PUBLIC_APP_ENV` | Set to `staging` for noindex, a blocked sitemap and the Test environment ribbon. Set to `production` for normal indexing. Defaults to production behavior. |
 | `NEXT_PUBLIC_MOCK_MODE` | Use `1` to enable fixtures or `0` to use the API. Set it before building. |
 | `MEDIA_URL` | Public HTTPS origin for catalog and banner media on R2. Next.js adds it to image remote patterns and the Content Security Policy. |
 | `PROXY_SHARED_SECRET` | Server-only secret matching the backend's `Http:ProxySharedSecret`. |
 | `REVALIDATE_SECRET` | Server-only secret matching the backend's `Storefront:Secret`. Point the backend's `Storefront:Url` to the storefront's `/api/revalidate`. The backend sends the secret as a bearer token. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public Cloudflare Turnstile site key. Set it before building to enable challenges on sign-up, sign-in, password recovery, newsletters and guest orders. The widget loads when the visitor focuses, interacts with, or scrolls to a protected form. Leave the key blank for local development with Turnstile disabled in the API. |
 
-Set these application variables in the Vercel project for each target environment. For Turnstile, configure the matching server-only `Turnstile:Secret` and the exact storefront HTTPS origin in the backend. The storefront sends the token in `X-Turnstile-Token`. The backend validates the hostname and action. [Cloudflare Turnstile configuration](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/)
+Set these application variables in the storefront Vercel project under **Settings → Environment Variables** for each target environment. Set `NEXT_PUBLIC_APP_ENV` to `staging` for Preview or the custom staging environment and `production` for Production, then redeploy. The indexing controls do not provide access control. For Turnstile, configure the matching server-only `Turnstile:Secret` and the exact storefront HTTPS origin in the backend. The storefront sends the token in `X-Turnstile-Token`. The backend validates the hostname and action. [Cloudflare Turnstile configuration](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/)
 
 The customer session uses the backend's first-party, HttpOnly cookie. Public catalog fetches use tagged revalidation. Account reads forward the customer cookie and bypass the shared cache. The bag stores product and variant IDs and quantities. The API calculates line totals, shipping, discounts, tax and the final COD total.
 

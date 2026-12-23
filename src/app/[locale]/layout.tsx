@@ -1,3 +1,5 @@
+import { isStagingEnvironment, stagingRobots } from "@/lib/app-env";
+import { TestEnvironmentRibbon } from "@/components/layout/TestEnvironmentRibbon";
 import type { Metadata } from "next";
 import { Cairo, Inter } from "next/font/google";
 import "../globals.css";
@@ -36,6 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale: rawLocale } = await params;
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "ar";
   return {
+    ...(isStagingEnvironment() ? { robots: stagingRobots() } : {}),
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
     title: { default: "Upping", template: "%s | Upping" },
     description: locale === "ar" ? "متجر جمال بجماليات مختارة كل يوم." : "A beauty store for every day.",
@@ -58,6 +61,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <StoreProvider initialUser={user}>
           <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={locale === "ar" ? "font-arabic" : "font-latin"}>
             <ToastProvider locale={locale} dictionary={dictionary}>
+              {isStagingEnvironment() && <TestEnvironmentRibbon />}
               <a href="#main-content" className="fixed start-4 top-3 z-[100] -translate-y-20 rounded-full bg-primary px-4 py-3 text-white focus:translate-y-0">Skip to content</a>
               <AnnouncementBar items={announcements} locale={locale} />
               <Navbar locale={locale} dictionary={dictionary}>

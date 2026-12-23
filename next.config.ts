@@ -1,3 +1,4 @@
+import { isStagingEnvironment } from "./src/lib/app-env";
 import { validateLaunchEnvironment } from "./src/launch-env";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
@@ -30,6 +31,7 @@ const nextConfig = (phase: string): NextConfig => ({
       {
         source: "/(.*)",
         headers: [
+          ...(isStagingEnvironment() ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },

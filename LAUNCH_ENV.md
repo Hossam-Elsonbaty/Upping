@@ -8,6 +8,7 @@
 | PROXY_SHARED_SECRET | API proxy authentication | Required | example-proxy-secret-replace | Backend proxy secret |
 | REVALIDATE_SECRET | Revalidation endpoint | Required | example-revalidation-secret-replace | Backend revalidation sender |
 | NEXT_PUBLIC_TURNSTILE_SITE_KEY | Browser challenge | Required | example-public-site-key | Backend Turnstile site configuration |
+| NEXT_PUBLIC_APP_ENV | Search indexing, sitemap and staging ribbon | Optional, set explicitly per deployment | production | None |
 | NEXT_PUBLIC_MOCK_MODE | Mock selection | Optional, 0 only | 0 | None |
 | NODE_ENV | Runtime mode | Required, set by Next | production | None |
 | NEXT_DIST_DIR | Build output directory | Optional | .next | None |
@@ -26,3 +27,14 @@ Run `npm run smoke -- --base-url=https://shop.example.com` with Microsoft Edge i
 ## Backend and dashboard handoff
 
 Backend owners should verify production seeding and the development outbox are disabled, API documentation and development routes return 404, and job secrets and CORS are enforced. Supply migration backup and rollback instructions, a secret-free production settings template, job cron instructions and R2/email verification commands. Dashboard owners should verify noindex metadata, X-Robots-Tag and security headers on their separate domain.
+
+## Staging deployments
+
+Set `NEXT_PUBLIC_APP_ENV=staging` for the staging Vercel environment and
+`NEXT_PUBLIC_APP_ENV=production` for Production. In the storefront project, open
+**Settings → Environment Variables**, add the variable, select the appropriate
+environment (Preview or a custom staging environment), and redeploy. Public
+values are embedded at build time. Staging adds noindex metadata and headers,
+disallows crawling in robots.txt, returns 404 for the sitemap, and displays a
+Test environment ribbon. Production retains normal indexing and sitemap behavior.
+An unset value uses production behavior. These controls do not restrict access.

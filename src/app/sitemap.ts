@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { isStagingEnvironment } from "@/lib/app-env";
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { unstable_cache } from "next/cache";
@@ -24,6 +26,7 @@ const getSitemapSlugs = unstable_cache(async () => {
 }, ["store-sitemap-slugs-v2"], { tags: ["sitemap"], revalidate: 3600 });
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (isStagingEnvironment()) notFound();
   await connection();
   const slugs = await getSitemapSlugs();
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";

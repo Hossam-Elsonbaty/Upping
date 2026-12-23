@@ -13,6 +13,7 @@ describe("granular revalidation", () => {
     expect(resolveRevalidationTags(["reviews:rose-toner"])).toEqual(["reviews:rose-toner"]);
   });
   it("expires all detail caches only for a catalog event without product IDs", () => {
+    expect(resolveRevalidationTags(["products", "sitemap"])).toEqual(["catalog", "sitemap", "catalog:details"]);
     expect(resolveRevalidationTags(["catalog", "sitemap"])).toEqual(["catalog", "sitemap", "catalog:details"]);
   });
   it("rejects invalid and arbitrary tags", () => {

@@ -2,7 +2,8 @@
 
 ## Result
 
-The storefront accepts the backend's tag lists. Product and related-card data use
+The backend global tag is `products`. The storefront maps it to the internal
+`catalog` cache tag. Product and related-card data use
 `product:{slug}`, review data uses `reviews:{slug}`, listing and taxonomy data use
 `catalog`, and the cursor sitemap uses `sitemap`. Related cards resolve through
 their own product caches so changed prices also refresh wherever a card appears.
