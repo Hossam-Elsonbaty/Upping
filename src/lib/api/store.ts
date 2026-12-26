@@ -5,6 +5,8 @@ const challengeHeaders = (token?: string) => token ? { "X-Turnstile-Token": toke
 export const getSession = () => storeRequest<StoreSchema<"CustomerView">>("/auth/me");
 export const register = (body: StoreSchema<"RegisterInput">, token?: string) =>
   storeRequest<StoreSchema<"CustomerView">>("/auth/register", { method: "POST", body, headers: challengeHeaders(token) });
+export const activateCustomer = (body: StoreSchema<"RegisterInput">, token?: string) =>
+  storeRequest<StoreSchema<"CustomerView">>("/auth/activate", { method: "POST", body, headers: challengeHeaders(token) });
 export const login = (body: StoreSchema<"LoginInput">, token?: string) =>
   storeRequest<StoreSchema<"CustomerView">>("/auth/login", { method: "POST", body, headers: challengeHeaders(token) });
 export const forgotPassword = (body: StoreSchema<"ForgotInput">, token?: string) =>

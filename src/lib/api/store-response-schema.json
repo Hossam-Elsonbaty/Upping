@@ -488,6 +488,31 @@
         }
       }
     },
+    "/api/store/v1/auth/activate": {
+      "POST": {
+        "200": {
+          "$ref": "#/components/schemas/CustomerView"
+        },
+        "403": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "404": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "409": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "422": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "429": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        },
+        "500": {
+          "$ref": "#/components/schemas/ErrorEnvelope"
+        }
+      }
+    },
     "/api/store/v1/auth/login": {
       "POST": {
         "200": {
@@ -1022,7 +1047,14 @@
           "$ref": "#/components/schemas/StoreTaxonomy"
         },
         "brand": {
-          "$ref": "#/components/schemas/StoreTaxonomy"
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/components/schemas/StoreTaxonomy"
+            }
+          ]
         },
         "skinTypes": {
           "type": "array",
