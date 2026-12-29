@@ -29,7 +29,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       href: `/${locale}/shop`,
       image: hairSet,
       alt: isArabic ? "مجموعة العناية بفروة الرأس والشعر" : "Scalp and hair care collection",
-      tone: "bg-gradient-to-br from-cream via-blush-light to-blush",
+      tone: "bg-gradient-to-br from-sand-50 via-sand-100 to-sand-100",
     },
     {
       title: isArabic ? "عناية تناسب روتينك" : "Care for your daily routine",
@@ -38,7 +38,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       href: `/${locale}/shop?category=Skincare`,
       image: skinCare,
       alt: isArabic ? "عبوة عناية بالبشرة خضراء" : "Green skincare bottle",
-      tone: "bg-gradient-to-br from-white via-cream to-[#e4eadc]",
+      tone: "bg-gradient-to-br from-white via-sand-50 to-green-100",
     },
     {
       title: isArabic ? "مختارات المتسوقات" : "Customer favorites",
@@ -47,7 +47,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       href: `/${locale}/best-sellers`,
       image: bodyCare,
       alt: isArabic ? "عبوة زبدة الجسم" : "Body butter jar",
-      tone: "bg-gradient-to-br from-cream via-[#fbecd9] to-blush",
+      tone: "bg-gradient-to-br from-sand-50 via-gold-100 to-sand-100",
     },
   ] : [];
   const banners = mockMode ? [] : await getBanners();
@@ -107,16 +107,16 @@ async function HomeSections({ locale, dictionary, hasBanners }: { locale: Locale
       ];
   return (
     <>
-      <section className="bg-blush-light py-10 md:py-14">
+      <section className="bg-sand-50 py-10 md:py-14">
         <div className="container-shell">
           <div className="mb-4"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.categories}</h2><p className="mt-1 text-sm text-muted">{dictionary.home.categoriesSubtitle}</p></div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-            {categories.map((category) => <Link prefetch={false} key={category.slug} href={`/${locale}/shop?category=${category.slug}`} className="group relative aspect-[1.25/1] overflow-hidden rounded-2xl bg-blush">
+            {categories.map((category) => <Link prefetch={false} key={category.slug} href={`/${locale}/shop?category=${category.slug}`} className="group relative aspect-[1.25/1] overflow-hidden rounded-2xl bg-sand-100">
               {category.image && <Image src={category.image} unoptimized={category.image.startsWith("/api/")} alt="" fill sizes="(max-width:767px) 44vw, (max-width:1279px) 30vw, 23vw" data-image-settle className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />}
-              <div className="absolute inset-0 bg-gradient-to-t from-plum/90 via-plum/15 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white">
+              <div className="absolute inset-0 bg-gradient-to-t from-green-900/90 via-green-900/60 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-sand-100">
                 <span className="min-w-0"><span className="block truncate text-base font-bold">{category.name}</span><span className="mt-0.5 block text-sm">{category.count} {locale === "ar" ? "منتجات" : "products"}</span></span>
-                <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-primary"><Icon name="chevron" className="h-4 w-4" /></span>
+                <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-green-900"><Icon name="chevron" className="h-4 w-4" /></span>
               </div>
             </Link>)}
           </div>
@@ -125,25 +125,25 @@ async function HomeSections({ locale, dictionary, hasBanners }: { locale: Locale
 
       <section className="bg-white py-10 md:py-14">
         <div className="product-section-shell">
-          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.bestSellers}</h2><Link prefetch={false} href={`/${locale}/best-sellers`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
+          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.bestSellers}</h2><Link prefetch={false} href={`/${locale}/best-sellers`} className="text-xs font-semibold text-gold-700">{dictionary.home.viewAll} ›</Link></div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-3 xl:grid-cols-4">
             {bestSellers.slice(0, 4).map((product, index) => <ProductCard priority={!hasBanners && index === 0} prefetch={false} key={product.id} product={product} locale={locale} dictionary={dictionary} />)}
           </div>
         </div>
       </section>
 
-      <section className="bg-blush py-10 md:py-14">
+      <section className="bg-sand-100 py-10 md:py-14">
         <div className="product-section-shell">
-          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.offers}</h2><Link prefetch={false} href={`/${locale}/offers`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
+          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.offers}</h2><Link prefetch={false} href={`/${locale}/offers`} className="text-xs font-semibold text-gold-700">{dictionary.home.viewAll} ›</Link></div>
           <div className="flex min-w-0 snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4">
             {offers.map((product) => <ProductCard prefetch={false} key={product.id} product={product} locale={locale} dictionary={dictionary} width="scroller" />)}
           </div>
         </div>
       </section>
 
-      <section className="bg-blush-light py-10 md:py-14">
+      <section className="bg-sand-50 py-10 md:py-14">
         <div className="product-section-shell">
-          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.newArrivals}</h2><Link prefetch={false} href={`/${locale}/shop?sort=newest`} className="text-xs font-semibold text-primary">{dictionary.home.viewAll} ›</Link></div>
+          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.newArrivals}</h2><Link prefetch={false} href={`/${locale}/shop?sort=newest`} className="text-xs font-semibold text-gold-700">{dictionary.home.viewAll} ›</Link></div>
           <div className="flex min-w-0 snap-x gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4">
             {newArrivals.slice(0, 3).map((product) => <ProductCard prefetch={false} key={product.id} product={product} locale={locale} dictionary={dictionary} width="scroller" />)}
           </div>
@@ -165,16 +165,16 @@ async function HomeSections({ locale, dictionary, hasBanners }: { locale: Locale
 )}
         </div>
       </section>
-      <section className="bg-blush py-10 md:py-14">
+      <section className="bg-sand-100 py-10 md:py-14">
         <div className="container-shell">
-          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{locale === "ar" ? "تسوّقي الإطلالة" : "Shop the look"}</h2><span className="text-[10px] text-primary">@upping.beauty</span></div>
-          <div className="grid grid-cols-3 gap-2 md:grid-cols-6">{categories.concat(categories.slice(0,2)).map((category,index) => <Link prefetch={false} key={`${category.slug}-${index}`} aria-label={category.name} href={`/${locale}/shop?category=${category.slug}`} className="relative aspect-square overflow-hidden rounded-xl bg-blush-light">{category.image && <Image src={category.image} unoptimized={category.image.startsWith("/api/")} alt={category.name} fill sizes="(max-width:768px) 33vw, 16vw" className="object-cover" /> }</Link>)}</div>
+          <div className="mb-4 flex items-end justify-between"><h2 className="text-2xl font-bold md:text-3xl">{locale === "ar" ? "تسوّقي الإطلالة" : "Shop the look"}</h2><span className="text-[10px] text-green-900">@upping.beauty</span></div>
+          <div className="grid grid-cols-3 gap-2 md:grid-cols-6">{categories.concat(categories.slice(0,2)).map((category,index) => <Link prefetch={false} key={`${category.slug}-${index}`} aria-label={category.name} href={`/${locale}/shop?category=${category.slug}`} className="relative aspect-square overflow-hidden rounded-xl bg-sand-100">{category.image && <Image src={category.image} unoptimized={category.image.startsWith("/api/")} alt={category.name} fill sizes="(max-width:768px) 33vw, 16vw" className="object-cover" /> }</Link>)}</div>
         </div>
       </section>
-      <section className="bg-blush-light py-10 md:py-14">
+      <section className="bg-sand-50 py-10 md:py-14">
         <div className="container-shell">
-          <div className="rounded-2xl bg-primary p-5 text-white md:flex md:items-center md:justify-between md:gap-8 md:p-7">
-            <div><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.subscribeTitle}</h2><p className="mt-1 max-w-xl text-sm leading-6 text-white/90">{dictionary.home.subscribeText}</p></div>
+          <div className="dark-surface rounded-2xl bg-green-900 p-5 text-sand-100 md:flex md:items-center md:justify-between md:gap-8 md:p-7">
+            <div><h2 className="text-2xl font-bold md:text-3xl">{dictionary.home.subscribeTitle}</h2><p className="mt-1 max-w-xl text-sm leading-6 text-sand-100">{dictionary.home.subscribeText}</p></div>
             <NewsletterForm locale={locale} dictionary={dictionary} />
           </div>
         </div>

@@ -34,7 +34,7 @@ export async function StoreAccount({ locale, dictionary, section, orderNumber, p
       <SignOutButton locale={locale} />
     </header>
     {!user.emailVerified && <EmailVerificationNotice locale={locale} email={user.email} />}
-    <nav aria-label={dictionary.account.title} className="flex flex-wrap gap-3 text-sm text-primary">
+    <nav aria-label={dictionary.account.title} className="flex flex-wrap gap-3 text-sm text-green-900">
       <Link href={base} className="underline">{ar ? "الطلبات" : "Orders"}</Link>
       <Link href={`${base}?section=profile`} className="underline">{ar ? "الملف الشخصي" : "Profile"}</Link>
       <Link href={`${base}?section=addresses`} className="underline">{dictionary.account.addresses}</Link>
@@ -42,8 +42,8 @@ export async function StoreAccount({ locale, dictionary, section, orderNumber, p
     </nav>
     {section === "profile" && <ProfileEditor locale={locale} user={user} />}
     {addresses && <AddressBook locale={locale} addresses={addresses} />}
-    {orderNumber && orders && !order && <p role="status">{ar ? "لم نجد هذا الطلب." : "Order not found."}</p>}
-    {order && <section className="space-y-4 rounded-2xl border border-border bg-white p-4">
+    {orderNumber && orders && !order && <p role="status" className="bg-info-bg text-info"><span aria-hidden="true">ⓘ </span>{ar ? "لم نجد هذا الطلب." : "Order not found."}</p>}
+    {order && <section className="space-y-4 rounded-2xl border border-sand-200 bg-white p-4">
       <h2 className="font-bold"><bdi>{order.orderNumber}</bdi> · {statusLabel(order.status, locale)}</h2>
       <OrderTimeline history={order.history} locale={locale} />
       <ul className="space-y-2 text-sm">
@@ -57,13 +57,13 @@ export async function StoreAccount({ locale, dictionary, section, orderNumber, p
       {!orders.items.length && <p className="text-sm text-muted">{ar ? "لا توجد طلبات بعد." : "No orders yet."}</p>}
       <ul className="space-y-2">
         {orders.items.map((row) => <li key={row.orderNumber}>
-          <Link href={`${base}${queryString({ order: row.orderNumber, page })}`} className="flex justify-between gap-3 rounded-2xl border border-border bg-white p-4 text-sm">
+          <Link href={`${base}${queryString({ order: row.orderNumber, page })}`} className="flex justify-between gap-3 rounded-2xl border border-sand-200 bg-white p-4 text-sm">
             <span><bdi className="font-bold">{row.orderNumber}</bdi><span className="block text-xs text-muted">{formatDate(row.placedAt, locale)} · {statusLabel(row.status, locale)}</span></span>
             <Price value={row.total} locale={locale} />
           </Link>
         </li>)}
       </ul>
-      {orders.pages > 1 && <nav aria-label={ar ? "صفحات الطلبات" : "Order pages"} className="flex gap-4 text-sm text-primary">
+      {orders.pages > 1 && <nav aria-label={ar ? "صفحات الطلبات" : "Order pages"} className="flex gap-4 text-sm text-green-900">
         {orders.page > 1 && <Link href={`${base}?page=${orders.page - 1}`}>{ar ? "السابق" : "Previous"}</Link>}
         {orders.page < orders.pages && <Link href={`${base}?page=${orders.page + 1}`}>{ar ? "التالي" : "Next"}</Link>}
       </nav>}

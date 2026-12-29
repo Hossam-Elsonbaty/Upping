@@ -32,7 +32,7 @@ export function SignOutButton({ locale }: { locale: Locale }) {
         setError(storeErrorMessage(failure, locale));
       } finally { setPending(false); }
     }}>{locale === "ar" ? "تسجيل الخروج" : "Sign out"}</Button>
-    {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
+    {error && <p role="alert" className="mt-2 text-xs text-error">{error}</p>}
   </div>;
 }
 
@@ -43,7 +43,7 @@ export function ProfileEditor({ locale, user }: { locale: Locale; user: StoreSch
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  return <form className="space-y-3 rounded-2xl border border-border bg-white p-4" onSubmit={async (event) => {
+  return <form className="space-y-3 rounded-2xl border border-sand-200 bg-white p-4" onSubmit={async (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setMessage("");
@@ -65,8 +65,8 @@ export function ProfileEditor({ locale, user }: { locale: Locale; user: StoreSch
       {ar ? "أرغب في تلقي أخبار وعروض أوبينغ" : "Send me Upping news and offers"}
     </label>
     <Button type="submit" disabled={pending}>{ar ? "حفظ" : "Save"}</Button>
-    {message && <p role="status" className="text-sm">{message}</p>}
-    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    {message && <p role="status" className="text-sm text-success bg-success-bg">{message}</p>}
+    {error && <p role="alert" className="text-sm text-error">{error}</p>}
   </form>;
 }
 
@@ -88,17 +88,17 @@ export function AddressBook({ locale, addresses }: { locale: Locale; addresses: 
     finally { setPending(false); }
   }
   return <section className="space-y-3">
-    {addresses.map((row) => <article key={row.id} className="space-y-2 rounded-2xl border border-border bg-white p-4">
+    {addresses.map((row) => <article key={row.id} className="space-y-2 rounded-2xl border border-sand-200 bg-white p-4">
       <h2 className="font-bold">{row.label} {row.isDefault && <span className="text-xs text-muted">· {ar ? "افتراضي" : "Default"}</span>}</h2>
       <p className="text-sm">{row.street}, {row.building} · {row.city}, {row.governorate}</p>
       <div className="flex gap-4">
-        <button type="button" onClick={() => setEditing(row.id)} className="min-h-9 text-sm text-primary underline">{ar ? "تعديل" : "Edit"}</button>
+        <button type="button" onClick={() => setEditing(row.id)} className="min-h-9 text-sm text-green-900 underline">{ar ? "تعديل" : "Edit"}</button>
         <button type="button" disabled={pending} onClick={() => mutate(() => deleteAddress(row.id))}
-          className="min-h-9 text-sm text-primary underline">{ar ? "حذف" : "Delete"}</button>
+          className="min-h-9 text-sm text-green-900 underline">{ar ? "حذف" : "Delete"}</button>
       </div>
     </article>)}
     {editing === undefined ? <Button variant="secondary" onClick={() => setEditing("")}>{ar ? "إضافة عنوان" : "Add address"}</Button> :
-      <form key={editing} className="space-y-3 rounded-2xl border border-border bg-white p-4" onSubmit={(event) => {
+      <form key={editing} className="space-y-3 rounded-2xl border border-sand-200 bg-white p-4" onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
         const fields = readAddress(data);
@@ -118,6 +118,6 @@ export function AddressBook({ locale, addresses }: { locale: Locale; addresses: 
           <Button variant="secondary" onClick={() => setEditing(undefined)}>{ar ? "إلغاء" : "Cancel"}</Button>
         </div>
       </form>}
-    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="text-sm text-error">{error}</p>}
   </section>;
 }

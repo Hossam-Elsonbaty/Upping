@@ -50,13 +50,13 @@ export function ProductActions({ product, locale, dictionary }: { product: Produ
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <PriceTag price={price} compareAtPrice={compareAtPrice} locale={locale} />
-        {savings ? <span className="rounded-full bg-blush px-2 py-1 text-xs font-bold text-primary">{locale === "ar" ? `خصم ${savings}%` : `Save ${savings}%`}</span> : null}
+        {savings ? <span className="rounded-full bg-gold-500 px-2 py-1 text-xs font-bold text-green-900">{locale === "ar" ? `خصم ${savings}%` : `Save ${savings}%`}</span> : null}
         <span className={`ms-auto text-xs font-semibold ${inStock ? "text-success" : "text-muted"}`}>
           ● {inStock ? dictionary.product.inStock : dictionary.product.outOfStock}
         </span>
       </div>
       {product.sizes.length > 0 ? (
-        <fieldset className="rounded-2xl border border-border bg-white p-3">
+        <fieldset className="rounded-2xl border border-sand-200 bg-white p-3">
           <legend className="px-2 text-xs font-bold">{dictionary.product.size}</legend>
           <div className="grid grid-cols-2 gap-2">
             {product.sizes.map((item) => {
@@ -72,7 +72,7 @@ export function ProductActions({ product, locale, dictionary }: { product: Produ
                     onChange={() => setSelectedSizeId(item.id)}
                     className="peer sr-only"
                   />
-                  <span className={`flex min-h-11 flex-col justify-center rounded-xl border px-3 text-start text-xs peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${selected ? "border-primary bg-blush-light" : "border-border"}`}>
+                  <span className={`flex min-h-11 flex-col justify-center rounded-xl border px-3 text-start text-xs peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-green-900 ${selected ? "border-green-900 bg-green-100" : "border-border-input"}`}>
                     <span className="block font-semibold">{label}</span>
                     <span className="text-xs text-muted"><Price value={item.price} locale={locale} /></span>
                   </span>
@@ -82,17 +82,17 @@ export function ProductActions({ product, locale, dictionary }: { product: Produ
           </div>
         </fieldset>
       ) : null}
-      <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+      <div className="mt-3 flex items-center justify-between border-t border-sand-200 pt-3">
         <div><p className="text-xs font-semibold">{dictionary.product.quantity}</p><p className="mt-1 text-xs text-muted">{dictionary.product.limit}</p></div>
         <QuantityStepper value={quantity} onChange={setQuantity} label={dictionary.product.quantity} compact />
       </div>
       <div className="mt-4">
         <Button className="!hidden w-full md:!inline-flex" onClick={add} disabled={!inStock}>{dictionary.product.add}</Button>
-        <div className="fixed inset-x-0 bottom-16 z-40 border-t border-border bg-cream/95 px-4 py-3 shadow-[0_-8px_24px_rgba(50,34,42,0.08)] backdrop-blur min-[375px]:px-[34px] md:hidden">
+        <div className="fixed inset-x-0 bottom-16 z-40 border-t border-sand-200 bg-sand-50/95 px-4 py-3 shadow-[0_-8px_24px_color-mix(in_srgb,var(--green-900)_8%,transparent)] backdrop-blur min-[375px]:px-[34px] md:hidden">
           <div className="flex items-center justify-between gap-4">
             <div className="shrink-0">
               <span className="block text-xs uppercase tracking-[0.14em] text-muted">{mockMode ? (locale === "ar" ? "الإجمالي" : "Total") : (locale === "ar" ? "سعر الوحدة" : "Unit price")}</span>
-              <span className="text-base font-bold"><Price value={mockMode ? price * quantity : price} locale={locale} /></span>
+              <span className={savings ? "text-base font-bold text-gold-700" : "text-base font-bold"}><Price value={mockMode ? price * quantity : price} locale={locale} /></span>
             </div>
             <Button className="min-w-0 flex-1 gap-2 min-[375px]:w-[184px] min-[375px]:flex-none" onClick={add} disabled={!inStock}>
               <Icon name="bag" className="h-4 w-4" />{dictionary.product.add}

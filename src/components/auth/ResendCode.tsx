@@ -24,7 +24,7 @@ export function ResendCode({ email, locale }: { email: string; locale: Locale })
   }, [email]);
 
   return <div className="space-y-1">
-    <button type="button" className="min-h-10 text-sm font-semibold text-primary underline disabled:text-muted disabled:no-underline"
+    <button type="button" className="min-h-10 text-sm font-semibold text-green-900 underline disabled:text-muted disabled:no-underline"
       aria-describedby={remaining > 0 ? countdown : undefined}
       disabled={pending || remaining > 0} onClick={async () => {
         if (cooldown.current > Date.now()) return;
@@ -44,7 +44,7 @@ export function ResendCode({ email, locale }: { email: string; locale: Locale })
     {remaining > 0 && <p id={countdown} className="text-xs text-muted">
       {ar ? `يمكنك طلب رمز جديد خلال ${remaining} ثانية.` : `You can request a new code in ${remaining}s.`}
     </p>}
-    {message && <p role="status" className="text-sm text-muted">{message}</p>}
-    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    {message && <p role="status" className="text-sm text-success bg-success-bg">{message}</p>}
+    {error && <p role="alert" className="text-sm text-error">{error}</p>}
   </div>;
 }

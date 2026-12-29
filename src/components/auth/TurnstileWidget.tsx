@@ -71,7 +71,7 @@ export default function TurnstileWidget({ sitekey, action, locale, onToken }: {
     <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
       strategy="afterInteractive" onReady={() => setLoaded(true)} onError={() => setFailed(true)} />
     <div ref={container} dir="ltr" className="w-full" data-turnstile-action={action} />
-    {failed && <p role="alert" className="rounded-lg bg-white p-2 text-xs text-red-700">
+    {failed && <p role="alert" className="rounded-lg bg-white p-2 text-xs text-error">
       {ar ? "تعذر إكمال التحقق الأمني." : "The security check could not be completed."}{" "}
       {loaded && <button type="button" className="font-bold underline" onClick={() => {
         const id = widget.current;

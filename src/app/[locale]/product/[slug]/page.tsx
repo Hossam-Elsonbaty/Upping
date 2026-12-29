@@ -57,25 +57,25 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
       <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 md:gap-10">
         <ProductGallery name={name} images={product.images} />
         <section className="min-w-0 md:sticky md:top-24 md:self-start">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">{product.categoryName?.[locale] ?? (isArabic ? "مكياج" : product.category)}</p>
-          {product.badges[0] ? <span className="mb-2 inline-block rounded-full bg-blush px-3 py-1 text-xs font-bold text-primary">{product.badges[0]}</span> : null}
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-green-900">{product.categoryName?.[locale] ?? (isArabic ? "مكياج" : product.category)}</p>
+          {product.badges[0] ? <span className="mb-2 inline-block rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-green-900">{product.badges[0]}</span> : null}
           <h1 className="text-[26px] font-bold leading-tight md:text-3xl">{name}</h1>
           <div className="mt-2"><Rating value={product.rating} count={product.reviewCount} locale={locale} /></div>
           <p className="mt-3 text-xs leading-5 text-muted md:text-sm md:leading-6">{description}</p>
           <div className="mt-4"><ProductActions product={product} locale={locale} dictionary={dictionary} /></div>
 
-          <section className="mt-5 rounded-2xl border border-border bg-white p-4">
+          <section className="mt-5 rounded-2xl border border-sand-200 bg-white p-4">
             <h2 className="text-sm font-bold">{dictionary.product.ingredients}</h2>
-            <ul className="mt-3 flex flex-wrap gap-1.5">{(isArabic ? product.ingredientsAr ?? product.ingredients : product.ingredients).map((ingredient) => <li key={ingredient} className="rounded-full bg-blush-light px-2.5 py-1.5 text-xs">{ingredient}</li>)}</ul>
+            <ul className="mt-3 flex flex-wrap gap-1.5">{(isArabic ? product.ingredientsAr ?? product.ingredients : product.ingredients).map((ingredient) => <li key={ingredient} className="rounded-full bg-sand-100 px-2.5 py-1.5 text-xs">{ingredient}</li>)}</ul>
           </section>
 
         </section>
       </div>
       {reviewPage ? <StoreReviews slug={slug} reviews={reviewPage} locale={locale} dictionary={dictionary} /> : <section className="mt-8 min-w-0 md:mt-10">
-        <div className="mb-3 flex items-center justify-between"><h2 className="text-base font-bold">{dictionary.product.reviews} <span className="rounded-full bg-blush px-2 py-0.5 text-xs">{product.reviewCount.toLocaleString(locale)}</span></h2><button type="button" className="text-xs font-semibold text-primary">{isArabic ? "عرض الكل" : "See all"} ›</button></div>
-        <div className="grid grid-cols-[84px_1fr] items-center gap-3 rounded-2xl border border-border bg-white p-3 md:max-w-2xl">
-          <div><p className="text-3xl font-bold leading-none">{product.rating.toFixed(1)}</p><p className="mt-1 text-xs tracking-wide text-primary">☆☆☆☆☆</p><p className="text-xs text-muted">{product.reviewCount.toLocaleString(locale)} {isArabic ? "تقييم" : "reviews"}</p></div>
-          <div className="space-y-1 text-xs">{[5, 4, 3, 2, 1].map((stars, index) => <div key={stars} className="flex items-center gap-2"><span className="w-2">{stars}</span><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-blush"><div className="h-full rounded-full bg-primary" style={{ width: `${[78, 14, 5, 2, 1][index]}%` }} /></div><span className="w-6 text-end text-muted">{[78, 14, 5, 2, 1][index]}%</span></div>)}</div>
+        <div className="mb-3 flex items-center justify-between"><h2 className="text-base font-bold">{dictionary.product.reviews} <span className="rounded-full bg-sand-100 px-2 py-0.5 text-xs">{product.reviewCount.toLocaleString(locale)}</span></h2><button type="button" className="text-xs font-semibold text-green-900">{isArabic ? "عرض الكل" : "See all"} ›</button></div>
+        <div className="grid grid-cols-[84px_1fr] items-center gap-3 rounded-2xl border border-sand-200 bg-white p-3 md:max-w-2xl">
+          <div><p className="text-3xl font-bold leading-none">{product.rating.toFixed(1)}</p><p className="mt-1 text-xs tracking-wide text-green-900">☆☆☆☆☆</p><p className="text-xs text-muted">{product.reviewCount.toLocaleString(locale)} {isArabic ? "تقييم" : "reviews"}</p></div>
+          <div className="space-y-1 text-xs">{[5, 4, 3, 2, 1].map((stars, index) => <div key={stars} className="flex items-center gap-2"><span className="w-2">{stars}</span><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sand-100"><div className="h-full rounded-full bg-green-900" style={{ width: `${[78, 14, 5, 2, 1][index]}%` }} /></div><span className="w-6 text-end text-muted">{[78, 14, 5, 2, 1][index]}%</span></div>)}</div>
         </div>
         <div className="mt-3">
           <ReviewCarousel

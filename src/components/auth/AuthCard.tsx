@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/ui/Logo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -54,7 +55,7 @@ export function AuthCard({ locale, dictionary, mode }: { locale: Locale; diction
 
   return (
     <div className="container-shell flex min-h-[70vh] items-center justify-center py-12">
-      <form noValidate className="w-full max-w-[440px] rounded-3xl border border-border bg-white p-6 shadow-sm sm:p-8" onSubmit={async (event) => {
+      <form noValidate className="w-full max-w-[440px] rounded-3xl border border-sand-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={async (event) => {
         event.preventDefault();
         if (!challenge.ready || pending) return;
         setSubmitError("");
@@ -96,9 +97,10 @@ export function AuthCard({ locale, dictionary, mode }: { locale: Locale; diction
           } else setSubmitError(storeErrorMessage(error, locale));
         } finally { challenge.reset(); setPending(false); }
       }}>
+        <Logo centered />
         <h1 className="mb-6 text-center text-3xl font-bold">{isSignUp ? dictionary.auth.signUp : dictionary.auth.signIn}</h1>
-        {submitError ? <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{submitError}</p> : null}
-        {emailTaken && !activation && <button type="button" className="mb-4 text-sm font-bold text-primary underline" onClick={() => { setActivation(true); setSubmitError(""); setEmailTaken(false); challenge.reset(); }}>
+        {submitError ? <p role="alert" className="mb-4 rounded-2xl bg-error-bg px-4 py-3 text-sm text-error">{submitError}</p> : null}
+        {emailTaken && !activation && <button type="button" className="mb-4 text-sm font-bold text-green-900 underline" onClick={() => { setActivation(true); setSubmitError(""); setEmailTaken(false); challenge.reset(); }}>
           {locale === "ar" ? "تفعيل حساب التسوق بحسابي الحالي" : "Activate shopping with my existing account"}
         </button>}
         {activation && <p className="mb-4 text-sm text-muted">{locale === "ar" ? "أدخلي كلمة مرور حسابك الحالي لتفعيل التسوق." : "Enter your existing account password to activate shopping."}</p>}
@@ -113,13 +115,13 @@ export function AuthCard({ locale, dictionary, mode }: { locale: Locale; diction
           {isSignUp ? <>
             {!activation && <div className="relative"><Input id="confirm" name="confirm" label={dictionary.auth.confirm} type={showConfirm ? "text" : "password"} autoComplete="new-password" error={errors.confirm} /><button type="button" onClick={() => setShowConfirm((value) => !value)} className="absolute end-3 top-[38px] grid h-9 w-9 place-items-center" aria-label="Toggle confirm password"><Icon name={showConfirm ? "close" : "eye"} className="h-4 w-4" /></button></div>}
             <label className="flex min-h-11 items-start gap-3 text-sm"><input type="checkbox" name="terms" aria-describedby={errors.terms ? "terms-error" : undefined} className="mt-1" /><span>{dictionary.auth.terms}</span></label>
-            {errors.terms ? <p id="terms-error" role="alert" className="text-xs text-red-700">{errors.terms}</p> : null}
-          </> : <div className="text-end"><Link href={`/${locale}/${mockMode ? "sign-in" : "forgot-password"}`} className="text-sm text-primary underline">{dictionary.auth.forgot}</Link></div>}
+            {errors.terms ? <p id="terms-error" role="alert" className="text-xs text-error">{errors.terms}</p> : null}
+          </> : <div className="text-end"><Link href={`/${locale}/${mockMode ? "sign-in" : "forgot-password"}`} className="text-sm text-green-900 underline">{dictionary.auth.forgot}</Link></div>}
         </div>
         {challenge.enabled && <div className="mt-4"><Turnstile action={isSignUp ? "register" : "login"} locale={locale} challenge={challenge} /></div>}
         <Button type="submit" disabled={pending || !challenge.ready} className="mt-6 w-full">{activation ? (locale === "ar" ? "تفعيل التسوق" : "Activate shopping") : isSignUp ? dictionary.auth.signUp : dictionary.auth.signIn}</Button>
-        {activation && <button type="button" className="mt-3 text-sm text-primary underline" onClick={() => { setActivation(false); setSubmitError(""); challenge.reset(); }}>{locale === "ar" ? "العودة للتسجيل" : "Back to registration"}</button>}
-        <p className="mt-5 text-center text-sm text-muted">{isSignUp ? dictionary.auth.haveAccount : dictionary.auth.newHere} <Link href={`/${locale}/${isSignUp ? "sign-in" : "sign-up"}`} className="font-bold text-primary underline">{isSignUp ? dictionary.auth.signIn : dictionary.auth.signUp}</Link></p>
+        {activation && <button type="button" className="mt-3 text-sm text-green-900 underline" onClick={() => { setActivation(false); setSubmitError(""); challenge.reset(); }}>{locale === "ar" ? "العودة للتسجيل" : "Back to registration"}</button>}
+        <p className="mt-5 text-center text-sm text-muted">{isSignUp ? dictionary.auth.haveAccount : dictionary.auth.newHere} <Link href={`/${locale}/${isSignUp ? "sign-in" : "sign-up"}`} className="font-bold text-green-900 underline">{isSignUp ? dictionary.auth.signIn : dictionary.auth.signUp}</Link></p>
       </form>
     </div>
   );

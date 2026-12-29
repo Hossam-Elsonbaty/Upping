@@ -115,7 +115,7 @@ export function ShopDropdown({
             requestAnimationFrame(() => focusOption(0));
           }
         }}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-white px-3 text-xs font-medium hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border ${value ? "border-green-900 bg-green-100" : "border-border-input bg-white"} px-3 text-xs font-medium hover:border-green-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-900`}
       >
         <span>{label}{value ? <>: <bdi dir="auto">{value}</bdi></> : ""}</span>
         <Icon name="chevron" className={`h-3 w-3 text-muted transition-transform ${open ? "-rotate-90" : "rotate-90"}`} />
@@ -125,7 +125,7 @@ export function ShopDropdown({
           role={listbox ? "listbox" : "dialog"}
           aria-label={panelLabel}
           style={panelStyle}
-          className="fixed z-40 max-h-[min(24rem,70vh)] overflow-y-auto rounded-2xl border border-border bg-cream p-3 shadow-xl"
+          className="fixed z-40 max-h-[min(24rem,70vh)] overflow-y-auto rounded-2xl border border-sand-200 bg-sand-50 p-3 shadow-xl"
         >
           {children}
         </div>

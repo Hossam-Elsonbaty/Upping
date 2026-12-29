@@ -1,17 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --burgundy: #71313f;
-  --burgundy-dark: #54222e;
-  --cream: #fbf7f2;
-  --blush: #f4e5e3;
-  --blush-light: #faf1ef;
-  --plum: #32222a;
-  --muted: #735c65;
-  --border: #e7d7d8;
-  --green: #48755a;
-  --background: var(--cream);
-  --foreground: var(--plum);
+  --green-900: #0F2B21;
+  --gold-500: #B89B5E;
+  --sand-100: #EAE4D5;
+  --sand-50: #F8F6F0;
+  --sand-200: #DCD3BC;
+  --sand-300: #C9BD9C;
+  --white: #FFFFFF;
+  --green-800: #1A3F31;
+  --green-700: #2A5642;
+  --green-100: #DDE7E1;
+  --green-50: #EEF3F0;
+  --gold-300: #D6C193;
+  --gold-600: #9A8049;
+  --gold-700: #6F5A2A;
+  --gold-100: #F2EAD6;
+  --ink-2: #43584D;
+  --muted: #52655A;
+  --border-input: #6F8377;
+  --success: #2B6E4B;
+  --success-bg: #E1EFE6;
+  --warning: #8A5200;
+  --warning-bg: #F6E6BF;
+  --error: #A33A2B;
+  --error-bg: #F6DDD8;
+  --info: #2D5B7A;
+  --info-bg: #DEEAF2;
   --font-size-xs: 0.875rem;
   --font-size-sm: 1rem;
   --font-size-base: 1.125rem;
@@ -23,15 +38,32 @@
 }
 
 @theme inline {
-  --color-primary: var(--burgundy);
-  --color-primary-dark: var(--burgundy-dark);
-  --color-cream: var(--cream);
-  --color-blush: var(--blush);
-  --color-blush-light: var(--blush-light);
-  --color-plum: var(--plum);
+  --color-green-900: var(--green-900);
+  --color-gold-500: var(--gold-500);
+  --color-sand-100: var(--sand-100);
+  --color-sand-50: var(--sand-50);
+  --color-sand-200: var(--sand-200);
+  --color-sand-300: var(--sand-300);
+  --color-white: var(--white);
+  --color-green-800: var(--green-800);
+  --color-green-700: var(--green-700);
+  --color-green-100: var(--green-100);
+  --color-green-50: var(--green-50);
+  --color-gold-300: var(--gold-300);
+  --color-gold-600: var(--gold-600);
+  --color-gold-700: var(--gold-700);
+  --color-gold-100: var(--gold-100);
+  --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-success: var(--green);
+  --color-border-input: var(--border-input);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
   --text-xs: var(--font-size-xs);
   --text-xs--line-height: 1.4;
   --text-sm: var(--font-size-sm);
@@ -81,12 +113,12 @@ html { scroll-behavior: auto; }
 }
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--sand-50);
+  color: var(--green-900);
   font-family: var(--font-inter), Arial, sans-serif;
 }
 
-button, a, input, select, textarea { outline-offset: 3px; }
+
 button, a { -webkit-tap-highlight-color: transparent; }
 button, input, select, textarea { font-family: inherit; }
 .font-latin { font-family: var(--font-inter), Arial, sans-serif; }
@@ -99,7 +131,7 @@ button, input, select, textarea { font-family: inherit; }
 .font-arabic input,
 .font-arabic select,
 .font-arabic textarea { font-family: inherit; }
-::selection { background: var(--blush); color: var(--burgundy-dark); }
+::selection { background: var(--green-100); color: var(--green-900); }
 
 .container-shell { width: min(100%, 1280px); margin-inline: auto; padding-inline: 1.25rem; }
 @media (min-width: 768px) { .container-shell { padding-inline: 1.5rem; } }
@@ -116,8 +148,8 @@ button, input, select, textarea { font-family: inherit; }
 .product-page.container-shell { padding-inline: 1.125rem; }
 @media (min-width: 768px) { .product-page.container-shell { padding-inline: 1.5rem; } }
 
-.newsletter-submit { background: var(--cream); color: var(--burgundy-dark); }
-.newsletter-submit:hover { background: var(--blush); }
+.newsletter-submit { background: var(--gold-500); color: var(--green-900); }
+.newsletter-submit:hover { background: var(--gold-300); }
 
 [class~="text-[8px]"],
 [class~="text-[9px]"],
@@ -148,7 +180,7 @@ body:has(.toast-viewport > *) .whatsapp-widget { display: none; }
   }
   .product-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 16px 30px rgb(50 34 42 / 14%);
+    box-shadow: 0 16px 30px color-mix(in srgb, var(--green-900) 14%, transparent);
   }
   .product-card:hover .product-card-image {
     transform: scale(1.05);
@@ -204,7 +236,7 @@ body:has(.toast-viewport > *) .whatsapp-widget { display: none; }
   }
   .product-card:focus-within {
     transform: translateY(-3px);
-    box-shadow: 0 16px 30px rgb(50 34 42 / 14%);
+    box-shadow: 0 16px 30px color-mix(in srgb, var(--green-900) 14%, transparent);
   }
   .product-card:focus-within .product-card-image {
     transform: scale(1.05);
@@ -232,4 +264,33 @@ body:has(.toast-viewport > *) .whatsapp-widget { display: none; }
   0% { transform: scale(0.7); }
   70% { transform: scale(1.2); }
   100% { transform: scale(1); }
+}
+
+html[lang="en"] :is(h1, h2, h3, h4, h5, h6, .display-heading) {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+:where(a, button).bg-green-900:is(:hover, :active) { background-color: var(--green-800); }
+main a.text-gold-700, main a.text-green-900:not(.product-card a, [class*="border"]),
+footer a:not([class*="bg-"]) { text-decoration: underline; text-underline-offset: 0.18em; }
+footer a, [role="region"].dark-surface a { color: var(--gold-300); }
+::placeholder { color: var(--muted); }
+:where(input, select, textarea).border-border-input { background-color: var(--white); }
+:where(input, select, textarea) { accent-color: var(--green-900); }
+[aria-invalid="true"] { border-color: var(--error); }
+.text-error::before { content: "⚠ " / ""; }
+[role="status"].text-success::before, span.text-success.bg-success-bg::before { content: "✓ " / ""; }
+[role="option"][aria-selected="true"] {
+  background-color: var(--green-100);
+  box-shadow: inset 0 0 0 1px var(--green-900);
+}
+.mobile-tab-bar [aria-current="page"] { box-shadow: inset 0 3px var(--gold-500); }
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible:not(.whatsapp-float) {
+  outline: 2px solid var(--green-900);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--sand-50);
+}
+.dark-surface :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--gold-300);
+  box-shadow: none;
 }

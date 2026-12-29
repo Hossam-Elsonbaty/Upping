@@ -40,13 +40,13 @@ export function HeroCarousel({ slides, locale }: { slides: HeroSlide[]; locale: 
   }, [index, paused, interacting, hovered, reducedMotion, slides.length]);
 
   const move = (step: number) => setIndex((current) => (current + step + slides.length) % slides.length);
-  const controlClass = "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/90 text-plum shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  const controlClass = "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/90 text-green-900 shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-900";
 
   return (
     <section
       data-own-motion
       aria-label={rtl ? "مختارات أوبينغ" : "Featured at Upping"}
-      className="relative w-full overflow-hidden bg-blush"
+      className="relative w-full overflow-hidden bg-sand-100"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setInteracting(true)}
@@ -83,10 +83,10 @@ export function HeroCarousel({ slides, locale }: { slides: HeroSlide[]; locale: 
         {slides.map((slide, slideIndex) => (
           <div key={slide.href} inert={slideIndex !== index} aria-hidden={slideIndex !== index || undefined} className={`grid w-full min-w-0 shrink-0 content-center overflow-hidden px-8 pb-20 pt-8 md:min-h-[clamp(440px,52vw,660px)] md:grid-cols-2 md:items-center md:px-[8%] md:py-16 ${slide.tone}`}>
             <div className="relative z-10 mx-auto max-w-xl text-center md:mx-0 md:text-start">
-              {slideIndex === 0 ? <p aria-hidden="true" className="text-4xl font-bold leading-tight text-primary-dark md:text-5xl xl:text-6xl">{slide.title}</p> :
-                <h2 className="text-4xl font-bold leading-tight text-primary-dark md:text-5xl xl:text-6xl">{slide.title}</h2>}
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-plum md:text-lg">{slide.description}</p>
-              <Link href={slide.href} className="mt-5 inline-flex min-h-11 items-center rounded-full bg-primary px-6 py-2 text-sm font-bold text-white hover:bg-primary-dark">
+              {slideIndex === 0 ? <p aria-hidden="true" className="display-heading text-4xl font-bold leading-tight text-green-900 md:text-5xl xl:text-6xl">{slide.title}</p> :
+                <h2 className="text-4xl font-bold leading-tight text-green-900 md:text-5xl xl:text-6xl">{slide.title}</h2>}
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-2 md:text-lg">{slide.description}</p>
+              <Link href={slide.href} className="mt-5 inline-flex min-h-11 items-center rounded-full bg-green-900 px-6 py-2 text-sm font-bold text-sand-100 hover:bg-green-800">
                 {slide.action}
               </Link>
             </div>
@@ -113,11 +113,11 @@ export function HeroCarousel({ slides, locale }: { slides: HeroSlide[]; locale: 
       </button>
       <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center rounded-full bg-white/90 px-2 shadow-sm">
         {slides.map((slide, slideIndex) => (
-          <button key={slide.href} type="button" aria-label={rtl ? `عرض الشريحة ${slideIndex + 1}` : `Go to slide ${slideIndex + 1}`} aria-current={slideIndex === index ? "true" : undefined} onClick={() => setIndex(slideIndex)} className="grid h-11 w-10 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-primary">
-            <span className={`h-2 rounded-full ${slideIndex === index ? "w-5 bg-primary" : "w-2 bg-muted"}`} />
+          <button key={slide.href} type="button" aria-label={rtl ? `عرض الشريحة ${slideIndex + 1}` : `Go to slide ${slideIndex + 1}`} aria-current={slideIndex === index ? "true" : undefined} onClick={() => setIndex(slideIndex)} className="grid h-11 w-10 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-green-900">
+            <span className={`h-2 rounded-full ${slideIndex === index ? "w-5 bg-green-900" : "w-2 bg-muted"}`} />
           </button>
         ))}
-        {!reducedMotion && <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? (rtl ? "تشغيل العرض" : "Play slideshow") : (rtl ? "إيقاف العرض مؤقتاً" : "Pause slideshow")} className="grid h-11 w-10 place-items-center rounded-full text-sm font-bold text-primary focus-visible:outline-2 focus-visible:outline-primary">
+        {!reducedMotion && <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? (rtl ? "تشغيل العرض" : "Play slideshow") : (rtl ? "إيقاف العرض مؤقتاً" : "Pause slideshow")} className="grid h-11 w-10 place-items-center rounded-full text-sm font-bold text-green-900 focus-visible:outline-2 focus-visible:outline-green-900">
           <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
         </button>}
       </div>

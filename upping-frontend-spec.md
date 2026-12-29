@@ -31,7 +31,7 @@ There are **no tablet or desktop designs**. You must design those responsive lay
 
 Sample the exact values from the images and put them in `tailwind.config` / CSS variables; do not hard-code hex values in components.
 
-- Colors: deep burgundy (primary buttons, selected chips, prices), cream page background, blush surfaces (chips, cards, summary boxes), dark plum text, muted grey-rose secondary text, success green ("In stock"), subtle borders.
+- Colors: follow the storefront tokens and component mapping in brand/upping-brand-kit.md.
 - Typography: the Latin font in the design looks like **Inter**. Pick a matching Arabic font (e.g. IBM Plex Sans Arabic or Noto Sans Arabic) and load both with `next/font`.
 - Rounded corners are large (cards ~16–24px, pills fully rounded); soft shadows; 44px minimum touch targets.
 - Build a small set of shared components first: `Button`, `Chip`, `Badge`, `IconButton`, `Rating`, `PriceTag`, `ProductCard`, `Section`, `BottomSheet`/`Modal`, `Input`, `QuantityStepper`, `Skeleton`.
@@ -137,7 +137,7 @@ Slices: `cart`, `wishlist`, `auth`. Nothing else.
 - Semantic HTML: one `h1` per page, ordered headings, `header/nav/main/footer`, lists for grids, real `button` / `a` elements.
 - "Skip to content" link; visible focus rings that match the design; full keyboard support.
 - Filter sheet and any modal: use native `<dialog>` or an equivalent that traps focus, closes on Esc, restores focus, and sets `aria-modal`.
-- Color contrast of at least 4.5:1 for text. Check the small muted grey-rose text on cream/blush and adjust the token if it fails.
+- Color contrast of at least 4.5:1 for text. Check muted text on both sand surfaces.
 - Ratings expose a text alternative ("4.8 out of 5, 1,284 reviews"); decorative icons use `aria-hidden`; icon-only buttons have `aria-label` (in the active language).
 - Delivery and payment choices are a real radio group (`fieldset` + `legend`). Quantity steppers are labeled; cart count badge is announced.
 - Forms: visible labels, `autocomplete` attributes, inline errors linked with `aria-describedby`, `aria-live` for cart/wishlist updates and form errors.

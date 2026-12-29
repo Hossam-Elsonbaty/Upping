@@ -23,7 +23,7 @@ export function ProductCard({ product, locale, dictionary, priority = false, pre
     : "(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw";
 
   return (
-    <article className={`product-card group relative flex min-w-0 self-stretch flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-sm ${width === "scroller" ? "w-[min(82vw,320px)] shrink-0 snap-start lg:w-full lg:shrink" : "w-full"}`}>
+    <article className={`product-card group relative flex min-w-0 self-stretch flex-col overflow-hidden rounded-3xl border border-sand-200 bg-white shadow-sm ${width === "scroller" ? "w-[min(82vw,320px)] shrink-0 snap-start lg:w-full lg:shrink" : "w-full"}`}>
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-white">
         <Link prefetch={prefetch} href={`/${locale}/product/${product.slug}`} aria-label={name} className="absolute inset-0">
           {product.images[0] && <Image
@@ -40,9 +40,9 @@ export function ProductCard({ product, locale, dictionary, priority = false, pre
         </Link>
       </div>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        {tagline ? <p className="mb-1 truncate text-[10px] font-semibold text-primary">{tagline}</p> : null}
-        <h3 className="line-clamp-2 min-h-10 text-sm font-bold leading-5 text-plum">
-          <Link prefetch={prefetch} href={`/${locale}/product/${product.slug}`} className="hover:text-primary">{name}</Link>
+        {tagline ? <p className="mb-1 truncate text-[10px] font-semibold text-green-900">{tagline}</p> : null}
+        <h3 className="line-clamp-2 min-h-10 text-sm font-bold leading-5 text-green-900">
+          <Link prefetch={prefetch} href={`/${locale}/product/${product.slug}`} className="hover:text-green-900">{name}</Link>
         </h3>
         <div className="mt-2">
           <Rating value={product.rating} count={product.reviewCount} locale={locale} variant="card" />

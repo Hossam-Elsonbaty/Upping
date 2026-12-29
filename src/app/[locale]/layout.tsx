@@ -1,7 +1,8 @@
 import { isStagingEnvironment, stagingRobots } from "@/lib/app-env";
 import { TestEnvironmentRibbon } from "@/components/layout/TestEnvironmentRibbon";
 import type { Metadata } from "next";
-import { Cairo, Inter } from "next/font/google";
+import { Cairo } from "next/font/google";
+import { display, inter } from "../fonts";
 import "../globals.css";
 import { StoreProvider } from "@/store/Provider";
 import { isLocale, locales, type Locale } from "@/lib/i18n/config";
@@ -17,11 +18,8 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { getAnnouncements, getCategories, getConfig, getServerSession } from "@/lib/api/products";
 import { mockMode } from "@/lib/api/client";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
+export const viewport = { themeColor: "#0F2B21" };
+
 const arabic = Cairo({
   variable: "--font-cairo",
   weight: ["400", "500", "600", "700"],
@@ -56,13 +54,13 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const documentAttributes = getLocaleDocumentAttributes(locale);
 
   return (
-    <html {...documentAttributes} data-scroll-behavior="smooth" className={`${inter.variable} ${arabic.variable} h-full antialiased`}>
+    <html {...documentAttributes} data-scroll-behavior="smooth" className={`${inter.variable} ${arabic.variable} ${locale === "en" ? display.variable : ""} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <StoreProvider initialUser={user}>
           <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={locale === "ar" ? "font-arabic" : "font-latin"}>
             <ToastProvider locale={locale} dictionary={dictionary}>
               {isStagingEnvironment() && <TestEnvironmentRibbon />}
-              <a href="#main-content" className="fixed start-4 top-3 z-[100] -translate-y-20 rounded-full bg-primary px-4 py-3 text-white focus:translate-y-0">Skip to content</a>
+              <a href="#main-content" className="fixed start-4 top-3 z-[100] -translate-y-20 rounded-full bg-green-900 px-4 py-3 text-sand-100 focus:translate-y-0">Skip to content</a>
               <AnnouncementBar items={announcements} locale={locale} />
               <Navbar locale={locale} dictionary={dictionary}>
                 <main id="main-content" tabIndex={-1} className="min-h-[70vh] pb-20 md:pb-0">{children}</main>

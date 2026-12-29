@@ -17,7 +17,7 @@ export function Rating({ value, count, locale, variant = "default" }: RatingProp
         className="flex items-center gap-2 text-xs text-muted"
         aria-label={locale === "ar" ? `${value} من ٥، ${count} تقييم` : label}
       >
-        <span className="flex items-center text-primary" aria-hidden="true">
+        <span className="flex items-center text-gold-600" aria-hidden="true">
           {Array.from({ length: 5 }, (_, index) => (
             <span key={index} className="relative h-3 w-3">
               <Icon name="star" className="h-3 w-3" />
@@ -27,15 +27,15 @@ export function Rating({ value, count, locale, variant = "default" }: RatingProp
             </span>
           ))}
         </span>
-        <span className="h-4 border-s border-border" aria-hidden="true" />
+        <span className="h-4 border-s border-sand-200" aria-hidden="true" />
         <span aria-hidden="true">({count.toLocaleString(locale)})</span>
       </div>
     );
   }
 
   return <div role="img" className="flex items-center gap-1 text-xs text-muted" aria-label={locale === "ar" ? `${value} من ٥، ${count} تقييم` : label}>
-    <Icon name="star" className="h-3.5 w-3.5 fill-primary text-primary" />
-    <span className="font-semibold text-plum">{value.toFixed(1)}</span>
+    <Icon name="star" className="h-3.5 w-3.5 fill-current text-gold-600" />
+    <span className="font-semibold text-green-900">{value.toFixed(1)}</span>
     <span>({count.toLocaleString(locale)})</span>
   </div>;
 }

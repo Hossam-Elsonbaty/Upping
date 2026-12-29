@@ -81,9 +81,9 @@ export async function CollectionPage({
       }).replace(/</g, "\\u003c") }} />
       <nav aria-label={locale === "ar" ? "مسار التنقل" : "Breadcrumb"} className="mb-4 text-xs text-muted">
         <ol className="flex items-center gap-2">
-          <li><Link href={`/${locale}`} className="hover:text-primary">{dictionary.collection.home}</Link></li>
+          <li><Link href={`/${locale}`} className="hover:text-green-900">{dictionary.collection.home}</Link></li>
           <li aria-hidden="true">/</li>
-          <li aria-current="page" className="font-semibold text-plum">{title}</li>
+          <li aria-current="page" className="font-semibold text-green-900">{title}</li>
         </ol>
       </nav>
       <header className="mb-5">
@@ -101,11 +101,11 @@ export async function CollectionPage({
             {visible.map((product, index) => <ProductCard key={product.id} product={product} locale={locale} dictionary={dictionary} priority={index < 2} />)}
           </div>
         ) : (
-          <p className="rounded-2xl border border-border bg-white px-4 py-12 text-center text-sm text-muted">{dictionary.collection.empty}</p>
+          <p className="rounded-2xl border border-sand-200 bg-white px-4 py-12 text-center text-sm text-muted">{dictionary.collection.empty}</p>
         )}
         {visible.length < sorted.length ? (
           <div className="mt-6 text-center [overflow-anchor:none]">
-            <Link href={`/${locale}/${collection}?${nextSearch}`} scroll={false} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border bg-white px-5 text-sm font-semibold text-plum hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary md:w-auto">
+            <Link href={`/${locale}/${collection}?${nextSearch}`} scroll={false} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border-input bg-white px-5 text-sm font-semibold text-green-900 hover:border-green-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-900 md:w-auto">
               {dictionary.shop.loadMore}
             </Link>
           </div>

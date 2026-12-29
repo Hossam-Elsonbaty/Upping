@@ -30,10 +30,10 @@ export function StoreReviews({ locale, dictionary, slug, reviews }: {
     <ul className="grid gap-3 md:grid-cols-2">
       {reviews.items.map((row) => <Review key={row.id} locale={locale} row={row} signedIn={Boolean(user)} />)}
     </ul>
-    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-    {message ? <p role="status">{message}</p> : user && (!user.emailVerified || verificationRequired)
+    {error && <p role="alert" className="text-sm text-error">{error}</p>}
+    {message ? <p role="status" className="text-sm text-success bg-success-bg">{message}</p> : user && (!user.emailVerified || verificationRequired)
       ? <EmailVerificationNotice locale={locale} email={user.email} forReview />
-      : user ? <form className="max-w-lg space-y-3 rounded-2xl border border-border bg-white p-4"
+      : user ? <form className="max-w-lg space-y-3 rounded-2xl border border-sand-200 bg-white p-4"
       onSubmit={async (event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -52,16 +52,16 @@ export function StoreReviews({ locale, dictionary, slug, reviews }: {
       }}>
       <h3 className="font-bold">{ar ? "اكتبي تقييماً" : "Write a review"}</h3>
       <label className="grid gap-1 text-sm font-bold">{ar ? "التقييم" : "Rating"}
-        <select name="rating" className="min-h-11 rounded-xl border border-border px-2" defaultValue={5}>
+        <select name="rating" className="min-h-11 rounded-xl border border-border-input px-2" defaultValue={5}>
           {[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating}</option>)}
         </select>
       </label>
       <Input id="review-title" name="title" label={ar ? "العنوان" : "Title"} maxLength={120} />
       <label className="grid gap-1 text-sm font-bold">{ar ? "نص التقييم" : "Review"}
-        <textarea name="body" className="min-h-24 rounded-xl border border-border p-2" required maxLength={2000} />
+        <textarea name="body" className="min-h-24 rounded-xl border border-border-input p-2" required maxLength={2000} />
       </label>
       <Button type="submit" disabled={pending}>{ar ? "إرسال التقييم" : "Submit review"}</Button>
-    </form> : <Link href={`/${locale}/sign-in`} className="text-sm text-primary underline">{ar ? "سجلي الدخول لكتابة تقييم" : "Sign in to write a review"}</Link>}
+    </form> : <Link href={`/${locale}/sign-in`} className="text-sm text-green-900 underline">{ar ? "سجلي الدخول لكتابة تقييم" : "Sign in to write a review"}</Link>}
   </section>;
 }
 
@@ -71,13 +71,13 @@ function Review({ locale, row, signedIn }: { locale: Locale; row: StoreSchema<"R
   const [voted, setVoted] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  return <li className="space-y-2 rounded-2xl border border-border bg-white p-4">
+  return <li className="space-y-2 rounded-2xl border border-sand-200 bg-white p-4">
     <div className="flex flex-wrap justify-between gap-2 text-sm"><p className="font-bold">{row.authorName}</p><time dateTime={row.createdAt} className="text-muted">{formatDate(row.createdAt, locale)}</time></div>
     {row.verifiedBuyer && <p className="text-xs text-muted">{ar ? "تم التحقق من الشراء" : "Verified buyer"}</p>}
     <Rating value={row.rating} count={1} locale={locale} />
     {row.title && <h3 className="font-bold">{row.title}</h3>}
     <p className="break-words text-sm">{row.body}</p>
-    {signedIn ? <button type="button" disabled={voted || pending} className="min-h-9 text-sm text-primary underline" onClick={async () => {
+    {signedIn ? <button type="button" disabled={voted || pending} className="min-h-9 text-sm text-green-900 underline" onClick={async () => {
       setPending(true);
       setError("");
       try {
@@ -86,6 +86,6 @@ function Review({ locale, row, signedIn }: { locale: Locale; row: StoreSchema<"R
       } catch (failure) { setError(storeErrorMessage(failure, locale)); }
       finally { setPending(false); }
     }}>{ar ? "مفيد" : "Helpful"} ({count})</button> : <p className="text-xs text-muted">{ar ? "مفيد" : "Helpful"} ({count})</p>}
-    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="text-sm text-error">{error}</p>}
   </li>;
 }

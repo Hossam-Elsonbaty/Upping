@@ -62,7 +62,7 @@ test("locale lang and dir are present in server HTML before JavaScript", async (
   }
 
   await page.goto("/en/shop");
-  await expect(page.locator("main article")).toHaveCount(6);
+  await expect(page.locator("main article")).toHaveCount(24);
 
   await context.close();
 });

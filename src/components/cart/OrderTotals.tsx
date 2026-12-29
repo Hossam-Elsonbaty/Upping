@@ -10,7 +10,7 @@ export function OrderTotals({ quote, locale, dictionary }: { quote?: StoreSchema
       [dictionary.cart.shipping, quote?.shipping],
       [dictionary.cart.discount, quote?.discount],
       [dictionary.cart.total, quote?.total],
-    ].map(([label, amount], index) => <div key={label} className={`flex justify-between gap-2 ${index === 3 ? "border-t border-border pt-3 text-base font-bold" : ""}`}>
+    ].map(([label, amount], index) => <div key={label} className={`flex justify-between gap-2 ${index === 3 ? "border-t border-sand-200 pt-3 text-base font-bold" : ""}`}>
       <dt>{label}</dt>
       <dd>{typeof amount === "number" ? <>{index === 2 && amount > 0 && "−"}<Price value={amount} locale={locale} /></> : "—"}</dd>
     </div>)}

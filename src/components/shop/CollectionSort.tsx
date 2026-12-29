@@ -47,7 +47,7 @@ export function CollectionSort({
           role="option"
           aria-selected={sort === option.value}
           tabIndex={-1}
-          className="flex min-h-10 items-center justify-between rounded-xl px-3 text-start text-sm hover:bg-blush focus-visible:bg-blush"
+          className="flex min-h-10 items-center justify-between rounded-xl px-3 text-start text-sm hover:bg-green-50 focus-visible:bg-green-50"
         >
           {option.label}{sort === option.value ? <span aria-hidden="true">✓</span> : null}
         </Link>

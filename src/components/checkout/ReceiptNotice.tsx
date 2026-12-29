@@ -14,6 +14,6 @@ export function ReceiptNotice({ order, locale }: { order: string; locale: Locale
   if (!email) return null;
   return <p className="mt-3 text-sm text-muted">
     {locale === "ar" ? "تم إرسال إيصال الطلب إلى" : "We sent your receipt to"}{" "}
-    <bdi className="break-all font-semibold text-plum">{email}</bdi>.
+    <bdi className="break-all font-semibold text-green-900">{email}</bdi>.
   </p>;
 }

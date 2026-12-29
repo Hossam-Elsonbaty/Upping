@@ -27,16 +27,16 @@ export function MobileTabBar({ locale, dictionary, accountHref, cartCount }: Mob
   ];
 
   return (
-    <nav aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"} className="mobile-tab-bar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-cream/95 shadow-[0_-4px_16px_rgba(50,34,42,0.08)] backdrop-blur md:hidden">
+    <nav aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"} className="mobile-tab-bar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-sand-200 bg-sand-100 shadow-[0_-4px_16px_color-mix(in_srgb,var(--green-900)_8%,transparent)] backdrop-blur md:hidden">
       {tabs.map((tab) => {
-        const className = `flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] ${tab.active ? "font-bold text-primary" : "text-muted"}`;
+        const className = `flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] text-green-900 ${tab.active ? "font-bold" : ""}`;
         const isCart = tab.icon === "bag";
         return <Link prefetch={home ? false : undefined} key={tab.label} href={tab.href} aria-current={tab.active ? "page" : undefined} aria-label={isCart ? `${tab.label}, ${cartCount}` : undefined} className={className}>
+          <span className="order-last max-w-full truncate">{tab.label}</span>{" "}
           <span className="relative">
             <Icon key={isCart ? `cart-icon-${cartCount}` : tab.icon} name={tab.icon} className={`h-5 w-5 ${isCart && cartCount > 0 ? "cart-icon-bump" : ""}`} />
-            {isCart && cartCount > 0 ? <span style={{ fontSize: '10px', justifyContent: 'center', alignItems: 'center' }} key={`cart-count-${cartCount}`} aria-hidden="true" className="cart-count-pop absolute -end-2 -top-1 grid h-4 w-4  rounded-full bg-primary px-0.5  text-white">{cartCount}</span> : null}
+            {isCart && cartCount > 0 ? <span style={{ fontSize: '10px', justifyContent: 'center', alignItems: 'center' }} key={`cart-count-${cartCount}`} aria-hidden="true" className="cart-count-pop absolute -end-2 -top-1 grid h-4 w-4  rounded-full bg-green-900 px-0.5  text-sand-100">{cartCount}</span> : null}
           </span>
-          <span className="max-w-full truncate">{tab.label}</span>
         </Link>;
       })}
     </nav>

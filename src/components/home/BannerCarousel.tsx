@@ -90,7 +90,7 @@ export function BannerCarousel({ banners, locale }: { banners: StoreSchema<"Stor
 
   if (!length) return null;
 
-  const arrow = "absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-plum shadow-sm";
+  const arrow = "absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-green-900 shadow-sm";
   return (
     <section aria-roledescription={rtl ? "عرض شرائح" : "carousel"}
       aria-label={rtl ? "مختارات أوبينغ" : "Featured at Upping"} data-own-motion
@@ -130,13 +130,13 @@ export function BannerCarousel({ banners, locale }: { banners: StoreSchema<"Stor
           return (
             <div key={banner.id} role="group" aria-roledescription={rtl ? "شريحة" : "slide"} aria-label={label(position)}
               inert={position !== index} aria-hidden={position !== index || undefined}
-              className="relative aspect-[4/5] w-full shrink-0 snap-start overflow-hidden bg-blush md:aspect-[16/7]">
+              className="relative aspect-[4/5] w-full shrink-0 snap-start overflow-hidden bg-sand-100 md:aspect-[16/7]">
               {overlay ? <>
                 {picture}
-                <div className="absolute inset-0 flex flex-col items-start justify-end bg-gradient-to-t from-black/80 via-black/35 to-transparent px-[14%] pb-20 text-white md:justify-center md:bg-gradient-to-r md:pb-0 rtl:md:bg-gradient-to-l">
+                <div className="absolute inset-0 flex flex-col items-start justify-end dark-surface bg-gradient-to-t from-green-900/95 via-green-900/80 to-green-900/65 px-[14%] pb-20 text-sand-100 md:justify-center md:bg-gradient-to-r md:pb-0 rtl:md:bg-gradient-to-l">
                   <h2 className="max-w-xl text-2xl font-bold md:text-5xl">{banner.title[locale]}</h2>
                   <p className="mt-2 max-w-lg text-sm md:text-lg">{banner.subtitle[locale]}</p>
-                  <Link prefetch={false} href={href} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-2 text-sm font-bold text-white">{banner.ctaLabel[locale]}</Link>
+                  <Link prefetch={false} href={href} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-gold-500 px-5 py-2 text-sm font-bold text-green-900 hover:bg-gold-300">{banner.ctaLabel[locale]}</Link>
                 </div>
               </> : href ? <Link prefetch={false} href={href} aria-label={banner.alt[locale] || banner.title[locale] || (rtl ? "عرض المجموعة" : "View collection")} className="absolute inset-0">{picture}</Link> : picture}
             </div>
@@ -154,11 +154,11 @@ export function BannerCarousel({ banners, locale }: { banners: StoreSchema<"Stor
           {banners.map((banner, position) => <button type="button" key={banner.id}
             onClick={() => go(position)} aria-label={rtl ? `عرض الشريحة ${position + 1}` : `Go to slide ${position + 1}`}
             aria-current={index === position || undefined} className="grid h-11 w-8 shrink-0 place-items-center">
-            <span aria-hidden="true" className={`h-2 rounded-full ${index === position ? "w-5 bg-primary" : "w-2 bg-muted"}`} />
+            <span aria-hidden="true" className={`h-2 rounded-full ${index === position ? "w-5 bg-green-900" : "w-2 bg-muted"}`} />
           </button>)}
           {!reducedMotion && <button type="button" onClick={() => setPaused(!paused)}
             aria-label={paused ? (rtl ? "تشغيل العرض" : "Play slideshow") : (rtl ? "إيقاف العرض مؤقتاً" : "Pause slideshow")}
-            className="h-11 w-10 shrink-0 font-bold text-primary">{paused ? "▶" : "Ⅱ"}</button>}
+            className="h-11 w-10 shrink-0 font-bold text-green-900">{paused ? "▶" : "Ⅱ"}</button>}
         </div>
       </>}
     </section>

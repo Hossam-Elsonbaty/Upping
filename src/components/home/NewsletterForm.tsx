@@ -40,12 +40,12 @@ export function NewsletterForm({ locale, dictionary }: { locale: Locale; diction
   return (
     <form noValidate onSubmit={submit} className="mt-3 grid gap-2 md:mt-0 md:min-w-72">
       <label className="sr-only" htmlFor="newsletter-email">{dictionary.auth.email}</label>
-      <input id="newsletter-email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(""); setSubscribed(false); }} aria-invalid={Boolean(error)} aria-describedby={error ? "newsletter-email-error" : undefined} placeholder={dictionary.auth.email} className="min-h-11 min-w-0 rounded-full border border-white/40 bg-white/10 px-4 text-sm text-white placeholder:text-white/80" />
+      <input id="newsletter-email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(""); setSubscribed(false); }} aria-invalid={Boolean(error)} aria-describedby={error ? "newsletter-email-error" : undefined} placeholder={dictionary.auth.email} className="min-h-11 min-w-0 rounded-full border border-border-input bg-white px-4 text-sm text-green-900 placeholder:text-muted" />
       <Turnstile action="newsletter" locale={locale} challenge={challenge} />
-      <button type="submit" disabled={pending || !challenge.ready} className="newsletter-submit min-h-11 rounded-full px-5 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{dictionary.home.subscribeButton} →</button>
-      {error ? <p id="newsletter-email-error" role="alert" className="text-sm text-white">{error}</p> : null}
-      {subscribed ? <p role="status" aria-live="polite" className="text-sm text-white">{dictionary.home.subscribeSuccess}</p> : null}
-      <p className="text-sm text-white/85">{dictionary.home.subscribeNote}</p>
+      <button type="submit" disabled={pending || !challenge.ready} className="newsletter-submit min-h-11 rounded-full px-5 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300">{dictionary.home.subscribeButton} →</button>
+      {error ? <p id="newsletter-email-error" role="alert" className="text-sm text-error bg-error-bg">{error}</p> : null}
+      {subscribed ? <p role="status" aria-live="polite" className="text-sm text-success bg-success-bg">{dictionary.home.subscribeSuccess}</p> : null}
+      <p className="text-sm text-sand-100">{dictionary.home.subscribeNote}</p>
     </form>
   );
 }

@@ -13,8 +13,8 @@ export function Price({ value, locale, className, variant = "standard" }: PriceP
     return <bdi dir="auto" className={className}>{formatCurrency(value, locale)}</bdi>;
   }
 
-  const numberClass = variant === "card" ? "text-lg font-bold text-plum sm:text-xl" : "text-[10px] font-medium";
-  const currencyClass = variant === "card" ? "text-[10px] font-medium text-muted" : numberClass;
+  const numberClass = variant === "card" ? "text-lg font-bold sm:text-xl" : "text-[10px] font-medium";
+  const currencyClass = "text-[10px] font-medium";
   const number = formatAmount(value, locale);
   const currency = getCurrencyLabel(locale);
 

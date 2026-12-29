@@ -39,9 +39,9 @@ export function PasswordRecoveryCard({ locale, mode }: { locale: Locale; mode: "
   const title = reset ? (ar ? "إعادة تعيين كلمة المرور" : "Reset your password") : (ar ? "نسيت كلمة المرور؟" : "Forgot your password?");
   const emailCopy = ar ? "البريد الإلكتروني" : "Email";
   return <div className="container-shell flex min-h-[60vh] items-center justify-center py-9">
-    <section className="w-full max-w-[440px] space-y-4 rounded-3xl border border-border bg-white p-6 shadow-sm sm:p-8">
+    <section className="w-full max-w-[440px] space-y-4 rounded-3xl border border-sand-200 bg-white p-6 shadow-sm sm:p-8">
       <h1 className="text-2xl font-bold">{title}</h1>
-      {complete ? <p role="status" className="text-sm text-muted">{ar ? "تم تغيير كلمة المرور. سجلي الدخول بكلمة المرور الجديدة." : "Password updated. Sign in with your new password."}</p> : <>
+      {complete ? <p role="status" className="text-sm text-success bg-success-bg">{ar ? "تم تغيير كلمة المرور. سجلي الدخول بكلمة المرور الجديدة." : "Password updated. Sign in with your new password."}</p> : <>
         <p className="text-sm text-muted">{reset
           ? (ar ? "إذا كان لديك حساب، فستجدين رمز إعادة التعيين في بريدك الإلكتروني." : "If an account exists, you’ll find the reset code in your email.")
           : (ar ? "أدخلي بريدك الإلكتروني لطلب رمز إعادة التعيين." : "Enter your email to request a password reset code.")}</p>
@@ -78,7 +78,7 @@ export function PasswordRecoveryCard({ locale, mode }: { locale: Locale; mode: "
             challenge.reset();
           }
         }}>
-          {errors.form && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{errors.form}</p>}
+          {errors.form && <p role="alert" className="rounded-xl bg-error-bg p-3 text-sm text-error">{errors.form}</p>}
           <Input id="recovery-email" name="email" type="email" label={emailCopy} autoComplete="email" error={errors.email}
             value={emailDraft ?? savedEmail} onChange={(event) => setEmailDraft(event.target.value)} />
           {reset && <>
@@ -95,11 +95,11 @@ export function PasswordRecoveryCard({ locale, mode }: { locale: Locale; mode: "
           </Button>
         </form>
         <Link href={`/${locale}/${reset ? "forgot-password" : "reset-password"}`}
-          className="inline-flex min-h-10 items-center text-sm text-primary underline">
+          className="inline-flex min-h-10 items-center text-sm text-green-900 underline">
           {reset ? (ar ? "طلب رمز آخر" : "Request another code") : (ar ? "لديّ رمز بالفعل" : "I already have a code")}
         </Link>
       </>}
-      <Link href={`/${locale}/sign-in`} className="block text-sm text-primary underline">
+      <Link href={`/${locale}/sign-in`} className="block text-sm text-green-900 underline">
         {ar ? "العودة إلى تسجيل الدخول" : "Back to sign in"}
       </Link>
     </section>

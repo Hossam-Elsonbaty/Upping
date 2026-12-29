@@ -21,11 +21,11 @@ export function EmailVerificationCard({ locale, email }: { locale: Locale; email
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   return <div className="container-shell flex min-h-[60vh] items-center justify-center py-9">
-    <section className="w-full max-w-[440px] space-y-4 rounded-3xl border border-border bg-white p-6 shadow-sm sm:p-8">
+    <section className="w-full max-w-[440px] space-y-4 rounded-3xl border border-sand-200 bg-white p-6 shadow-sm sm:p-8">
       <h1 className="text-2xl font-bold">{ar ? "تحققي من بريدك الإلكتروني" : "Verify your email"}</h1>
       <p className="text-sm text-muted">
         {ar ? "أدخلي الرمز المكون من ٦ أرقام الذي أرسلناه إلى" : "Enter the 6-digit code we sent to"}{" "}
-        <bdi className="break-all font-semibold text-plum">{email}</bdi>.
+        <bdi className="break-all font-semibold text-green-900">{email}</bdi>.
       </p>
       <form noValidate className="space-y-3" onSubmit={async (event) => {
         event.preventDefault();
@@ -51,7 +51,7 @@ export function EmailVerificationCard({ locale, email }: { locale: Locale; email
         <Button type="submit" disabled={pending} className="w-full">{ar ? "تحقق" : "Verify email"}</Button>
       </form>
       <ResendCode email={email} locale={locale} />
-      <Link href={`/${locale}/account`} className="inline-flex min-h-10 items-center text-sm font-semibold text-primary underline">
+      <Link href={`/${locale}/account`} className="inline-flex min-h-10 items-center text-sm font-semibold text-green-900 underline">
         {ar ? "لاحقاً" : "Verify later"}
       </Link>
     </section>

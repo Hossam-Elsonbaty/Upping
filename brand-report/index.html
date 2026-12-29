@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upping storefront comparison</title>
+<link rel="stylesheet" href="../src/app/globals.css">
+<style>
+body { font: 1rem/1.5 system-ui,sans-serif; margin:0; }
+header { position:sticky; top:0; display:flex; flex-wrap:wrap; align-items:center; gap:1rem; padding:1rem 4vw; background:var(--green-900); color:var(--sand-100); }
+h1 { font: bold 1.25rem Georgia,serif; margin:0 auto 0 0; }
+select { font:inherit; padding:.45rem; border-radius:.4rem; color:var(--green-900); background:var(--white); }
+main { display:grid; grid-template-columns:1fr 1fr; gap:2vw; padding:0 3vw; margin:auto; }
+figure { text-align:center; margin:0; min-width:0; }
+img { display:block; width:100%; border:1px solid var(--sand-200); }
+figcaption { padding: .75rem; font-weight:bold; }
+p { text-align:center; margin:1rem; color:var(--ink-2); }
+</style>
+<header>
+  <h1>Upping storefront comparison</h1>
+  <select aria-label="Page" id="route">
+    <option value="home">Home</option><option value="shop">Shop</option>
+    <option value="product">Product</option><option value="cart">Cart</option>
+    <option value="checkout">Checkout</option><option value="sign-in">Sign in</option>
+    <option value="menu">Menu</option><option value="mobile-menu">Mobile drawer</option><option value="toast">Toast</option>
+  </select>
+  <select aria-label="Language" id="language"><option value="en">English</option><option value="ar">Arabic</option></select>
+  <select aria-label="Width" id="width"><option>390</option><option>1280</option></select>
+</header>
+<p>Open either capture to see it at full size. At 1280px, Menu shows the desktop dropdown. Mobile drawer shows the open drawer after resizing.</p>
+<main>
+  <figure><figcaption>Before</figcaption><a><img alt="Before"></a></figure>
+  <figure><figcaption>After</figcaption><a><img alt="After"></a></figure>
+</main>
+<script>
+  const [route, language, size] = document.querySelectorAll("select");
+  function compare() {
+    document.querySelector("main").style.maxWidth = (2 * Number(size.value)) + "px";
+    document.querySelectorAll("figure a").forEach((link,index) => {
+      const stage = index ? "after" : "before";
+      const view = route.value === "mobile-menu" && size.value === "390" ? "menu" : route.value;
+      link.href = stage + "/" + [language.value, size.value, view].join("-") + ".png";
+      link.firstChild.src = link.href;
+      link.firstChild.alt = [stage, route.value, language.value, size.value].join(" ");
+    });
+    window.scrollTo(0,0);
+  }
+  document.addEventListener("change",compare);
+  compare();
+</script>
+</html>

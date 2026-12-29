@@ -13,9 +13,9 @@ export function statusLabel(status: string, locale: Locale) {
 }
 
 export function OrderTimeline({ history, locale }: { history: StoreSchema<"OrderHistoryRow">[]; locale: Locale }) {
-  return <ol className="space-y-3 border-s border-border ps-4">
+  return <ol className="space-y-3 border-s border-sand-200 ps-4">
     {history.map((entry, index) => <li key={`${entry.status}-${entry.at}-${index}`} className="relative text-sm">
-      <span aria-hidden="true" className="absolute -start-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" />
+      <span aria-hidden="true" className="absolute -start-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-green-900" />
       <span className="font-semibold">{statusLabel(entry.status, locale)}</span>
       <time dateTime={entry.at} className="block text-xs text-muted">{formatDate(entry.at, locale)}</time>
     </li>)}

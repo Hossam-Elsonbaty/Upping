@@ -1,0 +1,162 @@
+{
+  "Home": {
+    "runs": [
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1109.471,
+        "tbtMs": 27,
+        "cls": 0
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 830.948,
+        "tbtMs": 22.5,
+        "cls": 0
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 834.705,
+        "tbtMs": 24,
+        "cls": 0
+      }
+    ],
+    "median": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "lcpMs": 834.705,
+      "tbtMs": 24,
+      "cls": 0
+    }
+  },
+  "Shop": {
+    "runs": [
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1111.687,
+        "tbtMs": 35.5,
+        "cls": 0
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1117.068,
+        "tbtMs": 42.5,
+        "cls": 0
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1108.328,
+        "tbtMs": 42.5,
+        "cls": 0
+      }
+    ],
+    "median": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "lcpMs": 1111.687,
+      "tbtMs": 42.5,
+      "cls": 0
+    }
+  },
+  "Product": {
+    "runs": [
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1272.791,
+        "tbtMs": 3,
+        "cls": 0
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 971.513,
+        "tbtMs": 0,
+        "cls": 0
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 964.137,
+        "tbtMs": 1.5,
+        "cls": 0
+      }
+    ],
+    "median": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "lcpMs": 971.513,
+      "tbtMs": 1.5,
+      "cls": 0
+    }
+  },
+  "Cart": {
+    "runs": [
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 69,
+        "lcpMs": 904.525,
+        "tbtMs": 0,
+        "cls": 0
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 69,
+        "lcpMs": 1142.007,
+        "tbtMs": 4,
+        "cls": 0
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 69,
+        "lcpMs": 1162.025,
+        "tbtMs": 9,
+        "cls": 0
+      }
+    ],
+    "median": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 69,
+      "lcpMs": 1142.007,
+      "tbtMs": 4,
+      "cls": 0
+    }
+  }
+}

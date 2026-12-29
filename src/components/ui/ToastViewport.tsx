@@ -57,9 +57,9 @@ function ToastItem({ toast, locale, dictionary, removeToast }: {
     : toast.kind === "wishlist-added" ? dictionary.toast.addedToWishlist : dictionary.toast.removedFromWishlist;
 
   return (
-    <div role="status" aria-live="polite" onMouseEnter={pause} onMouseLeave={resume} className="flex items-center gap-3 rounded-2xl bg-plum px-4 py-3 text-white shadow-xl">
-      <span className="min-w-0 flex-1 text-sm font-semibold">{message}</span>
-      {toast.kind === "bag-added" ? <Link href={`/${locale}/cart`} className="shrink-0 rounded-full bg-white px-3 py-2 text-sm font-bold text-primary hover:bg-blush">{dictionary.toast.viewBag}</Link> : null}
+    <div role="status" aria-live="polite" onMouseEnter={pause} onMouseLeave={resume} className="flex items-center gap-3 dark-surface rounded-2xl bg-green-900 px-4 py-3 text-sand-100 shadow-xl">
+      <span className="min-w-0 flex-1 text-sm font-semibold"><Icon name={toast.kind === "bag-added" ? "bag" : "heart"} aria-hidden="true" className="me-1 inline h-4 w-4 text-gold-300" />{message}</span>
+      {toast.kind === "bag-added" ? <Link href={`/${locale}/cart`} className="shrink-0 rounded-full bg-gold-500 px-3 py-2 text-sm font-bold text-green-900 hover:bg-gold-300">{dictionary.toast.viewBag}</Link> : null}
       <button type="button" aria-label={dictionary.common.close} onClick={() => removeToast(toast.id)} className="grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-white/10"><Icon name="close" className="h-4 w-4" /></button>
     </div>
   );
