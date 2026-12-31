@@ -32,7 +32,7 @@ test("email wordmarks are optimized 480px PNGs", async ({ request }) => {
     expect(response.ok()).toBeTruthy();
     expect(response.headers()["content-type"]).toContain("image/png");
     const body = await response.body();
-    expect(await sharp(body).metadata()).toMatchObject({ format: "png", width: 480, height: 215, hasAlpha: true });
+    expect(await sharp(body).metadata()).toMatchObject({ format: "png", width: 480, height: 219, hasAlpha: true });
     expect(body.length).toBeLessThan(50_000);
   }
 });

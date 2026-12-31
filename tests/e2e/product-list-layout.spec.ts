@@ -29,6 +29,7 @@ for (const locale of ["en", "ar"] as const) {
     await page.goto(`/${locale}`);
     const heading = page.getByRole("heading", { name: locale === "ar" ? "وصل حديثاً" : "New arrivals", exact: true });
     const cards = page.locator("section").filter({ has: heading }).locator("article.product-card");
+    await expect(cards.first()).toBeVisible();
     const positions = await cards.evaluateAll((articles) => articles.slice(0, 2).map((article) => ({
       bottom: article.getBoundingClientRect().bottom,
       bag: article.querySelector("button:last-child")?.getBoundingClientRect().bottom,

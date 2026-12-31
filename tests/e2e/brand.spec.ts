@@ -22,8 +22,8 @@ for (const locale of ["en", "ar"]) {
         fullPage, animations: "disabled",
       });
       await go("");
-      await expect(page.locator('header a picture img[alt="Upping"]')).toBeVisible();
-      await expect(page.locator('footer picture img')).toHaveAttribute("src", "/brand/beige-360.png");
+      await expect(page.locator('header a svg[role="img"][aria-label="Upping"]')).toBeVisible();
+      await expect(page.locator('footer svg[role="img"][aria-label="Upping"]')).toBeVisible();
       await expect(page.locator("main h2").first()).toHaveCSS("font-family", locale === "ar" ? /Cairo/i : /Fraunces/i);
       await expect(page.locator(".newsletter-submit")).toHaveCSS("background-color", "rgb(184, 155, 94)");
       await expect(page.locator(".newsletter-submit")).toHaveCSS("color", "rgb(15, 43, 33)");

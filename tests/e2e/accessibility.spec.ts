@@ -100,7 +100,7 @@ for (const locale of ["en", "ar"] as const) {
     await audit(page, `${locale} checkout validation errors`);
 
     await page.goto(`/${locale}/checkout/confirmation?order=UP-100`);
-    await expect(page.locator("main picture")).toBeVisible();
+    await expect(page.locator('main svg[role="img"][aria-label="Upping"]')).toBeVisible();
     await audit(page, `${locale} order confirmation`);
     await page.goto(`/${locale}/sign-in`);
     await page.locator("form button[type=submit]").click();

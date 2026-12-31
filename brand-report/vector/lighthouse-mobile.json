@@ -1,0 +1,110 @@
+{
+  "Home": {
+    "runs": [
+      {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1220,
+        "cls": 0.04767524900276839
+      },
+      {
+        "performance": 98,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1214,
+        "cls": 0.001502709513096466
+      },
+      {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1213,
+        "cls": 0.001502709513096466
+      }
+    ],
+    "median": {
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "lcpMs": 1214,
+      "cls": 0.001502709513096466
+    }
+  },
+  "Shop": {
+    "runs": [
+      {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1214,
+        "cls": 0
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1212,
+        "cls": 0
+      },
+      {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1241,
+        "cls": 0
+      }
+    ],
+    "median": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "lcpMs": 1214,
+      "cls": 0
+    }
+  },
+  "Product": {
+    "runs": [
+      {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 2193,
+        "cls": 0
+      },
+      {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1138,
+        "cls": 0
+      },
+      {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100,
+        "lcpMs": 1135,
+        "cls": 0
+      }
+    ],
+    "median": {
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "lcpMs": 1138,
+      "cls": 0
+    }
+  }
+}

@@ -1,16 +1,17 @@
+import { logoPaths } from "./logo-paths";
+
 type LogoProps = {
   variant?: "green" | "beige" | "gold";
   centered?: boolean;
 };
 
-// TODO: Replace the lossless raster exports when the original SVG is available.
 export function Logo({ variant = "green", centered = false }: LogoProps) {
-  const base = `/brand/${variant}`;
+  const color = { green: "text-green-900", beige: "text-sand-100", gold: "text-gold-500" }[variant];
   return (
-    <picture dir="ltr" className={centered ? "mx-auto mb-4 block w-24" : "block w-24"}>
-      <source type="image/webp" srcSet={`${base}-360.webp 1x, ${base}-720.webp 2x`} />
-      <img src={`${base}-360.png`} srcSet={`${base}-360.png 1x, ${base}-720.png 2x`}
-        loading={variant === "beige" ? "lazy" : "eager"} alt="Upping" width={96} height={43} className="h-auto w-full" />
-    </picture>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="64 308 896 408" fill="currentColor"
+      role="img" aria-label="Upping" style={{ direction: "ltr" }}
+      className={`block h-auto w-24 shrink-0 ${color} ${centered ? "mx-auto mb-4" : ""}`}>
+      {logoPaths.map((d, index) => <path key={index} d={d} />)}
+    </svg>
   );
 }
